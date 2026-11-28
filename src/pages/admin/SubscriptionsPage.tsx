@@ -209,7 +209,7 @@ export default function SubscriptionsPage() {
               <tr className="border-b border-slate-200 text-xs text-slate-500">
                 <th className="px-6 py-3 font-medium">Business</th>
                 <th className="px-6 py-3 font-medium">Reference</th>
-                <th className="px-6 py-3 font-medium">Plan</th>
+                {/* <th className="px-6 py-3 font-medium">Plan</th> */}
                 <th className="px-6 py-3 font-medium">Status</th>
                 <th className="px-6 py-3 font-medium">Expires</th>
                 <th className="px-6 py-3 text-right font-medium">Change plan</th>
@@ -243,7 +243,7 @@ export default function SubscriptionsPage() {
                         </div>
                       </td>
                       <td className="px-6 py-3.5 text-xs text-slate-400 hl-mono">{s.id.slice(-8).toUpperCase()}</td>
-                      <td className="px-6 py-3.5 text-sm text-slate-700">{planLabel(s.planName)}</td>
+                      {/* <td className="px-6 py-3.5 text-sm text-slate-700">{planLabel(s.planName)}</td> */}
                       <td className="px-6 py-3.5">
                         <span className={`inline-flex items-center gap-2 text-sm ${st.text}`}>
                           <span className={`h-2 w-2 rounded-full ${st.dot}`} />
