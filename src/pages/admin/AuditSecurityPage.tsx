@@ -13,10 +13,6 @@ import Pagination from '../../components/shared/Pagination'
 // Set to true to show the database backup / restore controls in the header
 const SHOW_DB_TOOLS = false
 
-// Logs and health refresh automatically
-const LIVE_POLL_LOGS_MS = 10_000
-const LIVE_POLL_HEALTH_MS = 15_000
-
 type Tone = 'red' | 'emerald' | 'blue' | 'amber' | 'slate'
 
 const DOT: Record<Tone, string> = {
@@ -136,7 +132,6 @@ export default function AuditSecurityPage() {
   const { data: healthRes } = useQuery<any>({
     queryKey: ['admin-health'],
     queryFn: () => adminApi.getSystemHealth(),
-    refetchInterval: LIVE_POLL_HEALTH_MS,
   })
 
   const stats: AdminStats = rawStats?.data || rawStats
@@ -145,7 +140,6 @@ export default function AuditSecurityPage() {
   const { data: logsRes, isLoading: logsLoading, isFetching: logsFetching, refetch: refetchLogs } = useQuery<any>({
     queryKey: ['admin-activity-logs', logPage, logLimit, search, category],
     queryFn: () => adminApi.getActivityLogs({ page: logPage, limit: logLimit, search, category }),
-    refetchInterval: LIVE_POLL_LOGS_MS,
   })
 
   const logsData = logsRes?.data

@@ -67,18 +67,16 @@ export default function UserOperationsPage() {
     queryFn: () => adminApi.getUsers({ search, role, page, limit: 10 }),
   })
 
-  // Live sessions, synced every 20 seconds
+  // Live sessions
   const { data: sessionsResponse, isLoading: sessionsLoading } = useQuery<{ success: boolean; data: any[] }>({
     queryKey: ['admin-sessions'],
     queryFn: adminApi.getSessions,
-    refetchInterval: 20000,
   })
 
-  // Activity stream, synced every 20 seconds
+  // Activity stream
   const { data: liveActivityRes } = useQuery<{ success: boolean; data: any }>({
     queryKey: ['admin-live-activity-stream'],
     queryFn: () => adminApi.getActivityLogs({ page: 1, limit: 12 }),
-    refetchInterval: 20000,
   })
 
   const users = usersRes?.data?.items || []

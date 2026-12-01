@@ -56,7 +56,6 @@ export default function CloudStoragePage() {
   } = useQuery({
     queryKey: ['admin-cloud-backup-status'],
     queryFn: adminApi.getCloudBackupStatus,
-    refetchInterval: 30_000,
   })
 
   const backupData = backupStatusRes?.data
@@ -399,7 +398,7 @@ export default function CloudStoragePage() {
           </p>
           <p className="flex items-center gap-1.5">
             <Clock size={13} />
-            Status refreshes every 30 seconds
+            Click Refresh status to check latest snapshots
           </p>
         </div>
       </section>

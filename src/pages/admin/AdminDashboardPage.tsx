@@ -66,7 +66,6 @@ export default function AdminDashboardPage() {
   const { data: healthData } = useQuery({
     queryKey: ["system-health"],
     queryFn: () => adminApi.getHealth(),
-    refetchInterval: 30000,
   });
 
   const stats = rawStats?.data || rawStats;
