@@ -479,7 +479,6 @@ export default function SystemPerformancePage() {
             <MetricCard
               label="API response"
               value={display(health.apiLatency)}
-              // unit="ms"
               status={apiStatus}
               icon={Wifi}
               caption="Application response time"
@@ -490,7 +489,6 @@ export default function SystemPerformancePage() {
             <MetricCard
               label="Database"
               value={display(health.dbLatency)}
-              // unit="ms"
               status={dbStatus}
               icon={Database}
               caption="Database response time"
@@ -501,7 +499,6 @@ export default function SystemPerformancePage() {
             <MetricCard
               label="CPU utilisation"
               value={display(health.cpuLoad)}
-              // unit="%"
               status={cpuStatus}
               icon={Cpu}
               caption="Processor load"
@@ -512,7 +509,6 @@ export default function SystemPerformancePage() {
             <MetricCard
               label="M-Pesa gateway"
               value={display(health.safaricomLatency)}
-              // unit="ms"
               status={paymentStatus}
               icon={ShieldCheck}
               caption={health.safaricomStatus || 'Payment gateway status unknown'}
