@@ -93,30 +93,30 @@ export default function DeveloperPage() {
         </div>
 
         {/* Tabs */}
-        <div className="flex bg-gray-50 p-1 rounded-[.5rem] w-fit">
+        <div className="flex bg-[#FCEFD9]/70 border border-amber-100 p-1 rounded-xl w-fit">
           <button
             onClick={() => handleTabChange('mpesa')}
-            className={`px-5 py-2 rounded-[.5rem] text-xs font-medium transition-colors ${activeTab === 'mpesa' ? 'bg-white text-gray-900 shadow-lg' : 'text-gray-400 hover:text-gray-600'}`}
+            className={`px-5 py-2 rounded-lg text-xs font-semibold transition-colors ${activeTab === 'mpesa' ? 'bg-[#C8F3DC] text-[#0A4D38] shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
           >
             Safaricom Daraja
           </button>
           <FeatureGate feature="kcb_settlement" variant="inline">
             <button
               onClick={() => handleTabChange('kcb')}
-              className={`px-5 py-2 rounded-[.5rem] text-xs font-medium transition-colors ${activeTab === 'kcb' ? 'bg-white text-gray-900 shadow-lg' : 'text-gray-400 hover:text-gray-600'}`}
+              className={`px-5 py-2 rounded-lg text-xs font-semibold transition-colors ${activeTab === 'kcb' ? 'bg-[#CBE6FF] text-sky-950 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
             >
               KCB Bank Buni
             </button>
           </FeatureGate>
         </div>
 
-        <div className="bg-white rounded-[.5rem] border border-gray-100 overflow-hidden">
+        <div className="bg-[#FFFDF8] rounded-xl border border-amber-100/80 shadow-sm overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* Sidebar info */}
-            <div className="lg:col-span-4 bg-gray-50/60 p-8 border-r border-gray-100">
+            <div className="lg:col-span-4 bg-[#FCEFD9]/50 p-8 border-r border-amber-100/80">
               <div className="sticky top-8 space-y-8">
                 <div>
-                  <div className="h-10 w-10 bg-white rounded-[.5rem] border border-gray-100 flex items-center justify-center text-[#0D4A3E] mb-4">
+                  <div className="h-10 w-10 bg-[#C8F3DC] rounded-xl flex items-center justify-center text-emerald-900 mb-4 shadow-sm">
                     <Wallet size={18} />
                   </div>
                   <div className="flex items-center gap-2 mb-3">
@@ -147,12 +147,12 @@ export default function DeveloperPage() {
                   </div>
                 </div>
 
-                <div className="p-4 bg-white rounded-[.5rem] border border-gray-100">
+                <div className="p-4 bg-[#FCE8B2]/70 rounded-xl border border-amber-200/60">
                   <div className="flex items-center gap-2 mb-1.5">
-                    <div className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                    <p className="text-xs text-gray-400">Security protocol</p>
+                    <div className="h-2 w-2 rounded-full bg-amber-600" />
+                    <p className="text-xs font-semibold text-amber-950">Security protocol</p>
                   </div>
-                  <p className="text-xs text-gray-500 leading-normal">
+                  <p className="text-xs text-amber-900/80 leading-normal">
                     Your {activeTab === 'mpesa' ? 'Consumer Secret and Passkey' : 'Client ID and Secret'} are encrypted using AES-256 before storage.
                   </p>
                 </div>

@@ -117,23 +117,23 @@ export default function StaffManagementPage() {
             {editingStaff && <StaffForm userModules={userModules} staff={editingStaff} onClose={() => { setEditingStaff(null); loadStaff() }} />}
           </SlideOver>
 
-          <div className="p-6 border-b border-gray-50 flex gap-4">
+          <div className="p-5 bg-[#FCEFD9]/60 border-b border-amber-100 flex gap-4">
             <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-amber-500" size={18} />
               <input 
                 type="text" 
                 placeholder="Search team members by name or phone..." 
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full bg-gray-50 border-none rounded-[.5em] py-3.5 pl-12 pr-4 outline-none focus:ring-2 focus:ring-emerald-500/10 transition-all text-sm font-medium" 
+                className="w-full bg-white border border-amber-200/70 rounded-xl py-3 pl-12 pr-4 outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all text-sm font-medium" 
               />
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto bg-[#FFFDF8]">
             <table className="w-full text-left">
               <thead>
-                <tr className="bg-gray-50/50">
+                <tr className="bg-[#FCEFD9] border-b border-amber-100">
                   <th className="px-8 py-5 text-[10px] font-black text-gray-400 tracking-widest">Name</th>
                   <th className="px-8 py-5 text-[10px] font-black text-gray-400 tracking-widest">Contact</th>
                   <th className="px-8 py-5 text-[10px] font-black text-gray-400 tracking-widest">Role & Permissions</th>

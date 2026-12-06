@@ -462,10 +462,10 @@ export default function SettingsPage() {
             <button
               key={tab.name}
               onClick={() => setActiveTab(tab.name)}
-              className={`flex flex-col items-center justify-center gap-1.5 py-3 px-1.5 rounded-[.5rem] text-center transition-all ${
+              className={`flex flex-col items-center justify-center gap-1.5 py-3 px-1.5 rounded-xl text-center transition-all ${
                 activeTab === tab.name
-                  ? "bg-[#0D4A3E] text-white"
-                  : "bg-gray-50 text-gray-500 hover:bg-gray-100"
+                  ? "bg-[#C8F3DC] text-[#0A4D38] shadow-sm"
+                  : "bg-[#FFFDF8] border border-amber-100/80 text-gray-600 hover:bg-[#FCEFD9]/60"
               }`}
             >
               <tab.icon size={18} />
@@ -476,17 +476,17 @@ export default function SettingsPage() {
           ))}
         </div>
 
-        <div className="hidden lg:flex lg:flex-col lg:gap-2">
+        <div className="hidden lg:flex lg:flex-col lg:gap-1.5">
           {tabs
             .filter((tab) => !tab.mobileOnly)
             .map((tab) => (
               <button
                 key={tab.name}
                 onClick={() => setActiveTab(tab.name)}
-                className={`w-full flex items-center gap-3 px-6 py-4 rounded-[.5rem] font-bold text-sm transition-all ${
+                className={`w-full flex items-center gap-3 px-5 py-3.5 rounded-xl font-bold text-sm transition-all ${
                   activeTab === tab.name
-                    ? "bg-white text-emerald-600 shadow-sm"
-                    : "text-gray-400 hover:text-gray-600 hover:bg-gray-50"
+                    ? "bg-[#C8F3DC] text-[#0A4D38] shadow-sm"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-[#FCE8B2]/60"
                 }`}
               >
                 <tab.icon size={18} />
@@ -496,10 +496,13 @@ export default function SettingsPage() {
         </div>
 
         <div className="lg:col-span-3">
-          <div className="bg-white rounded-[.5rem] border border-gray-100 shadow-sm p-5 lg:p-8">
-            <h3 className="text-lg lg:text-xl font-black text-gray-900 mb-6 lg:mb-8 border-b border-gray-50 pb-4">
-              {activeTab} Details
-            </h3>
+          <div className="bg-[#FFFDF8] rounded-xl border border-amber-100/80 shadow-sm overflow-hidden">
+            <div className="bg-[#FCEFD9] px-5 lg:px-8 py-4 border-b border-amber-100/80">
+              <h3 className="text-lg lg:text-xl font-black text-gray-900">
+                {activeTab} Details
+              </h3>
+            </div>
+            <div className="p-5 lg:p-8">
 
             {activeTab === "Platform Hub" && (
               <div className="space-y-8 animate-in fade-in slide-in-from-top-4 duration-500">
@@ -1417,6 +1420,7 @@ export default function SettingsPage() {
                 </div>
               </div>
             )}
+            </div>
           </div>
         </div>
       </div>

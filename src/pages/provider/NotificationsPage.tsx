@@ -257,16 +257,16 @@ export default function NotificationsPage() {
             <button
               key={key}
               onClick={() => setFilter(key)}
-              className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all border ${
+              className={`flex-shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border ${
                 filter === key
-                  ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
-                  : 'text-slate-500 border-slate-200 hover:border-slate-300 hover:text-slate-700 bg-white'
+                  ? 'bg-[#C8F3DC] text-[#0A4D38] border-emerald-300 shadow-sm'
+                  : 'text-slate-600 border-amber-100 hover:bg-[#FCEFD9]/60 hover:text-slate-800 bg-[#FFFDF8]'
               }`}
             >
               {label}
               {count > 0 && (
                 <span className={`text-[9px] font-black rounded-full px-1.5 py-0.5 ${
-                  filter === key ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'
+                  filter === key ? 'bg-white/70 text-emerald-950' : 'bg-[#FCE8B2] text-amber-950'
                 }`}>
                   {count}
                 </span>
@@ -278,9 +278,9 @@ export default function NotificationsPage() {
 
       {/* Notifications list */}
       {filtered.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-gray-100 p-12 text-center">
-          <Bell size={36} className="mx-auto text-slate-200 mb-4" />
-          <p className="text-sm font-bold text-slate-400">
+        <div className="bg-[#FFFDF8] rounded-xl border border-amber-100/80 p-12 text-center shadow-sm">
+          <Bell size={36} className="mx-auto text-amber-300 mb-4" />
+          <p className="text-sm font-bold text-slate-500">
             {filter === 'all' ? 'No notifications yet' : `No ${filter} notifications`}
           </p>
           <p className="text-xs text-slate-400 mt-1">
@@ -290,7 +290,7 @@ export default function NotificationsPage() {
           </p>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden divide-y divide-slate-50">
+        <div className="bg-[#FFFDF8] rounded-xl border border-amber-100/80 overflow-hidden divide-y divide-amber-100/50 shadow-sm">
           <AnimatePresence initial={false}>
             {filtered.map((n) => {
               const Icon       = TYPE_ICON[n.type] || Info;

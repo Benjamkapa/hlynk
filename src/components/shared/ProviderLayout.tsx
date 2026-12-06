@@ -397,9 +397,9 @@ export default function ProviderLayout() {
     const sidebarLogo = activeLogo || "/fav.png";
 
     return (
-      <div className="flex flex-col h-full">
+      <div className="flex flex-col h-full bg-transparent">
         <div
-          className={`h-16 lg:h-20 flex items-center flex-shrink-0 pt-[max(1.5rem,calc(env(safe-area-inset-top,0px)+0.75rem))] lg:pt-0 ${sidebarExpanded ? "px-5" : "justify-center"}`}
+          className={`h-16 lg:h-20 flex items-center flex-shrink-0 border-b border-slate-200/50 bg-transparent pt-[max(1.5rem,calc(env(safe-area-inset-top,0px)+0.75rem))] lg:pt-0 ${sidebarExpanded ? "px-5" : "justify-center"}`}
         >
           <AnimatePresence mode="wait" initial={false}>
             {sidebarExpanded ? (
@@ -461,11 +461,23 @@ export default function ProviderLayout() {
               </AnimatePresence>
 
               <div className="space-y-0.5">
-                {group.items.map((item) => {
+                {group.items.map((item, itemIdx) => {
+                  const navPalettes = [
+                    { active: "bg-emerald-100/90 text-emerald-800 shadow-sm", hover: "hover:bg-emerald-50/70 hover:text-emerald-700", icon: "text-emerald-600" },
+                    { active: "bg-sky-100/90 text-sky-800 shadow-sm", hover: "hover:bg-sky-50/70 hover:text-sky-700", icon: "text-sky-600" },
+                    { active: "bg-violet-100/90 text-violet-800 shadow-sm", hover: "hover:bg-violet-50/70 hover:text-violet-700", icon: "text-violet-600" },
+                    { active: "bg-rose-100/90 text-rose-800 shadow-sm", hover: "hover:bg-rose-50/70 hover:text-rose-700", icon: "text-rose-600" },
+                    { active: "bg-amber-100/90 text-amber-800 shadow-sm", hover: "hover:bg-amber-50/70 hover:text-amber-700", icon: "text-amber-600" },
+                    { active: "bg-indigo-100/90 text-indigo-800 shadow-sm", hover: "hover:bg-indigo-50/70 hover:text-indigo-700", icon: "text-indigo-600" },
+                    { active: "bg-teal-100/90 text-teal-800 shadow-sm", hover: "hover:bg-teal-50/70 hover:text-teal-700", icon: "text-teal-600" },
+                    { active: "bg-fuchsia-100/90 text-fuchsia-800 shadow-sm", hover: "hover:bg-fuchsia-50/70 hover:text-fuchsia-700", icon: "text-fuchsia-600" },
+                  ];
+                  const navColor = navPalettes[(item.label.length + itemIdx) % navPalettes.length];
+
                   const iconEl = (
                     <div className="relative flex-shrink-0">
                       <item.icon
-                        className={`${sidebarExpanded ? "w-[18px] h-[18px]" : "w-[18px] h-[18px] lg:w-[20px] lg:h-[20px]"}`}
+                        className={`${sidebarExpanded ? "w-[18px] h-[18px]" : "w-[18px] h-[18px] lg:w-[20px] lg:h-[20px]"} ${navColor.icon}`}
                       />
                       {item.isLocked && (
                         <div className="absolute -top-1 -right-1 h-3 w-3 bg-amber-500 rounded-full flex items-center justify-center border-2 border-white">
@@ -545,8 +557,8 @@ export default function ProviderLayout() {
                       className={({ isActive }) =>
                         `${baseClass} ${
                           isActive
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+                            ? `${navColor.active} font-bold`
+                            : `text-slate-600 ${navColor.hover}`
                         }`
                       }
                     >
@@ -562,7 +574,7 @@ export default function ProviderLayout() {
         </nav>
 
         <div
-          className={`flex-shrink-0 p-3 mt-auto border-t border-slate-100 ${sidebarExpanded ? "" : "flex justify-center"}`}
+          className={`flex-shrink-0 p-3 mt-auto border-t border-slate-200/50 bg-transparent ${sidebarExpanded ? "" : "flex justify-center"}`}
         >
           <AnimatePresence>
             {sidebarExpanded && (
@@ -796,13 +808,13 @@ export default function ProviderLayout() {
             transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
-            className="relative flex-shrink-0 h-screen border-r border-slate-100 bg-white overflow-visible z-[70]"
+            className="relative flex-shrink-0 h-screen border-r border-slate-200/50 bg-transparent overflow-visible z-[70]"
             style={{ minWidth: RAIL_W }}
           >
             <motion.div
               animate={{ width: sidebarExpanded ? FULL_W : RAIL_W }}
               transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
-              className={`absolute inset-y-0 left-0 bg-white overflow-hidden ${isCollapsed && isHovered ? "shadow-2xl shadow-slate-200 border-r border-slate-100" : ""}`}
+              className={`absolute inset-y-0 left-0 bg-transparent overflow-hidden ${isCollapsed && isHovered ? "backdrop-blur-xl bg-white/75 shadow-2xl shadow-slate-200/70 border-r border-slate-200/60" : ""}`}
             >
               {sidebarContent}
             </motion.div>
@@ -851,7 +863,7 @@ export default function ProviderLayout() {
             }
           />
 
-          <main className="flex-1 overflow-y-auto px-3 sm:px-6 lg:px-10 py-3 sm:py-4 lg:py-8 bg-slate-50/30 pb-28 lg:pb-8 max-w-full overflow-x-hidden">
+          <main className="flex-1 overflow-y-auto px-3 sm:px-6 lg:px-10 py-3 sm:py-4 lg:py-8 bg-slate-50/50 pb-28 lg:pb-8 max-w-full overflow-x-hidden">
             <Outlet />
           </main>
         </div>
@@ -1102,9 +1114,9 @@ function MobileBottomNav({
         zIndexBackdrop="z-[96]"
         zIndexSheet="z-[97]"
       >
-        <div>
+        <div className="bg-[#FFFDF8]">
           {/* User identity card */}
-          <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100">
+          <div className="flex items-center gap-3 px-5 py-4 border-b border-amber-100/80 bg-[#FCEFD9]/60">
             <img
               src={
                 user?.photoUrl ||
@@ -1114,7 +1126,7 @@ function MobileBottomNav({
               className="w-12 h-12 rounded-full object-cover border border-emerald-600/20 flex-shrink-0"
             />
             <div className="min-w-0">
-              <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">
+              <p className="text-[9px] font-black text-amber-800/70 uppercase tracking-widest leading-none mb-1">
                 Signed in as
               </p>
               <p className="text-sm font-bold text-slate-900 truncate">
@@ -1136,10 +1148,10 @@ function MobileBottomNav({
               onClick={() => setShowProfileSheet(false)}
               className="flex flex-col items-center gap-2 no-tap-highlight group active:scale-95 transition-transform"
             >
-              <div className="w-[60px] h-[60px] rounded-full border-2 border-slate-200 flex items-center justify-center bg-white transition-colors group-active:bg-slate-100">
-                <Bolt className="w-6 h-6 text-slate-900" strokeWidth={1.75} />
+              <div className="w-[60px] h-[60px] rounded-full border-2 border-sky-200 flex items-center justify-center bg-[#CBE6FF] transition-colors group-active:brightness-95 shadow-sm">
+                <Bolt className="w-6 h-6 text-sky-900" strokeWidth={1.75} />
               </div>
-              <span className="text-[12px] leading-tight text-center px-0.5 text-slate-800">
+              <span className="text-[12px] leading-tight text-center px-0.5 text-slate-800 font-medium">
                 Settings
               </span>
             </Link>
@@ -1153,10 +1165,10 @@ function MobileBottomNav({
                 }}
                 className="flex flex-col items-center gap-2 no-tap-highlight group active:scale-95 transition-transform"
               >
-                <div className="w-[60px] h-[60px] rounded-full border-2 border-slate-200 flex items-center justify-center bg-white transition-colors group-active:bg-slate-100">
-                  <Lock className="w-6 h-6 text-slate-900" strokeWidth={1.75} />
+                <div className="w-[60px] h-[60px] rounded-full border-2 border-amber-200 flex items-center justify-center bg-[#FCE8B2] transition-colors group-active:brightness-95 shadow-sm">
+                  <Lock className="w-6 h-6 text-amber-900" strokeWidth={1.75} />
                 </div>
-                <span className="text-[12px] leading-tight text-center px-0.5 text-slate-800">
+                <span className="text-[12px] leading-tight text-center px-0.5 text-slate-800 font-medium">
                   Lock Screen
                 </span>
               </button>
@@ -1175,10 +1187,10 @@ function MobileBottomNav({
               }}
               className="flex flex-col items-center gap-2 no-tap-highlight group active:scale-95 transition-transform"
             >
-              <div className="w-[60px] h-[60px] rounded-full border-2 border-red-200 flex items-center justify-center bg-white transition-colors group-active:bg-red-50">
-                <LogOut className="w-6 h-6 text-red-500" strokeWidth={1.75} />
+              <div className="w-[60px] h-[60px] rounded-full border-2 border-rose-200 flex items-center justify-center bg-[#FFC9D4] transition-colors group-active:brightness-95 shadow-sm">
+                <LogOut className="w-6 h-6 text-rose-800" strokeWidth={1.75} />
               </div>
-              <span className="text-[12px] leading-tight text-center px-0.5 text-red-500">
+              <span className="text-[12px] leading-tight text-center px-0.5 text-rose-700 font-medium">
                 Log Out
               </span>
             </button>
@@ -1400,11 +1412,11 @@ function MoreSheet({
         onDragStart={() => (didDrag.current = true)}
         onDragEnd={handleDragEnd}
       >
-        <div className="bg-white rounded-t-[3rem] flex flex-col flex-1 min-h-0 overflow-hidden shadow-[0_-4px_24px_rgba(0,0,0,0.12)]">
+        <div className="bg-[#FFFDF8] rounded-t-[3rem] flex flex-col flex-1 min-h-0 overflow-hidden shadow-[0_-4px_24px_rgba(0,0,0,0.12)]">
           {/* Header (always a drag zone) */}
           <div
             ref={headerRef}
-            className="bg-slate-50 flex-shrink-0 select-none"
+            className="flex-shrink-0 select-none"
             style={{ touchAction: "none" }}
             onPointerDown={(e) => dragControls.start(e)}
           >
@@ -1412,11 +1424,11 @@ function MoreSheet({
               className="flex justify-center pt-2.5 pb-1 cursor-grab active:cursor-grabbing"
               onTap={toggleHeight}
             >
-              <div className="h-[4px] w-10 rounded-full bg-slate-300" />
+              <div className="h-[4px] w-10 rounded-full bg-amber-300/80" />
             </motion.div>
 
             <div className="relative flex items-center justify-center px-5 py-2.5">
-              <p className="text-lg font-medium text-slate-900">
+              <p className="text-lg font-semibold text-slate-900">
                 Quick Actions
               </p>
               <button
@@ -1442,7 +1454,17 @@ function MoreSheet({
               ref={gridRef}
               className="grid grid-cols-3 gap-y-5 gap-x-1 px-3 pt-5 pb-[max(1.25rem,calc(env(safe-area-inset-bottom,0px)+0.75rem))]"
             >
-              {items.map((item, i) => (
+              {items.map((item, i) => {
+                const actionPalettes = [
+                  { bg: "bg-[#C8F3DC]", border: "border-emerald-200", icon: "text-emerald-900" },
+                  { bg: "bg-[#CBE6FF]", border: "border-sky-200", icon: "text-sky-900" },
+                  { bg: "bg-[#FCE8B2]", border: "border-amber-200", icon: "text-amber-900" },
+                  { bg: "bg-[#DFD7FF]", border: "border-violet-200", icon: "text-violet-900" },
+                  { bg: "bg-[#FFDCCB]", border: "border-orange-200", icon: "text-orange-900" },
+                  { bg: "bg-[#FFC9D4]", border: "border-rose-200", icon: "text-rose-900" },
+                ];
+                const pal = actionPalettes[i % actionPalettes.length];
+                return (
                 <motion.div
                   key={item.to}
                   initial={false}
@@ -1468,14 +1490,14 @@ function MoreSheet({
                       <>
                         <div className="relative">
                           <div
-                            className={`w-[60px] h-[60px] rounded-full border-2 flex items-center justify-center bg-white transition-colors group-active:bg-slate-100 ${
+                            className={`w-[60px] h-[60px] rounded-full border-2 flex items-center justify-center shadow-sm transition-all group-active:brightness-95 ${
                               isActive
-                                ? "border-emerald-500"
-                                : "border-slate-200"
+                                ? "bg-[#0D4A3E] border-emerald-400"
+                                : `${pal.bg} ${pal.border}`
                             }`}
                           >
                             <item.icon
-                              className={`w-6 h-6 ${isActive ? "text-emerald-700" : "text-slate-900"}`}
+                              className={`w-6 h-6 ${isActive ? "text-white" : pal.icon}`}
                               strokeWidth={1.75}
                             />
                           </div>
@@ -1492,8 +1514,8 @@ function MoreSheet({
                         <span
                           className={`text-[12px] leading-tight text-center px-0.5 ${
                             isActive
-                              ? "text-emerald-700 font-medium"
-                              : "text-slate-800"
+                              ? "text-emerald-800 font-semibold"
+                              : "text-slate-700 font-medium"
                           }`}
                         >
                           {item.label}
@@ -1502,7 +1524,8 @@ function MoreSheet({
                     )}
                   </NavLink>
                 </motion.div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>

@@ -543,7 +543,7 @@ function MoreSheet({
           {/* Header (always a drag zone) */}
           <div
             ref={headerRef}
-            className="bg-[#FCEFD9] flex-shrink-0 select-none"
+            className="flex-shrink-0 select-none"
             style={{ touchAction: "none" }}
             onPointerDown={(e) => dragControls.start(e)}
           >

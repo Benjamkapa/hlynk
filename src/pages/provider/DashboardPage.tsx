@@ -107,25 +107,25 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         {/* Revenue chart */}
-        <div className="xl:col-span-2 bg-white rounded-[.5rem] border border-gray-100 p-6">
-          <div className="flex justify-between items-center mb-6">
+        <div className="xl:col-span-2 bg-[#FFFDF8] rounded-xl shadow-sm overflow-hidden">
+          <div className="flex justify-between items-center bg-[#FCEFD9] px-6 py-4">
             <div>
-              <h3 className="text-sm font-medium text-gray-900">Revenue trajectory</h3>
-              <p className="text-xs text-gray-400 mt-0.5">Last 7 days</p>
+              <h3 className="text-sm font-semibold text-gray-900">Revenue trajectory</h3>
+              <p className="text-xs text-gray-500 mt-0.5">Last 7 days</p>
             </div>
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-1.5">
                 <div className="w-2 h-2 rounded-full bg-[#fbb905ff]" />
-                <span className="text-xs text-gray-400">Sales</span>
+                <span className="text-xs font-medium text-gray-600">Sales</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <div className="w-2 h-2 rounded-full bg-[#0D4A3E]" />
-                <span className="text-xs text-gray-400">Profit</span>
+                <span className="text-xs font-medium text-gray-600">Profit</span>
               </div>
             </div>
           </div>
 
-          <div className="h-[220px] lg:h-[300px] w-full">
+          <div className="p-6 h-[240px] lg:h-[320px] w-full">
             <ResponsiveContainer width="100%" height="100%" minWidth={0} debounce={100}>
               <AreaChart data={salesData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                 <defs>
@@ -171,18 +171,18 @@ export default function DashboardPage() {
         </div>
 
         {/* Recent sales */}
-        <div className="bg-white rounded-[.5rem] border border-gray-100 p-6 flex flex-col">
-          <h3 className="text-sm font-medium text-gray-900 mb-4 flex items-center justify-between">
-            Recent sales
-            <Link to="/dashboard/sales" className="text-xs text-gray-400 hover:text-gray-900 transition-colors flex items-center gap-1">
+        <div className="bg-[#FFFDF8] rounded-xl shadow-sm overflow-hidden flex flex-col">
+          <div className="bg-[#FCEFD9] px-6 py-4 flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-gray-900">Recent sales</h3>
+            <Link to="/dashboard/sales" className="text-xs font-medium text-emerald-800 hover:text-emerald-950 transition-colors flex items-center gap-1">
               All <ArrowUpRight size={12} />
             </Link>
-          </h3>
-          <div className="divide-y divide-gray-50 flex-1">
+          </div>
+          <div className="divide-y divide-amber-100/60 flex-1 px-6 py-2">
             {recentSales?.length > 0 ? recentSales.map((sale: any, i: number) => (
-              <div key={i} className="flex items-center justify-between py-3 hover:bg-gray-50/60 transition-colors -mx-2 px-2 rounded-[.5rem]">
+              <div key={i} className="flex items-center justify-between py-3 hover:bg-[#FCEFD9]/40 transition-colors -mx-2 px-2 rounded-lg">
                 <div className="flex items-center gap-3">
-                  <div className="h-9 w-9 rounded-[.5rem] bg-gray-100 flex items-center justify-center text-gray-400 flex-shrink-0">
+                  <div className="h-9 w-9 rounded-lg bg-[#C8F3DC] flex items-center justify-center text-emerald-900 flex-shrink-0">
                     <DollarSign size={15} />
                   </div>
                   <div>
@@ -205,25 +205,26 @@ export default function DashboardPage() {
 
       {/* Sales channels */}
       {stats?.profitBySource && stats.profitBySource.length > 0 && (
-        <div className="bg-white rounded-[.5rem] border border-gray-100 p-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-2">
+        <div className="bg-[#FFFDF8] rounded-xl shadow-sm overflow-hidden">
+          <div className="flex flex-col md:flex-row md:items-center justify-between bg-[#FCEFD9] px-6 py-4 gap-2">
             <div>
-              <h3 className="text-sm font-medium text-gray-900 flex items-center gap-2">
-                <PieChart size={15} className="text-gray-400" />
+              <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                <PieChart size={15} className="text-amber-700" />
                 Sales channels
               </h3>
-              <p className="text-xs text-gray-400 mt-0.5">Filter by channel — click to drill in</p>
+              <p className="text-xs text-gray-500 mt-0.5">Filter by channel — click to drill in</p>
             </div>
           </div>
 
-          <div className="grid gap-px bg-gray-100 rounded-[.5rem] overflow-hidden border border-gray-100">
+          <div className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-3">
             {stats.profitBySource.map((source: any, i: number) => {
               const margin = source.sales > 0 ? Math.round((source.profit / source.sales) * 100) : 0;
+              const channelTones = ['bg-[#C8F3DC]/60', 'bg-[#CBE6FF]/60', 'bg-[#DFD7FF]/60', 'bg-[#FCE8B2]/60'];
               return (
                 <Link
                   to={`/dashboard/sales?source=${encodeURIComponent(source.name)}`}
                   key={i}
-                  className="bg-white p-5 hover:bg-gray-50/60 transition-colors group"
+                  className={`${channelTones[i % channelTones.length]} rounded-xl p-5 hover:brightness-[0.98] transition-all group`}
                 >
                   <div className="flex items-center justify-between mb-3">
                     <p className="text-xs text-gray-400">{source.name}</p>
@@ -258,32 +259,37 @@ export default function DashboardPage() {
 function KpiStrip({ stats, threshold, net, netIsPositive }: any) {
   const [expanded, setExpanded] = useState(false)
   return (
-    <div>
+    <div className="space-y-3">
       {/* Always-visible: the two numbers that matter most day-to-day */}
-      <div className="grid grid-cols-2 gap-px bg-gray-100 rounded-t-[.5rem] overflow-hidden border border-b-0 border-gray-100">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <SummaryCell
           icon={Zap}
           label="Daily sales"
           value={`KES ${stats?.dailySales?.toLocaleString() || '0'}`}
           sub={`Profit: KES ${stats?.profit?.toLocaleString() || '0'}`}
+          bgClass="bg-[#C8F3DC]"
+          tone="good"
         />
         <SummaryCell
           icon={Wallet}
           label="Net profit (MTD)"
           value={`${netIsPositive ? '' : '−'}KES ${Math.abs(net).toLocaleString()}`}
           sub={`After KES ${(stats?.mtdExpenses || 0).toLocaleString()} expenses`}
-          tone={netIsPositive ? 'good' : 'warn'}
+          bgClass={netIsPositive ? 'bg-[#CBE6FF]' : 'bg-[#FFC9D4]'}
+          tone={netIsPositive ? 'sky' : 'warn'}
         />
       </div>
 
       {/* Expandable: additional 3 metrics */}
       {expanded && (
-        <div className="grid grid-cols-2 gap-px bg-gray-100 overflow-hidden border border-t-0 border-b-0 border-gray-100 animate-in fade-in duration-200">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 animate-in fade-in duration-200">
           <SummaryCell
             icon={Users}
             label="New customers"
             value={String(stats?.newCustomers || '0')}
             sub="Total registered"
+            bgClass="bg-[#DFD7FF]"
+            tone="violet"
           />
           <FeatureGate feature="low_stock_alerts" variant="tease">
             <SummaryCell
@@ -291,7 +297,8 @@ function KpiStrip({ stats, threshold, net, netIsPositive }: any) {
               label="Out of stock"
               value={String(stats?.outOfStockCount || '0')}
               sub={`Items below ${threshold} qty`}
-              tone="warn"
+              bgClass="bg-[#FCE8B2]"
+              tone="amber"
             />
           </FeatureGate>
           <SummaryCell
@@ -299,6 +306,8 @@ function KpiStrip({ stats, threshold, net, netIsPositive }: any) {
             label="MTD gross profit"
             value={`KES ${stats?.mtdProfit?.toLocaleString() || '0'}`}
             sub="This month (cost margin)"
+            bgClass="bg-[#FFDCCB]"
+            tone="peach"
           />
         </div>
       )}
@@ -306,12 +315,12 @@ function KpiStrip({ stats, threshold, net, netIsPositive }: any) {
       {/* Expand toggle */}
       <button
         onClick={() => setExpanded(v => !v)}
-        className="w-full flex items-center justify-center gap-1.5 py-2 text-[10px] font-semibold text-gray-400 hover:text-gray-600 bg-white border border-t-0 border-gray-100 rounded-b-[.5rem] transition-colors"
+        className="w-full flex items-center justify-center gap-1.5 py-2 text-[11px] font-semibold text-gray-600 hover:text-gray-900 bg-[#FFFDF8] border border-amber-100 rounded-xl shadow-sm transition-colors"
       >
         {expanded ? (
-          <>Hide metrics <ChevronUp size={12} /></>
+          <>Hide metrics <ChevronUp size={13} /></>
         ) : (
-          <>See all metrics <ChevronDown size={12} /></>
+          <>See all metrics <ChevronDown size={13} /></>
         )}
       </button>
     </div>
@@ -320,23 +329,30 @@ function KpiStrip({ stats, threshold, net, netIsPositive }: any) {
 
 // ─── Overview cell ──────────────────────────────────────────────────────────
 
-function SummaryCell({ icon: Icon, label, value, sub, tone = 'default' }: {
+function SummaryCell({ icon: Icon, label, value, sub, tone = 'default', bgClass = 'bg-white' }: {
   icon: any
   label: string
   value: string
   sub: string
-  tone?: 'default' | 'good' | 'warn'
+  tone?: 'default' | 'good' | 'warn' | 'sky' | 'violet' | 'amber' | 'peach'
+  bgClass?: string
 }) {
-  const toneColor = tone === 'warn' ? 'text-red-600' : tone === 'good' ? 'text-[#0D4A3E]' : 'text-gray-900'
+  const toneColor =
+    tone === 'warn' ? 'text-rose-950' :
+    tone === 'good' ? 'text-emerald-950' :
+    tone === 'sky' ? 'text-sky-950' :
+    tone === 'violet' ? 'text-violet-950' :
+    tone === 'amber' ? 'text-amber-950' :
+    tone === 'peach' ? 'text-orange-950' : 'text-gray-900'
 
   return (
-    <div className="bg-white p-6">
-      <div className="flex items-center gap-2 mb-2">
-        <Icon size={13} className="text-gray-300" />
-        <p className="text-xs text-gray-400">{label}</p>
+    <div className={`${bgClass} rounded-xl p-5 shadow-sm`}>
+      <div className={`flex items-center gap-2 mb-2 ${toneColor} opacity-75`}>
+        <Icon size={15} />
+        <p className="text-xs font-medium">{label}</p>
       </div>
       <p className={`text-2xl font-semibold hl-mono tracking-tight ${toneColor}`}>{value}</p>
-      <p className="text-xs text-gray-400 mt-1">{sub}</p>
+      <p className={`text-xs mt-1 ${toneColor} opacity-70`}>{sub}</p>
     </div>
   )
 }

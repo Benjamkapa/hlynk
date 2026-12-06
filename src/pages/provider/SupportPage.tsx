@@ -68,19 +68,21 @@ export default function SupportPage() {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <ContactMethod icon={Phone} title="Call Us" value="+254 750 954 980" href="tel:+254750954980" sub="Mon - Fri, 8am - 5pm" />
-        <ContactMethod icon={MessageCircle} title="WhatsApp Us" value="0750954980" href="https://wa.me/254750954980" sub="Quick chat support" isAction />
-        <ContactMethod icon={Mail} title="Email Us" value="info@hlynk.co.ke" href="mailto:info@hlynk.co.ke" sub="24/7 Response time" />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <ContactMethod icon={Phone} title="Call Us" value="+254 750 954 980" href="tel:+254750954980" sub="Mon - Fri, 8am - 5pm" bgClass="bg-[#CBE6FF]" tone="text-sky-950" />
+        <ContactMethod icon={MessageCircle} title="WhatsApp Us" value="0750954980" href="https://wa.me/254750954980" sub="Quick chat support" isAction bgClass="bg-[#C8F3DC]" tone="text-emerald-950" />
+        <ContactMethod icon={Mail} title="Email Us" value="info@hlynk.co.ke" href="mailto:info@hlynk.co.ke" sub="24/7 Response time" bgClass="bg-[#DFD7FF]" tone="text-violet-950" />
       </div>
 
-      <div className="bg-white rounded-[14px] border border-gray-100 shadow-sm p-8">
-        <h3 className="text-xl font-black text-gray-900 mb-8">Common Questions</h3>
-        <div className="space-y-4">
+      <div className="bg-[#FFFDF8] rounded-xl border border-amber-100/80 shadow-sm overflow-hidden">
+        <div className="bg-[#FCEFD9] px-6 py-4">
+          <h3 className="text-lg font-bold text-gray-900">Common Questions</h3>
+        </div>
+        <div className="p-6 space-y-3">
           {commonIssues.map((issue, i) => (
             <div
               key={i}
-              className="flex items-center justify-between p-6 rounded-xl bg-gray-50 border border-gray-100 hover:bg-white hover:shadow-md transition-all group cursor-pointer"
+              className="flex items-center justify-between p-5 rounded-xl bg-white border border-amber-100/70 hover:bg-[#FCEFD9]/40 hover:shadow-sm transition-all group cursor-pointer"
             >
               <div className="flex items-center gap-4">
                 <div className="h-12 w-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -172,15 +174,15 @@ export default function SupportPage() {
   )
 }
 
-function ContactMethod({ icon: Icon, title, value, sub, isAction = false, href }: any) {
+function ContactMethod({ icon: Icon, title, value, sub, isAction = false, href, bgClass = 'bg-white', tone = 'text-gray-900' }: any) {
   const content = (
-    <div className="bg-white p-8 rounded-[14px] border border-gray-100 shadow-sm text-center space-y-3 hover:shadow-md hover:border-emerald-200 transition-all cursor-pointer group">
-      <div className="h-16 w-16 rounded-[14px] bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-2 group-hover:scale-105 transition-transform">
-        <Icon size={32} />
+    <div className={`${bgClass} p-7 rounded-xl shadow-sm text-center space-y-3 hover:brightness-[0.98] transition-all cursor-pointer group`}>
+      <div className={`h-14 w-14 rounded-xl bg-white/70 ${tone} flex items-center justify-center mx-auto mb-2 group-hover:scale-105 transition-transform shadow-sm`}>
+        <Icon size={28} />
       </div>
-      <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{title}</p>
-      <h3 className={`text-lg font-black transition-colors ${isAction ? 'text-emerald-600 group-hover:text-emerald-700' : 'text-gray-900 group-hover:text-emerald-600'}`}>{value}</h3>
-      <p className="text-[10px] text-gray-500 font-bold">{sub}</p>
+      <p className={`text-[10px] font-black ${tone} opacity-70 uppercase tracking-widest`}>{title}</p>
+      <h3 className={`text-lg font-black ${tone}`}>{value}</h3>
+      <p className={`text-[10px] ${tone} opacity-75 font-bold`}>{sub}</p>
     </div>
   )
 

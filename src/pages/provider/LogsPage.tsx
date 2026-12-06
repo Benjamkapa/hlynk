@@ -63,29 +63,29 @@ export default function LogsPage() {
         </div>
 
         {/* Stats Summary */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
            {[
-             { label: 'Total Events', value: logsData?.data?.pagination?.total || 0, icon: HardDrive, color: 'text-blue-600', bg: 'bg-blue-50' },
-             { label: 'Retention Period', value: '30 Days', icon: Calendar, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-             { label: 'Active Filters', value: 'None', icon: Filter, color: 'text-slate-600', bg: 'bg-slate-50' },
+             { label: 'Total Events', value: logsData?.data?.pagination?.total || 0, icon: HardDrive, bg: 'bg-[#CBE6FF]', text: 'text-sky-950', iconBg: 'bg-white/60' },
+             { label: 'Retention Period', value: '30 Days', icon: Calendar, bg: 'bg-[#C8F3DC]', text: 'text-emerald-950', iconBg: 'bg-white/60' },
+             { label: 'Active Filters', value: 'None', icon: Filter, bg: 'bg-[#FCE8B2]', text: 'text-amber-950', iconBg: 'bg-white/60' },
            ].map((stat, i) => (
-             <div key={i} className="bg-white p-6 rounded-[24px] border border-slate-100 flex items-center gap-4 shadow-sm">
-                <div className={`h-12 w-12 rounded-2xl ${stat.bg} ${stat.color} flex items-center justify-center`}>
+             <div key={i} className={`${stat.bg} p-5 rounded-xl flex items-center gap-4 shadow-sm`}>
+                <div className={`h-11 w-11 rounded-xl ${stat.iconBg} ${stat.text} flex items-center justify-center`}>
                    <stat.icon size={20} />
                 </div>
                 <div>
-                   <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 leading-none mb-1">{stat.label}</p>
-                   <p className="text-xl font-black text-slate-900 leading-none">{stat.value}</p>
+                   <p className={`text-[10px] font-black uppercase tracking-widest ${stat.text} opacity-70 leading-none mb-1`}>{stat.label}</p>
+                   <p className={`text-xl font-black ${stat.text} leading-none`}>{stat.value}</p>
                 </div>
              </div>
            ))}
         </div>
 
-        <div className="bg-white rounded-[32px] border border-slate-100 overflow-hidden shadow-sm">
+        <div className="bg-[#FFFDF8] rounded-xl border border-amber-100/80 overflow-hidden shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50/50">
+                <tr className="bg-[#FCEFD9]">
                   <th className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100">Timeline</th>
                   <th className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100">Identity</th>
                   <th className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100">Operation</th>

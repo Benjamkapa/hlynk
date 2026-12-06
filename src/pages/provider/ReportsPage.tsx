@@ -81,24 +81,24 @@ export default function ReportsPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Weekly performance chart */}
-          <div className="lg:col-span-2 bg-white rounded-[.5rem] border border-gray-100 p-6">
-            <div className="flex justify-between items-center mb-6">
+          <div className="lg:col-span-2 bg-[#FFFDF8] rounded-xl shadow-sm overflow-hidden">
+            <div className="flex justify-between items-center bg-[#FCEFD9] px-6 py-4">
               <div>
-                <h3 className="text-sm font-medium text-gray-900">Weekly performance</h3>
-                <p className="text-xs text-gray-400 mt-0.5">Total sales vs actual take-home profit</p>
+                <h3 className="text-sm font-semibold text-gray-900">Weekly performance</h3>
+                <p className="text-xs text-gray-500 mt-0.5">Total sales vs actual take-home profit</p>
               </div>
               <div className="flex gap-4">
                 <div className="flex items-center gap-1.5">
                   <div className="w-2 h-2 rounded-full bg-[#0D4A3E]" />
-                  <span className="text-xs text-gray-400">Gross sales</span>
+                  <span className="text-xs font-medium text-gray-600">Gross sales</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <div className="w-2 h-2 rounded-full bg-[#fbb905ff]" />
-                  <span className="text-xs text-gray-400">Net profit</span>
+                  <span className="text-xs font-medium text-gray-600">Net profit</span>
                 </div>
               </div>
             </div>
-            <div className="h-[260px] w-full min-h-[260px]">
+            <div className="p-6 h-[280px] w-full min-h-[280px]">
               <ResponsiveContainer width="100%" height="100%" minWidth={0} debounce={100}>
                 <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                   <defs>
@@ -125,56 +125,56 @@ export default function ReportsPage() {
             </div>
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-4">
             {/* Gross margin */}
-            <div className="bg-[#0D4A3E] p-6 rounded-[.5rem] text-white relative overflow-hidden">
+            <div className="bg-gradient-to-br from-[#0F5947] to-[#176B55] p-6 rounded-xl shadow-sm text-white relative overflow-hidden">
               <div className="relative z-10">
-                <p className="text-xs opacity-60 mb-1">Gross margin (MTD)</p>
-                <p className="text-xs opacity-40 mb-3">Revenue − cost of goods</p>
+                <p className="text-xs opacity-75 mb-1">Gross margin (MTD)</p>
+                <p className="text-xs opacity-60 mb-3">Revenue − cost of goods</p>
                 <h2 className="text-2xl font-semibold mb-4 hl-mono">KES {Number(stats?.cumulativeProfit || 0).toLocaleString()}</h2>
-                <div className="flex items-center gap-2 text-xs bg-white/10 w-fit px-3 py-1.5 rounded-[.5rem] hl-mono">
+                <div className="flex items-center gap-2 text-xs bg-white/15 w-fit px-3 py-1.5 rounded-lg hl-mono">
                   <TrendingUp size={13} />
                   All time
                 </div>
               </div>
-              <BarChart3 size={100} className="absolute -right-4 -bottom-4 text-white opacity-5 rotate-12" />
+              <BarChart3 size={100} className="absolute -right-4 -bottom-4 text-white opacity-10 rotate-12" />
             </div>
 
             {/* True net profit */}
-            <div className={`p-6 rounded-[.5rem] text-white relative overflow-hidden ${netIsPositive ? 'bg-blue-700' : 'bg-rose-700'}`}>
+            <div className={`p-6 rounded-xl shadow-sm relative overflow-hidden ${netIsPositive ? 'bg-[#CBE6FF] text-sky-950' : 'bg-[#FFC9D4] text-rose-950'}`}>
               <div className="relative z-10">
-                <p className="text-xs opacity-60 mb-1">True net profit (MTD)</p>
-                <p className="text-xs opacity-40 mb-3">Gross margin − monthly expenses</p>
+                <p className="text-xs opacity-75 font-medium mb-1">True net profit (MTD)</p>
+                <p className="text-xs opacity-65 mb-3">Gross margin − monthly expenses</p>
                 <h2 className="text-2xl font-semibold mb-3 hl-mono">
                   {netIsPositive ? '' : '−'}KES {Math.abs(netProfit).toLocaleString()}
                 </h2>
                 <div className="flex flex-col gap-1 mb-3">
-                  <div className="flex justify-between text-xs opacity-60">
+                  <div className="flex justify-between text-xs opacity-75">
                     <span>MTD gross margin</span>
-                    <span className="hl-mono">KES {mtdGross.toLocaleString()}</span>
+                    <span className="hl-mono font-medium">KES {mtdGross.toLocaleString()}</span>
                   </div>
-                  <div className="flex justify-between text-xs opacity-60">
+                  <div className="flex justify-between text-xs opacity-75">
                     <span>MTD expenses</span>
-                    <span className="hl-mono text-rose-300">− KES {mtdExpenses.toLocaleString()}</span>
+                    <span className="hl-mono font-medium">− KES {mtdExpenses.toLocaleString()}</span>
                   </div>
                 </div>
-                <div className={`flex items-center gap-2 text-xs w-fit px-3 py-1.5 rounded-[.5rem] hl-mono ${netIsPositive ? 'bg-white/10' : 'bg-rose-900/40'}`}>
+                <div className={`flex items-center gap-2 text-xs font-semibold w-fit px-3 py-1.5 rounded-lg hl-mono ${netIsPositive ? 'bg-sky-900/10 text-sky-950' : 'bg-rose-900/10 text-rose-950'}`}>
                   {netIsPositive ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
                   {netIsPositive ? 'Profitable' : 'Loss'}
                 </div>
               </div>
-              <Receipt size={100} className="absolute -right-4 -bottom-4 text-white opacity-5 rotate-12" />
+              <Receipt size={100} className="absolute -right-4 -bottom-4 opacity-10 rotate-12" />
             </div>
 
             {/* Out of stock */}
-            <div className="bg-white p-6 rounded-[.5rem] border border-gray-100 relative overflow-hidden">
-              <p className="text-xs text-gray-400 mb-2">Out of stock alerts</p>
-              <h2 className="text-2xl font-semibold text-gray-900 mb-3 hl-mono">{stats?.outOfStockCount || 0} items</h2>
-              <div className="flex items-center gap-2 text-xs text-red-600 bg-red-50 w-fit px-3 py-1.5 rounded-[.5rem]">
+            <div className="bg-[#FCE8B2] p-6 rounded-xl shadow-sm relative overflow-hidden text-amber-950">
+              <p className="text-xs font-medium opacity-75 mb-2">Out of stock alerts</p>
+              <h2 className="text-2xl font-semibold mb-3 hl-mono">{stats?.outOfStockCount || 0} items</h2>
+              <div className="flex items-center gap-2 text-xs font-semibold text-amber-950 bg-amber-900/10 w-fit px-3 py-1.5 rounded-lg">
                 <TrendingDown size={14} />
                 Requires action
               </div>
-              <PieChart size={110} className="absolute -right-6 -bottom-6 text-gray-50 opacity-70 rotate-12" />
+              <PieChart size={110} className="absolute -right-6 -bottom-6 opacity-10 rotate-12" />
             </div>
           </div>
         </div>

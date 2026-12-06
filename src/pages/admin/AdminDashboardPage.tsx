@@ -35,6 +35,12 @@ export default function AdminDashboardPage() {
   const [timeframe, setTimeframe] = useState<"HOURLY" | "DAILY">("HOURLY");
   const [page, setPage] = useState(1);
   const [isExporting, setIsExporting] = useState(false);
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   const handleExportDossier = async () => {
     setIsExporting(true);
@@ -102,11 +108,14 @@ export default function AdminDashboardPage() {
       </div>
     );
 
-  const today = new Date().toLocaleDateString("en-GB", {
+  const today = now.toLocaleString("en-GB", {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
   });
 
   return (
@@ -114,7 +123,7 @@ export default function AdminDashboardPage() {
       {/* ── Header ─────────────────────────────────────────────── */}
       <header className="flex flex-col gap-4 pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="inline-block rounded-full bg-[#FCE8B2] px-3 py-0.5 text-xs font-semibold text-amber-950">{today}</p>
+          <p className="inline-block rounded bg-blue-200 px-3 py-0.5 text-xs font-semibold text-amber-950">{today}</p>
           <h1 className="mt-2 font-serif text-3xl tracking-tight text-slate-900">
             Platform overview
           </h1>

@@ -157,9 +157,9 @@ export default function ExpensesPage() {
       </div>
 
       {/* Overview */}
-      <div className="grid grid-cols-3 md:grid-cols-3 gap-px bg-gray-100 rounded-[.5rem] overflow-hidden border border-gray-100">
-        <SummaryCell label="Total expenses" value={`KES ${stats.totalExpenses.toLocaleString()}`} sub="Month to date" />
-        <SummaryCell label="Highest category" value={stats.highestCategory} sub="Top spending area" />
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <SummaryCell label="Total expenses" value={`KES ${stats.totalExpenses.toLocaleString()}`} sub="Month to date" bgClass="bg-[#FFDCCB]" tone="text-orange-950" />
+        <SummaryCell label="Highest category" value={stats.highestCategory} sub="Top spending area" bgClass="bg-[#DFD7FF]" tone="text-violet-950" />
         <BurnRateCell value={stats.totalExpenses} target={250000} />
       </div>
 
@@ -286,12 +286,12 @@ function Th({ label, active, order, onClick, align = 'left' }: any) {
 
 // ─── Overview cells ─────────────────────────────────────────────────────────
 
-function SummaryCell({ label, value, sub }: { label: string; value: string; sub: string }) {
+function SummaryCell({ label, value, sub, bgClass = 'bg-white', tone = 'text-gray-900' }: { label: string; value: string; sub: string; bgClass?: string; tone?: string }) {
   return (
-    <div className="bg-white p-6">
-      <p className="text-xs text-gray-400 mb-2">{label}</p>
-      <p className="text-2xl font-semibold text-gray-900 hl-mono tracking-tight">{value}</p>
-      <p className="text-xs text-gray-400 mt-1">{sub}</p>
+    <div className={`${bgClass} rounded-xl p-5 shadow-sm`}>
+      <p className={`text-xs font-medium mb-2 ${tone} opacity-75`}>{label}</p>
+      <p className={`text-2xl font-semibold ${tone} hl-mono tracking-tight`}>{value}</p>
+      <p className={`text-xs mt-1 ${tone} opacity-70`}>{sub}</p>
     </div>
   )
 }

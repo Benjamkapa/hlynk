@@ -439,30 +439,36 @@ export default function ProductsPage() {
       </div>
 
       {/* Summary strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-gray-100 rounded-[.5rem] overflow-hidden border border-gray-100">
+      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <SummaryCell
           title="Total items"
           value={stats.totalItems.toLocaleString()}
           sub="Unique SKUs"
+          bgClass="bg-[#C8F3DC]"
+          tone="mint"
         />
         <FeatureGate feature="low_stock_alerts" variant="tease">
           <SummaryCell
             title="Low stock"
             value={`${stats.lowStock}`}
             sub="Requires attention"
-            tone={stats.lowStock > 0 ? "red" : undefined}
+            bgClass={stats.lowStock > 0 ? "bg-[#FFC9D4]" : "bg-[#FFDCCB]"}
+            tone={stats.lowStock > 0 ? "red" : "peach"}
           />
         </FeatureGate>
         <SummaryCell
           title="Stock value"
           value={`KES ${stats.totalValue.toLocaleString()}`}
           sub="Total inventory"
+          bgClass="bg-[#CBE6FF]"
+          tone="sky"
         />
         <SummaryCell
           title="Expiring soon"
           value={`${stats.expiringSoon || 0}`}
           sub="Within 30 days"
-          tone={stats.expiringSoon > 0 ? "amber" : undefined}
+          bgClass="bg-[#FCE8B2]"
+          tone="amber"
         />
       </div>
       <div className="flex justify-end">
@@ -1430,27 +1436,35 @@ function SummaryCell({
   value,
   sub,
   tone,
+  bgClass = "bg-white",
 }: {
   title: string;
   value: string;
   sub: string;
-  tone?: "red" | "amber";
+  tone?: "red" | "amber" | "mint" | "sky" | "peach";
+  bgClass?: string;
 }) {
   const toneColor =
     tone === "red"
-      ? "text-red-600"
+      ? "text-rose-950"
       : tone === "amber"
-        ? "text-amber-600"
-        : "text-gray-900";
+        ? "text-amber-950"
+        : tone === "mint"
+          ? "text-emerald-950"
+          : tone === "sky"
+            ? "text-sky-950"
+            : tone === "peach"
+              ? "text-orange-950"
+              : "text-gray-900";
   return (
-    <div className="bg-white p-6">
-      <p className="text-xs text-gray-400 mb-2">{title}</p>
+    <div className={`${bgClass} rounded-xl p-5 shadow-sm`}>
+      <p className={`text-xs font-medium mb-2 ${toneColor} opacity-75`}>{title}</p>
       <p
         className={`text-2xl font-semibold hl-mono tracking-tight ${toneColor}`}
       >
         {value}
       </p>
-      <p className="text-xs text-gray-400 mt-1">{sub}</p>
+      <p className={`text-xs mt-1 ${toneColor} opacity-70`}>{sub}</p>
     </div>
   );
 }

@@ -253,28 +253,34 @@ export default function SalesHistoryPage() {
       </SlideOver>
 
       {/* Overview */}
-      <div className="grid grid-cols-2 md:grid-cols-2 gap-px bg-gray-100 rounded-[.5rem] overflow-hidden border border-gray-100">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <StatCell
           icon={Receipt}
           label={selectedDate === getLocalDateString() ? 'Total today' : `Total (${selectedDate})`}
           value={`KES ${(stats.totalToday || 0).toLocaleString()}`}
           sub={activeSource === '__all__' ? 'All channels' : activeSource}
+          bgClass="bg-[#C8F3DC]"
+          tone="text-emerald-950"
         />
         <StatCell
           icon={CreditCard}
           label="Transactions"
           value={stats.transactions.toString()}
           sub={activeSource === '__all__' ? 'All channels' : activeSource}
+          bgClass="bg-[#CBE6FF]"
+          tone="text-sky-950"
         />
       </div>
 
       {/* Channel tabs */}
-      <div className="bg-white rounded-[.5rem] border border-gray-100">
-        <div className="p-4 border-b border-gray-100 flex items-center gap-3">
-          <Layers size={15} className="text-gray-300" />
+      <div className="bg-[#FFFDF8] rounded-xl shadow-sm overflow-hidden">
+        <div className="px-5 py-4 bg-[#FCEFD9] flex items-center gap-3">
+          <div className="h-8 w-8 rounded-lg bg-[#FCE8B2] text-amber-900 flex items-center justify-center">
+            <Layers size={15} />
+          </div>
           <div>
-            <h3 className="text-sm font-medium text-gray-900">Sales channels</h3>
-            <p className="text-xs text-gray-400">Filter by channel — click to drill in</p>
+            <h3 className="text-sm font-semibold text-gray-900">Sales channels</h3>
+            <p className="text-xs text-gray-500">Filter by channel — click to drill in</p>
           </div>
         </div>
 
@@ -282,19 +288,19 @@ export default function SalesHistoryPage() {
           {/* "All" tab */}
           <button
             onClick={() => { setActiveSource('__all__'); setPage(1); }}
-            className={`flex-shrink-0 flex flex-col gap-1 px-4 py-3 rounded-[.5rem] border text-left min-w-[130px] transition-colors ${
+            className={`flex-shrink-0 flex flex-col gap-1 px-4 py-3 rounded-xl border text-left min-w-[130px] transition-all ${
               activeSource === '__all__'
-                ? 'border-[#0D4A3E] bg-gray-50'
-                : 'border-gray-100 hover:bg-gray-50'
+                ? 'border-emerald-300 bg-[#C8F3DC] shadow-sm'
+                : 'border-amber-100 bg-white hover:bg-[#FCEFD9]/60'
             }`}
           >
-            <span className={`text-xs ${activeSource === '__all__' ? 'text-[#0D4A3E]' : 'text-gray-400'}`}>
+            <span className={`text-xs font-medium ${activeSource === '__all__' ? 'text-emerald-900' : 'text-gray-500'}`}>
               All channels
             </span>
             <span className="text-lg font-semibold text-gray-900 hl-mono leading-none">
               KES {allTotal.toLocaleString()}
             </span>
-            <span className="text-xs text-gray-400 hl-mono">
+            <span className="text-xs text-gray-500 hl-mono">
               {allTxns} txns
             </span>
           </button>
@@ -303,19 +309,19 @@ export default function SalesHistoryPage() {
             <button
               key={s.source}
               onClick={() => { setActiveSource(s.source); setPage(1); }}
-              className={`flex-shrink-0 flex flex-col gap-1 px-4 py-3 rounded-[.5rem] border text-left min-w-[130px] transition-colors ${
+              className={`flex-shrink-0 flex flex-col gap-1 px-4 py-3 rounded-xl border text-left min-w-[130px] transition-all ${
                 activeSource === s.source
-                  ? 'border-[#0D4A3E] bg-gray-50'
-                  : 'border-gray-100 hover:bg-gray-50'
+                  ? 'border-sky-300 bg-[#CBE6FF] shadow-sm'
+                  : 'border-amber-100 bg-white hover:bg-[#FCEFD9]/60'
               }`}
             >
-              <span className={`text-xs leading-tight ${activeSource === s.source ? 'text-[#0D4A3E]' : 'text-gray-400'}`}>
+              <span className={`text-xs font-medium leading-tight ${activeSource === s.source ? 'text-sky-900' : 'text-gray-500'}`}>
                 {s.source}
               </span>
               <span className="text-lg font-semibold text-gray-900 hl-mono leading-none">
                 KES {Number(s.totalAmount).toLocaleString()}
               </span>
-              <span className="text-xs text-gray-400 hl-mono">
+              <span className="text-xs text-gray-500 hl-mono">
                 {s.transactions} txns
               </span>
             </button>
@@ -324,7 +330,7 @@ export default function SalesHistoryPage() {
       </div>
 
       {/* Sales table */}
-      <div className="bg-white rounded-[.5rem] border border-gray-100">
+      <div className="bg-[#FFFDF8] rounded-xl shadow-sm overflow-hidden">
         <div className="p-4 border-b border-gray-100 flex flex-col md:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300" size={15} />
@@ -436,15 +442,15 @@ export default function SalesHistoryPage() {
 
 // ─── Overview cell ──────────────────────────────────────────────────────────
 
-function StatCell({ icon: Icon, label, value, sub }: { icon: any; label: string; value: string; sub: string }) {
+function StatCell({ icon: Icon, label, value, sub, bgClass = 'bg-white', tone = 'text-gray-900' }: { icon: any; label: string; value: string; sub: string; bgClass?: string; tone?: string }) {
   return (
-    <div className="bg-white p-6">
-      <div className="flex items-center gap-2 mb-2">
-        <Icon size={13} className="text-gray-300" />
-        <p className="text-xs text-gray-400">{label}</p>
+    <div className={`${bgClass} rounded-xl p-5 shadow-sm`}>
+      <div className={`flex items-center gap-2 mb-2 ${tone} opacity-75`}>
+        <Icon size={14} />
+        <p className="text-xs font-medium">{label}</p>
       </div>
-      <p className="text-2xl font-semibold text-gray-900 hl-mono tracking-tight">{value}</p>
-      <p className="text-xs text-gray-400 mt-1">{sub}</p>
+      <p className={`text-2xl font-semibold ${tone} hl-mono tracking-tight`}>{value}</p>
+      <p className={`text-xs mt-1 ${tone} opacity-70`}>{sub}</p>
     </div>
   )
 }

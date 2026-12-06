@@ -139,18 +139,18 @@ export default function MpesaLogsPage() {
           Object.keys(groupedLogs).map((day) => (
             <div key={day} className="space-y-6">
               <div className="flex items-center gap-4">
-                <div className="h-px flex-1 bg-slate-100" />
-                <div className="flex items-center gap-2 px-6 py-2 bg-slate-200 shadow-sm rounded-[.5rem]">
-                  <Calendar size={14} className="text-slate-400" />
-                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">{day}</span>
+                <div className="h-px flex-1 bg-amber-100" />
+                <div className="flex items-center gap-2 px-6 py-2 bg-[#DFD7FF] shadow-sm rounded-xl">
+                  <Calendar size={14} className="text-violet-900" />
+                  <span className="text-[10px] font-black uppercase tracking-widest text-violet-950">{day}</span>
                 </div>
-                <div className="h-px flex-1 bg-slate-100" />
+                <div className="h-px flex-1 bg-amber-100" />
               </div>
 
-              <div className="bg-white rounded-[.5rem] border border-slate-100 shadow-sm overflow-hidden">
+              <div className="bg-[#FFFDF8] rounded-xl border border-amber-100/80 shadow-sm overflow-hidden">
                 <table className="w-full text-left">
                   <thead>
-                    <tr className="bg-slate-50/50 border-b border-slate-100">
+                    <tr className="bg-[#FCEFD9] border-b border-amber-100">
                       <th 
                         className="px-8 py-6 text-[10px] font-black uppercase tracking-widest text-slate-400 cursor-pointer hover:text-emerald-600 transition-colors"
                         onClick={() => setSortOrder(sortOrder === 'desc' ? 'asc' : 'desc')}

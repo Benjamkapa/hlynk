@@ -89,10 +89,10 @@ export default function CustomersPage() {
       </div>
 
       {/* Overview */}
-      <div className="grid grid-cols-3 md:grid-cols-3 gap-px bg-gray-100 rounded-[.5rem] overflow-hidden border border-gray-100">
-        <StatCell icon={Users} label="Total database" value={String(stats.total)} sub="Registered customers" />
-        <StatCell icon={Star} label="Active today" value={String(stats.activeToday)} sub="Visiting customers" />
-        <StatCell icon={Star} label="Top spender" value={String(stats.topSpender)} sub="High value profile" />
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <StatCell icon={Users} label="Total database" value={String(stats.total)} sub="Registered customers" bgClass="bg-[#CBE6FF]" tone="text-sky-950" />
+        <StatCell icon={Star} label="Active today" value={String(stats.activeToday)} sub="Visiting customers" bgClass="bg-[#C8F3DC]" tone="text-emerald-950" />
+        <StatCell icon={Star} label="Top spender" value={String(stats.topSpender)} sub="High value profile" bgClass="bg-[#FCE8B2]" tone="text-amber-950" />
       </div>
 
       {/* Table */}
@@ -274,15 +274,15 @@ function CustomerForm({ customer, onClose }: { customer?: any; onClose: () => vo
 
 // ─── Overview cell ──────────────────────────────────────────────────────────
 
-function StatCell({ icon: Icon, label, value, sub }: { icon: any; label: string; value: string; sub: string }) {
+function StatCell({ icon: Icon, label, value, sub, bgClass = 'bg-white', tone = 'text-gray-900' }: { icon: any; label: string; value: string; sub: string; bgClass?: string; tone?: string }) {
   return (
-    <div className="bg-white p-6">
-      <div className="flex items-center gap-2 mb-2">
-        <Icon size={13} className="text-gray-300" />
-        <p className="text-xs text-gray-400">{label}</p>
+    <div className={`${bgClass} rounded-xl p-5 shadow-sm`}>
+      <div className={`flex items-center gap-2 mb-2 ${tone} opacity-75`}>
+        <Icon size={14} />
+        <p className="text-xs font-medium">{label}</p>
       </div>
-      <p className="text-2xl font-semibold text-gray-900 hl-mono tracking-tight">{value}</p>
-      <p className="text-xs text-gray-400 mt-1">{sub}</p>
+      <p className={`text-2xl font-semibold ${tone} hl-mono tracking-tight`}>{value}</p>
+      <p className={`text-xs mt-1 ${tone} opacity-70`}>{sub}</p>
     </div>
   )
 }

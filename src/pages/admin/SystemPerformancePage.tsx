@@ -392,10 +392,6 @@ export default function SystemPerformancePage() {
       {/* Page heading and primary actions */}
       <header className="flex flex-col gap-5 border-b border-slate-200 pb-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#0D4A3E]">
-            <Activity size={14} />
-            Operations centre
-          </div>
           <h1 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
             System performance
           </h1>

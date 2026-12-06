@@ -93,26 +93,36 @@ export default function HelpPage() {
 
       {/* Minimal Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {guides.map((guide) => (
+        {guides.map((guide, idx) => {
+          const tones = [
+            { card: 'bg-[#C8F3DC]/60 border-emerald-200/70', icon: 'bg-[#C8F3DC] text-emerald-950' },
+            { card: 'bg-[#CBE6FF]/60 border-sky-200/70', icon: 'bg-[#CBE6FF] text-sky-950' },
+            { card: 'bg-[#FCE8B2]/60 border-amber-200/70', icon: 'bg-[#FCE8B2] text-amber-950' },
+            { card: 'bg-[#DFD7FF]/60 border-violet-200/70', icon: 'bg-[#DFD7FF] text-violet-950' },
+            { card: 'bg-[#FFDCCB]/60 border-orange-200/70', icon: 'bg-[#FFDCCB] text-orange-950' },
+          ];
+          const tone = tones[idx % tones.length];
+          return (
           <button 
             key={guide.id}
             onClick={() => setSelectedGuide(guide)}
-            className="flex items-center gap-5 p-6 bg-white border border-gray-100 rounded-[16px] text-left hover:border-emerald-200 hover:shadow-sm transition-all group"
+            className={`flex items-center gap-5 p-6 ${tone.card} border rounded-xl text-left hover:brightness-[0.98] hover:shadow-sm transition-all group`}
           >
-            <div className="h-12 w-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+            <div className={`h-12 w-12 rounded-xl ${tone.icon} flex items-center justify-center shrink-0 shadow-sm transition-transform group-hover:scale-105`}>
               <guide.icon size={24} />
             </div>
             <div className="flex-1">
               <h3 className="font-black text-gray-900 mb-0.5">{guide.title}</h3>
-              <p className="text-gray-500 text-sm font-medium">{guide.desc}</p>
+              <p className="text-gray-600 text-sm font-medium">{guide.desc}</p>
             </div>
-            <ChevronRight className="text-gray-300 group-hover:text-emerald-500 transition-colors" size={20} />
+            <ChevronRight className="text-gray-400 group-hover:text-gray-800 transition-colors" size={20} />
           </button>
-        ))}
+          );
+        })}
       </div>
 
       {/* Support Box */}
-      <div className="p-6 bg-gray-50 rounded-[16px] border border-gray-100 flex items-center justify-between">
+      <div className="p-6 bg-[#FCEFD9] rounded-xl border border-amber-200/70 flex items-center justify-between">
         <p className="text-sm font-medium text-gray-600">Need more help? Our team is available via chat.</p>
         <a 
           href="https://wa.me/254750954980" 

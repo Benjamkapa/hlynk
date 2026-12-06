@@ -194,9 +194,6 @@ export default function SettingsPage() {
       {/* Header */}
       <header className="flex flex-col gap-4 pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="inline-block rounded-full bg-[#DFD7FF] px-3 py-0.5 text-xs font-semibold text-violet-950">
-            Platform and administrator controls
-          </p>
           <h1 className="mt-2 font-serif text-3xl tracking-tight text-slate-900">
             Settings
           </h1>
