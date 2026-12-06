@@ -116,29 +116,6 @@ function ReferralsTab() {
   // Slider state: number of providers onboarded (1–100)
   const [providerCount, setProviderCount] = useState(1);
 
-  // Season progress: 180-day window anchored to platform epoch (arbitrary Jan 1 reference)
-  const SEASON_DAYS = 180;
-  const seasonStart = new Date("2025-01-01");
-  const now = new Date();
-  const msSinceEpoch = now.getTime() - seasonStart.getTime();
-  const seasonIndex = Math.floor(
-    msSinceEpoch / (SEASON_DAYS * 24 * 60 * 60 * 1000),
-  );
-  const seasonStartDate = new Date(
-    seasonStart.getTime() + seasonIndex * SEASON_DAYS * 24 * 60 * 60 * 1000,
-  );
-  const seasonEndDate = new Date(
-    seasonStartDate.getTime() + SEASON_DAYS * 24 * 60 * 60 * 1000,
-  );
-  const elapsedDays = Math.min(
-    Math.floor(
-      (now.getTime() - seasonStartDate.getTime()) / (24 * 60 * 60 * 1000),
-    ),
-    SEASON_DAYS,
-  );
-  const remainingDays = SEASON_DAYS - elapsedDays;
-  const progressPct = Math.round((elapsedDays / SEASON_DAYS) * 100);
-
   // Each plan shows earnings as if ALL providers join that plan
   const planProjections = {
     starter: providerCount * REFERRAL_REWARDS.starter,
@@ -203,8 +180,8 @@ function ReferralsTab() {
             <span className="bg-white/10 text-gray-300 px-2.5 py-1 rounded-full text-xs">
               Growth program
             </span>
-            <span className="bg-amber-400 text-amber-950 px-2.5 py-1 rounded-full text-xs font-medium">
-              Season rules active
+            <span className="bg-emerald-400 text-emerald-950 px-2.5 py-1 rounded-full text-xs font-medium">
+              2nd renewal bonus active
             </span>
           </div>
           <h2 className="text-xl sm:text-2xl font-semibold mb-2">
@@ -229,115 +206,34 @@ function ReferralsTab() {
         </div>
       </div>
 
-      {/* Season time progress */}
-      <div className="bg-white rounded-[.5rem] border border-gray-100">
-        <div className="p-4 sm:p-6 border-b border-gray-100 flex items-center gap-3">
-          <Calendar size={15} className="text-gray-300" />
-          <div>
-            <h3 className="text-sm font-medium text-gray-900">
-              Season progress
-            </h3>
-            <p className="text-xs text-gray-400 mt-0.5">
-              Your current 180-day referral season window
+      {/* Commission & 2nd-renewal bonus breakdown */}
+      <div className="bg-white rounded-[.5rem] border border-gray-100 p-4 sm:p-6">
+        <div className="flex items-center gap-2 mb-3">
+          <TrendingUp size={15} className="text-[#0D4A3E]" />
+          <h3 className="text-sm font-medium text-gray-900">
+            How commissions &amp; bonuses work
+          </h3>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-gray-600">
+          <div className="rounded-[.5rem] bg-gray-50 p-4 border border-gray-100">
+            <p className="font-semibold text-gray-900 mb-1">
+              1st Subscription &amp; Renewals
+            </p>
+            <p className="leading-relaxed">
+              Earn <span className="font-semibold text-[#0D4A3E]">KES 1,000</span> (Starter) or{" "}
+              <span className="font-semibold text-[#0D4A3E]">KES 2,000</span> (Business Pro)
+              automatically every time a referred business settles a subscription.
             </p>
           </div>
-        </div>
-
-        <div className="p-4 sm:p-6 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-semibold text-gray-900 hl-mono">
-                {elapsedDays}
-              </span>
-              <span className="text-sm text-gray-400">
-                / {SEASON_DAYS} days elapsed
-              </span>
-            </div>
-            <div className="flex items-center gap-6">
-              <div>
-                <p className="text-xs text-gray-400 mb-0.5">Season ends</p>
-                <p className="text-sm font-medium text-gray-900 hl-mono">
-                  {seasonEndDate.toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-gray-400 mb-0.5">Days remaining</p>
-                <p className="text-sm font-medium text-[#0D4A3E] hl-mono">
-                  {remainingDays} days
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-            <div
-              className="h-full rounded-full transition-all duration-700 ease-out bg-[#0D4A3E]"
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
-
-          <div className="flex justify-between items-center text-xs">
-            <span className="text-gray-400">
-              {seasonStartDate.toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-              })}
-            </span>
-            <span
-              className="px-2.5 py-0.5 rounded-full"
-              style={{
-                background:
-                  progressPct >= 80
-                    ? "#fef3c7"
-                    : progressPct >= 50
-                      ? "#f3f4f6"
-                      : "#f0fdf4",
-                color:
-                  progressPct >= 80
-                    ? "#92400e"
-                    : progressPct >= 50
-                      ? "#4b5563"
-                      : "#166534",
-              }}
-            >
-              {progressPct >= 80
-                ? "Season ending soon"
-                : progressPct >= 50
-                  ? "Season active"
-                  : "Early season"}
-            </span>
-            <span className="text-gray-400">
-              {seasonEndDate.toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-              })}
-            </span>
-          </div>
-
-          {/* Season milestones */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-gray-100 rounded-[.5rem] overflow-hidden border border-gray-100">
-            {[
-              {
-                label: "Qualify for Renewal Bonus",
-                day: 1,
-                met: elapsedDays >= 1 && providerCount >= 1,
-              },
-              { label: "Mid-Season Check", day: 90, met: elapsedDays >= 90 },
-              { label: "Season Completion", day: 180, met: elapsedDays >= 180 },
-            ].map((m, i) => (
-              <div key={i} className="bg-white p-3 text-center">
-                <div
-                  className={`text-xs mb-0.5 ${m.met ? "text-[#0D4A3E]" : "text-gray-400"}`}
-                >
-                  {m.met ? "Achieved" : `Day ${m.day}`}
-                </div>
-                <p className="text-xs text-gray-600 leading-tight">{m.label}</p>
-              </div>
-            ))}
+          <div className="rounded-[.5rem] bg-emerald-50/60 p-4 border border-emerald-100">
+            <p className="font-semibold text-gray-900 mb-1">
+              2nd Renewal Bonus (50% Payout)
+            </p>
+            <p className="leading-relaxed">
+              When a referred business completes their <span className="font-semibold text-gray-900">2nd renewal</span>,
+              you unlock an extra <span className="font-semibold text-[#0D4A3E]">+KES 1,225</span> (Starter) or{" "}
+              <span className="font-semibold text-[#0D4A3E]">+KES 2,100</span> (Business Pro) on top of your commission.
+            </p>
           </div>
         </div>
       </div>
@@ -473,34 +369,6 @@ function ReferralsTab() {
           </div>
         </div>
       </div>
-
-      {/* Season rule info */}
-      {/* <div className="bg-gray-50 p-5 rounded-[.5rem] border border-gray-100">
-        <div className="flex items-center gap-2 mb-3">
-          <Info size={15} className="text-gray-400" />
-          <h4 className="text-sm font-medium text-gray-700">
-            The 180-day season rule
-          </h4>
-        </div>
-        <div className="space-y-2 text-xs text-gray-500 leading-relaxed">
-          <p>
-            To keep rewards sustainable, we use the{" "}
-            <span className="text-gray-900 font-medium">180-day rule</span>:
-          </p>
-          <ul className="list-disc list-inside space-y-1">
-            <li>
-              You receive rewards automatically for every new vendor you refer.
-            </li>
-            <li>
-              For renewals, you only receive a bonus if you have referred{" "}
-              <span className="text-[#0D4A3E] font-medium">
-                at least 1 new vendor
-              </span>{" "}
-              in the last 6 months (180 days).
-            </li>
-          </ul>
-        </div>
-      </div> */}
 
       {/* Referral tracking table */}
       <div className="bg-white rounded-[.5rem] border border-gray-100">
