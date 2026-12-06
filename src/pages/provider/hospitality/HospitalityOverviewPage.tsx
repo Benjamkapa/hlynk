@@ -122,53 +122,54 @@ export default function HospitalityOverviewPage() {
       {/* KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
         {[
-          { label: "Utilization", value: `${utilizationRate}%`, sub: `${occupiedUnits}/${totalUnits} units active`, color: "text-slate-900" },
-          { label: "Revenue collected", value: `KES ${totalRevenue.toLocaleString()}`, sub: "Total paid in", color: "text-slate-900" },
-          { label: "Pending balances", value: `KES ${pendingBalances.toLocaleString()}`, sub: "Uncollected", color: pendingBalances > 0 ? "text-amber-600" : "text-slate-900" },
-          { label: "Open tasks", value: `${pendingTasks.length}`, sub: `${availableUnits} units available`, color: pendingTasks.length > 0 ? "text-amber-600" : "text-emerald-600" },
+          { label: "Utilization", value: `${utilizationRate}%`, sub: `${occupiedUnits}/${totalUnits} units active`, bg: "bg-[#DFD7FF]", text: "text-violet-950" },
+          { label: "Revenue collected", value: `KES ${totalRevenue.toLocaleString()}`, sub: "Total paid in", bg: "bg-[#C8F3DC]", text: "text-emerald-950" },
+          { label: "Pending balances", value: `KES ${pendingBalances.toLocaleString()}`, sub: "Uncollected", bg: pendingBalances > 0 ? "bg-[#FCE8B2]" : "bg-[#CBE6FF]", text: pendingBalances > 0 ? "text-amber-950" : "text-sky-950" },
+          { label: "Open tasks", value: `${pendingTasks.length}`, sub: `${availableUnits} units available`, bg: pendingTasks.length > 0 ? "bg-[#FFDCCB]" : "bg-[#C8F3DC]", text: pendingTasks.length > 0 ? "text-orange-950" : "text-emerald-950" },
         ].map((kpi) => (
-          <div key={kpi.label} className="bg-white border border-slate-100 rounded-2xl p-4">
-            <p className="text-xs text-slate-500 font-medium">{kpi.label}</p>
-            <p className={`text-xl font-bold mt-1 ${kpi.color}`}>{kpi.value}</p>
-            <p className="text-[11px] text-slate-400 mt-0.5">{kpi.sub}</p>
+          <div key={kpi.label} className={`${kpi.bg} rounded-xl p-4 shadow-sm`}>
+            <p className={`text-xs font-medium ${kpi.text} opacity-75`}>{kpi.label}</p>
+            <p className={`text-xl font-bold mt-1 ${kpi.text}`}>{kpi.value}</p>
+            <p className={`text-[11px] mt-0.5 ${kpi.text} opacity-70`}>{kpi.sub}</p>
           </div>
         ))}
       </div>
 
       {/* Quick Links */}
-      <div className="grid grid-cols-3 sm:grid-cols-3 gap-3 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
         {[
-          { to: "/dashboard/hospitality/properties", label: "Units & Vehicles", sub: `${totalUnits} total`, icon: Building, color: "text-emerald-600" },
-          { to: "/dashboard/hospitality/bookings",   label: "Bookings",         sub: `${activeBookings.length} active`, icon: CalendarCheck, color: "text-blue-600" },
-          { to: "/dashboard/hospitality/operations", label: "Tasks",            sub: `${pendingTasks.length} pending`, icon: Sparkles, color: "text-purple-600" },
-        ].map(({ to, label, sub, icon: Icon, color }) => (
+          { to: "/dashboard/hospitality/properties", label: "Units & Vehicles", sub: `${totalUnits} total`, icon: Building, card: "bg-emerald-50/80 border-emerald-200/70", iconBg: "bg-[#C8F3DC] text-emerald-900" },
+          { to: "/dashboard/hospitality/bookings",   label: "Bookings",         sub: `${activeBookings.length} active`, icon: CalendarCheck, card: "bg-sky-50/80 border-sky-200/70", iconBg: "bg-[#CBE6FF] text-sky-900" },
+          { to: "/dashboard/hospitality/operations", label: "Tasks",            sub: `${pendingTasks.length} pending`, icon: Sparkles, card: "bg-violet-50/80 border-violet-200/70", iconBg: "bg-[#DFD7FF] text-violet-900" },
+        ].map(({ to, label, sub, icon: Icon, card, iconBg }) => (
           <Link
             key={to}
             to={to}
-            className="group flex items-center justify-between bg-white border border-slate-100 rounded-2xl p-4 hover:shadow-sm hover:border-slate-200 transition-all"
+            className={`group flex items-center justify-between ${card} border rounded-xl p-4 hover:brightness-[0.98] hover:shadow-sm transition-all`}
           >
             <div className="flex items-center gap-3">
-              <div className={`w-9 h-9 rounded-xl bg-slate-50 flex items-center justify-center ${color}`}>
+              <div className={`w-10 h-10 rounded-xl ${iconBg} flex items-center justify-center shadow-sm`}>
                 <Icon size={17} />
               </div>
               <div>
                 <p className="text-sm font-semibold text-slate-900">{label}</p>
-                <p className="text-xs text-slate-500">{sub}</p>
+                <p className="text-xs text-slate-600">{sub}</p>
               </div>
             </div>
-            <ArrowRight size={15} className="text-slate-300 group-hover:text-slate-500 transition-colors" />
+            <ArrowRight size={15} className="text-slate-400 group-hover:text-slate-700 transition-colors" />
           </Link>
         ))}
       </div>
 
       {/* Units status grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Unit Status */}
-        <div className="bg-white border border-slate-100 rounded-2xl p-5">
-          <div className="flex items-center justify-between mb-4">
+        <div className="bg-[#FFFDF8] border border-amber-100/80 rounded-xl shadow-sm overflow-hidden">
+          <div className="flex items-center justify-between bg-[#FCEFD9] px-5 py-3.5 border-b border-amber-100/80">
             <p className="text-sm font-semibold text-slate-900">Unit status</p>
-            <span className="text-xs text-slate-400">{totalUnits} total</span>
+            <span className="text-xs font-medium text-amber-900 bg-[#FCE8B2] px-2.5 py-0.5 rounded-full">{totalUnits} total</span>
           </div>
+          <div className="p-5">
           {loading ? (
             <div className="flex items-center justify-center h-24">
               <InlineLoader size="sm" color="text-slate-300" />
@@ -195,16 +196,18 @@ export default function HospitalityOverviewPage() {
               ))}
             </div>
           )}
+          </div>
         </div>
 
         {/* Active Bookings */}
-        <div className="bg-white border border-slate-100 rounded-2xl p-5">
-          <div className="flex items-center justify-between mb-4">
+        <div className="bg-[#FFFDF8] border border-amber-100/80 rounded-xl shadow-sm overflow-hidden">
+          <div className="flex items-center justify-between bg-[#FCEFD9] px-5 py-3.5 border-b border-amber-100/80">
             <p className="text-sm font-semibold text-slate-900">Active bookings</p>
-            <Link to="/dashboard/hospitality/bookings" className="text-xs text-slate-500 hover:text-slate-700 font-medium">
+            <Link to="/dashboard/hospitality/bookings" className="text-xs text-emerald-800 hover:text-emerald-950 font-semibold">
               View all
             </Link>
           </div>
+          <div className="p-5">
           {loading ? (
             <div className="flex items-center justify-center h-24">
               <InlineLoader size="sm" color="text-slate-300" />
@@ -238,6 +241,7 @@ export default function HospitalityOverviewPage() {
               ))}
             </div>
           )}
+          </div>
         </div>
       </div>
     </div>

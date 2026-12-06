@@ -1,4 +1,4 @@
-﻿import {
+import {
   useEffect,
   useMemo,
   useState,
@@ -1253,7 +1253,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
               <div className="mt-6 flex flex-wrap gap-2.5">
                 <a
                   href="#catalog"
-                  className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-bold text-slate-950 transition hover:bg-slate-100"
+                  className="inline-flex items-center gap-2 rounded-full bg-emerald-400 px-5 py-3 text-xs font-bold text-emerald-950 shadow-lg shadow-emerald-950/25 transition hover:bg-emerald-300"
                 >
                   Browse collection
                   <ChevronRight size={15} />
@@ -1274,65 +1274,68 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
         </section>
 
         {/* COMPACT STORE INFO ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â no repeated product/service display */}
-        <section className="mt-4 grid overflow-hidden rounded-[20px] shadow-sm bg-white grid-cols-2 sm:grid-cols-4 lg:grid-cols-4">
+        {/* COMPACT STORE INFO — pastel stat cards */}
+        <section className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-4">
           <InfoCell
             icon={<ShoppingBag size={16} />}
             label="Collection"
             value={`${activeItems.length} item${activeItems.length === 1 ? "" : "s"} available`}
+            bgClass="bg-[#C8F3DC]"
+            tone="text-emerald-950"
           />
           <InfoCell
             icon={<CheckCircle2 size={16} />}
             label="Ordering"
             value="Direct ordering available"
+            bgClass="bg-[#CBE6FF]"
+            tone="text-sky-950"
           />
           <InfoCell
             icon={<MapPin size={16} />}
             label="Location"
             value={listing.location || "Contact business"}
+            bgClass="bg-[#DFD7FF]"
+            tone="text-violet-950"
           />
           <InfoCell
             icon={<Phone size={16} />}
             label="Contact"
             value={listing.phone || "Available through the business"}
+            bgClass="bg-[#FCE8B2]"
+            tone="text-amber-950"
           />
         </section>
 
         {/* CATALOG */}
         <section id="catalog" className="mt-10 scroll-mt-24">
           {allRooms.length > 0 && allProducts.length > 0 && (
-            <div className="mb-7 flex items-center gap-2 overflow-x-auto border-b border-slate-200 no-scrollbar">
+            <div className="mb-7 flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
               <button
                 type="button"
                 onClick={() => switchTab("rooms")}
-                className={`relative px-4 py-3 text-sm font-semibold transition ${
+                className={`relative rounded-full px-4 py-2.5 text-sm font-semibold border transition ${
                   activeTab === "rooms"
-                    ? "text-slate-950"
-                    : "text-slate-400 hover:text-slate-700"
+                    ? "bg-[#C8F3DC] text-emerald-950 border-emerald-300 shadow-sm"
+                    : "bg-white text-slate-500 border-slate-200 hover:bg-emerald-50/50 hover:text-slate-800"
                 }`}
               >
                 <span className="inline-flex items-center gap-2">
                   <BedDouble size={16} /> Hospitality
                 </span>
-                {activeTab === "rooms" && (
-                  <span className="absolute inset-x-4 bottom-0 h-0.5 rounded-full bg-slate-950" />
-                )}
               </button>
 
               <button
                 type="button"
                 onClick={() => switchTab("products")}
-                className={`relative px-4 py-3 text-sm font-semibold transition ${
+                className={`relative rounded-full px-4 py-2.5 text-sm font-semibold border transition ${
                   activeTab === "products"
-                    ? "text-slate-950"
-                    : "text-slate-400 hover:text-slate-700"
+                    ? "bg-[#CBE6FF] text-sky-950 border-sky-300 shadow-sm"
+                    : "bg-white text-slate-500 border-slate-200 hover:bg-sky-50/50 hover:text-slate-800"
                 }`}
               >
                 <span className="inline-flex items-center gap-2">
                   <Package size={16} /> Products
                 </span>
-                {activeTab === "products" && (
-                  <span className="absolute inset-x-4 bottom-0 h-0.5 rounded-full bg-slate-950" />
-                )}
               </button>
             </div>
           )}
@@ -1381,14 +1384,14 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
               </div>
 
               {/* Glass view-mode toggle */}
-              <div className="flex h-11 items-center rounded-full border border-white/50 bg-white/50 p-1 backdrop-blur-xl shadow-sm">
+              <div className="flex h-11 items-center rounded-full border border-emerald-200/70 bg-emerald-50/70 p-1 backdrop-blur-xl shadow-sm">
                 <button
                   type="button"
                   onClick={() => setViewMode("grid")}
                   className={`grid h-9 w-9 place-items-center rounded-full transition active:scale-95 ${
                     viewMode === "grid"
-                      ? "bg-slate-950 text-white shadow-sm"
-                      : "text-slate-400 hover:bg-white/80 hover:text-slate-700"
+                      ? "bg-[#0D4A3E] text-white shadow-sm"
+                      : "text-emerald-800/60 hover:bg-white/80 hover:text-emerald-950"
                   }`}
                   aria-label="Grid view"
                 >
@@ -1399,8 +1402,8 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                   onClick={() => setViewMode("list")}
                   className={`grid h-9 w-9 place-items-center rounded-full transition active:scale-95 ${
                     viewMode === "list"
-                      ? "bg-slate-950 text-white shadow-sm"
-                      : "text-slate-400 hover:bg-white/80 hover:text-slate-700"
+                      ? "bg-[#0D4A3E] text-white shadow-sm"
+                      : "text-emerald-800/60 hover:bg-white/80 hover:text-emerald-950"
                   }`}
                   aria-label="List view"
                 >
@@ -1413,7 +1416,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
           {/* CATEGORY CHIPS */}
           {activeCategories.length > 1 && (
             <div className="mt-6 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-              <div className="inline-flex items-center gap-1.5 pr-1 text-xs font-semibold text-slate-400">
+              <div className="inline-flex items-center gap-1.5 pr-1 text-xs font-semibold text-slate-500">
                 <SlidersHorizontal size={14} />
                 Filter
               </div>
@@ -1424,27 +1427,37 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                 onClick={() => setActiveCategory("all")}
                 className={`whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold backdrop-blur-xl transition active:scale-95 ${
                   currentFilter === "all"
-                    ? "border-slate-950/80 bg-slate-950/85 text-white shadow-sm"
-                    : "border-white/60 bg-white/55 text-slate-600 hover:bg-white/80"
+                    ? "border-emerald-300 bg-[#C8F3DC] text-emerald-950 shadow-sm"
+                    : "border-slate-200 bg-white/80 text-slate-600 hover:bg-emerald-50/60"
                 }`}
               >
                 All
               </button>
 
-              {activeCategories.map((category) => (
+              {activeCategories.map((category, idx) => {
+                const chipStyles = [
+                  "border-sky-300 bg-[#CBE6FF] text-sky-950",
+                  "border-violet-300 bg-[#DFD7FF] text-violet-950",
+                  "border-amber-300 bg-[#FCE8B2] text-amber-950",
+                  "border-rose-300 bg-[#FFC9D4] text-rose-950",
+                  "border-orange-300 bg-[#FFDCCB] text-orange-950",
+                ];
+                const activeChip = chipStyles[idx % chipStyles.length];
+                return (
                 <button
                   key={category}
                   type="button"
                   onClick={() => setActiveCategory(category)}
                   className={`whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold backdrop-blur-xl transition active:scale-95 ${
                     currentFilter === category
-                      ? "border-slate-950/80 bg-slate-950/85 text-white shadow-sm"
-                      : "border-white/60 bg-white/55 text-slate-600 hover:bg-white/80"
+                      ? `${activeChip} shadow-sm`
+                      : "border-slate-200 bg-white/80 text-slate-600 hover:bg-slate-50"
                   }`}
                 >
                   {category}
                 </button>
-              ))}
+                );
+              })}
             </div>
           )}
 
@@ -2363,19 +2376,23 @@ function InfoCell({
   icon,
   label,
   value,
+  bgClass = "bg-white",
+  tone = "text-slate-700",
 }: {
   icon: ReactNode;
   label: string;
   value: string;
+  bgClass?: string;
+  tone?: string;
 }) {
   return (
-    <div className="flex min-w-0 items-start gap-3 border-b border-slate-200 p-4 last:border-b-0 sm:border-r sm:border-b-0 sm:last:border-r-0">
-      <div className="mt-0.5 text-slate-500">{icon}</div>
+    <div className={`${bgClass} flex min-w-0 items-start gap-3 rounded-2xl p-4 shadow-sm`}>
+      <div className={`mt-0.5 ${tone} opacity-80`}>{icon}</div>
       <div className="min-w-0">
-        <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-slate-400">
+        <p className={`text-[10px] font-bold uppercase tracking-[0.13em] ${tone} opacity-70`}>
           {label}
         </p>
-        <p className="mt-1 truncate text-xs font-semibold text-slate-700">
+        <p className={`mt-1 truncate text-xs font-semibold ${tone}`}>
           {value}
         </p>
       </div>

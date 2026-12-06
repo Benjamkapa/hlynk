@@ -612,11 +612,11 @@ function withTimeout<T>(promise: Promise<T>, ms = 45000): Promise<T> {
         </div>
 
         {/* View Mode Toggle */}
-        <div className="flex items-center gap-1 bg-white border border-slate-200 p-1 rounded-xl shrink-0 self-end sm:self-auto">
+        <div className="flex items-center gap-1 bg-[#FCEFD9]/70 border border-amber-100 p-1 rounded-xl shrink-0 self-end sm:self-auto">
           <button
             onClick={() => setViewMode("grid")}
-            className={`p-1.5 rounded-lg text-xs font-medium flex items-center gap-1 transition-colors ${
-              viewMode === "grid" ? "bg-[#0D4A3E] text-white shadow-sm" : "text-slate-600 hover:bg-slate-50"
+            className={`p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors ${
+              viewMode === "grid" ? "bg-[#C8F3DC] text-emerald-950 shadow-sm" : "text-slate-600 hover:bg-white/60"
             }`}
             title="Grid View (Standard)"
           >

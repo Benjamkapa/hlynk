@@ -198,30 +198,30 @@ export default function OperationsPage() {
       <div className="flex gap-2 mb-5">
         <button
           onClick={() => setActiveTab("CLEANING")}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold border transition-all ${
             activeTab === "CLEANING"
-              ? "bg-[#0D4A3E] text-white"
-              : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300"
+              ? "bg-[#DFD7FF] text-violet-950 border-violet-300 shadow-sm"
+              : "bg-[#FFFDF8] border-amber-100 text-slate-600 hover:bg-[#FCEFD9]/60"
           }`}
         >
           <MopSparkles size={13} /> Cleaning
           {pendingCleaning > 0 && (
-            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${activeTab === "CLEANING" ? "bg-white/20" : "bg-slate-100"}`}>
+            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${activeTab === "CLEANING" ? "bg-white/70 text-violet-950" : "bg-[#FCE8B2] text-amber-950"}`}>
               {pendingCleaning}
             </span>
           )}
         </button>
         <button
           onClick={() => setActiveTab("MAINTENANCE")}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold border transition-all ${
             activeTab === "MAINTENANCE"
-              ? "bg-[#0D4A3E] text-white"
-              : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300"
+              ? "bg-[#FCE8B2] text-amber-950 border-amber-300 shadow-sm"
+              : "bg-[#FFFDF8] border-amber-100 text-slate-600 hover:bg-[#FCEFD9]/60"
           }`}
         >
           <Wrench size={13} /> Maintenance
           {pendingMaintenance > 0 && (
-            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${activeTab === "MAINTENANCE" ? "bg-white/20" : "bg-slate-100"}`}>
+            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${activeTab === "MAINTENANCE" ? "bg-white/70 text-amber-950" : "bg-[#FFDCCB] text-orange-950"}`}>
               {pendingMaintenance}
             </span>
           )}

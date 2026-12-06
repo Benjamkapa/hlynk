@@ -498,15 +498,24 @@ export default function BookingsPage() {
           />
         </div>
         <div className="flex gap-1.5 overflow-x-auto">
-          {["ALL", "CONFIRMED", "CHECKED_IN", "CHECKED_OUT", "CANCELLED"].map(st => (
+          {["ALL", "CONFIRMED", "CHECKED_IN", "CHECKED_OUT", "CANCELLED"].map((st, idx) => {
+            const activePill = [
+              "bg-[#C8F3DC] text-emerald-950 border-emerald-300",
+              "bg-[#CBE6FF] text-sky-950 border-sky-300",
+              "bg-[#DFD7FF] text-violet-950 border-violet-300",
+              "bg-[#FCE8B2] text-amber-950 border-amber-300",
+              "bg-[#FFC9D4] text-rose-950 border-rose-300",
+            ][idx % 5];
+            return (
             <button
               key={st}
               onClick={() => setStatusFilter(st)}
-              className={`px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${statusFilter === st ? "bg-[#0D4A3E] text-white" : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300"}`}
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold border whitespace-nowrap transition-all ${statusFilter === st ? `${activePill} shadow-sm` : "bg-[#FFFDF8] border-amber-100 text-slate-600 hover:bg-[#FCEFD9]/60"}`}
             >
               {st === "ALL" ? "All" : STATUS_LABELS[st]?.label || st}
             </button>
-          ))}
+            );
+          })}
         </div>
       </div>
 
