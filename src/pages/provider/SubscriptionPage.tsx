@@ -795,16 +795,18 @@ export default function SubscriptionPage() {
   const history = historyResponse?.data?.payments || [];
   const pagination = historyResponse?.data?.pagination;
 
-  const isTrial = subscription?.status === 2;
-  const isExpired =
-    subscription?.status === 1 ||
-    (subscription?.endDate && new Date(subscription.endDate) < new Date()) ||
-    (isTrial &&
-      subscription?.trialEndDate &&
-      new Date(subscription.trialEndDate) < new Date());
+  const isTrial =
+    Number(subscription?.status) === 2 ||
+    String(subscription?.planName || "").toUpperCase() === "TRIAL";
   const targetEndDate = isTrial
-    ? subscription?.trialEndDate
+    ? subscription?.trialEndDate || subscription?.endDate
     : subscription?.endDate;
+  const isExpired =
+    Number(subscription?.status) === 1 ||
+    (!isTrial &&
+      subscription?.endDate &&
+      new Date(subscription.endDate) < new Date()) ||
+    (isTrial && targetEndDate && new Date(targetEndDate) < new Date());
 
   // Watch for payment status change
   useEffect(() => {

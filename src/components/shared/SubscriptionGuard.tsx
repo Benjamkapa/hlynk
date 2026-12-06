@@ -54,9 +54,9 @@ export default function SubscriptionGuard({ children }: { children?: React.React
 
   // Account is completely locked if:
   // - status=1 (EXPIRED), OR
-  // - past the 24h grace period after endDate, OR
-  // - on trial but trialEndDate has passed
-  const lockedOut = (statusNum === 1) || isPastGracePeriod || (isTrial && isTrialExpired)
+  // - NOT on trial and past the 24h grace period after endDate, OR
+  // - on trial and trialExpiry has passed
+  const lockedOut = (statusNum === 1) || (!isTrial && isPastGracePeriod) || (isTrial && isTrialExpired)
   
   // They are in grace period if past end date but NOT past grace period (and not a trial)
   const inGracePeriod = isPastEndDate && !isPastGracePeriod && !isTrial
