@@ -312,10 +312,12 @@ function CatalogCard({
   // Stock awareness:
   // - Untracked products (trackStock: false, reseller / made-to-order) are always available.
   // - Tracked products (trackStock: true) whose count is 0 as a result of sales are Out of stock.
-  const isTracked = 'trackStock' in item ? Boolean((item as any).trackStock) : false;
-  const stockLevel = 'stockLevel' in item ? Number(item.stockLevel) : null;
+  const isTracked =
+    "trackStock" in item ? Boolean((item as any).trackStock) : false;
+  const stockLevel = "stockLevel" in item ? Number(item.stockLevel) : null;
   const isOutOfStock = isTracked && stockLevel !== null && stockLevel <= 0;
-  const isLowStock = isTracked && stockLevel !== null && stockLevel > 0 && stockLevel <= 5;
+  const isLowStock =
+    isTracked && stockLevel !== null && stockLevel > 0 && stockLevel <= 5;
 
   const prevImg = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -382,7 +384,7 @@ function CatalogCard({
             )}
           </div>
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             {isOutOfStock && (
               <span className="shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.08em] text-red-600">
                 Out of stock
@@ -399,11 +401,15 @@ function CatalogCard({
             <button
               type="button"
               onClick={onAdd}
-              title={isOutOfStock ? 'This item may be out of stock ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â you can still place an order' : undefined}
+              title={
+                isOutOfStock
+                  ? "This item may be out of stock ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â you can still place an order"
+                  : undefined
+              }
               className={`inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[10px] font-semibold text-white transition active:scale-95 sm:px-3 ${
                 isOutOfStock
-                  ? 'bg-slate-400 hover:bg-slate-500'
-                  : 'bg-slate-950 hover:bg-slate-800'
+                  ? "bg-slate-400 hover:bg-slate-500"
+                  : "bg-slate-950 hover:bg-slate-800"
               }`}
             >
               <Plus size={12} />
@@ -526,15 +532,19 @@ function CatalogCard({
           <button
             type="button"
             onClick={onAdd}
-            title={isOutOfStock ? 'This item may be out of stock ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â you can still place an order' : undefined}
+            title={
+              isOutOfStock
+                ? "This item may be out of stock ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â you can still place an order"
+                : undefined
+            }
             className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-2.5 text-[10px] font-semibold text-white transition active:scale-95 ${
               isOutOfStock
-                ? 'bg-slate-400 hover:bg-slate-500'
-                : 'bg-slate-950 hover:bg-slate-800'
+                ? "bg-slate-400 hover:bg-slate-500"
+                : "bg-slate-950 hover:bg-slate-800"
             }`}
           >
             <Plus size={12} />
-            {isOutOfStock ? 'Order anyway' : ctaLabel}
+            {isOutOfStock ? "Order anyway" : ctaLabel}
           </button>
         </div>
       </div>
@@ -767,7 +777,9 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
       const isAutoVerified =
         serverData.paymentStatus === "PAID" || serverData.verified === true;
 
-      const assignedPickupCode = serverData.pickupCode || generatePickupCode(serverData.orderId || serverData.saleId);
+      const assignedPickupCode =
+        serverData.pickupCode ||
+        generatePickupCode(serverData.orderId || serverData.saleId);
       const fullOrderData = {
         ...serverData,
         pickupCode: assignedPickupCode,
@@ -797,7 +809,10 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
           savedAt: Date.now(),
           businessName: listing?.businessName,
         };
-        localStorage.setItem(`hlynk_order_pass_${slug}`, JSON.stringify(passToSave));
+        localStorage.setItem(
+          `hlynk_order_pass_${slug}`,
+          JSON.stringify(passToSave),
+        );
         setSavedOrderPass(passToSave);
       } catch (_) {}
 
@@ -987,7 +1002,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
           window.pageYOffset ||
           document.documentElement.scrollTop ||
           document.body.scrollTop ||
-          0
+          0,
       );
 
     lastScrollYRef.current = getScrollY();
@@ -1141,7 +1156,8 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
       ? "Choose the space that fits your visit."
       : "Explore what is available in store.";
 
-  const activeLogo = listing.logoUrl || listing.operationalSettings?.logoUrl || "/fav.png";
+  const activeLogo =
+    listing.logoUrl || listing.operationalSettings?.logoUrl || "/fav.png";
 
   return (
     <div
@@ -1237,7 +1253,6 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
 
           <div className="relative flex min-h-[300px] items-end p-6 sm:min-h-[350px] sm:p-9 lg:min-h-[390px]">
             <div className="max-w-2xl">
-
               <h1
                 className="text-4xl leading-[1.02] text-white sm:text-5xl lg:text-6xl"
                 style={serif}
@@ -1444,18 +1459,18 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                 ];
                 const activeChip = chipStyles[idx % chipStyles.length];
                 return (
-                <button
-                  key={category}
-                  type="button"
-                  onClick={() => setActiveCategory(category)}
-                  className={`whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold backdrop-blur-xl transition active:scale-95 ${
-                    currentFilter === category
-                      ? `${activeChip} shadow-sm`
-                      : "border-slate-200 bg-white/80 text-slate-600 hover:bg-slate-50"
-                  }`}
-                >
-                  {category}
-                </button>
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => setActiveCategory(category)}
+                    className={`whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold backdrop-blur-xl transition active:scale-95 ${
+                      currentFilter === category
+                        ? `${activeChip} shadow-sm`
+                        : "border-slate-200 bg-white/80 text-slate-600 hover:bg-slate-50"
+                    }`}
+                  >
+                    {category}
+                  </button>
                 );
               })}
             </div>
@@ -1601,7 +1616,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
               )}
             </div>
           </div>
-                                                                                                      
+
           <div className="flex items-end border-t border-white/10 bg-white/[0.035] p-7 sm:p-10 lg:border-l lg:border-t-0">
             <div>
               <div className="flex items-center gap-1 text-amber-300">
@@ -1616,7 +1631,13 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                 follow up using the contact details you provide.
               </p>
               <p className="mt-5 text-xs font-semibold text-white">
-                Powered by <a href="https://hlynk.co.ke" className="hover:underline text-emerald-600 ">hlynk</a>
+                Powered by{" "}
+                <a
+                  href="https://hlynk.co.ke"
+                  className="hover:underline text-emerald-600 "
+                >
+                  hlynk
+                </a>
               </p>
             </div>
           </div>
@@ -2112,11 +2133,18 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                 <CheckCircle2 size={28} />
               </div>
 
-              <h2 className="mt-3 text-2xl font-extrabold text-slate-950" style={serif}>
+              <h2
+                className="mt-3 text-2xl font-extrabold text-slate-950"
+                style={serif}
+              >
                 Order Confirmed!
               </h2>
               <p className="mt-1 text-xs text-slate-500">
-                Thank you, <span className="font-semibold text-slate-800">{orderSuccess.orderedByName}</span> · {listing?.businessName || "Store"}
+                Thank you,{" "}
+                <span className="font-semibold text-slate-800">
+                  {orderSuccess.orderedByName}
+                </span>{" "}
+                · {listing?.businessName || "Store"}
               </p>
 
               {/* COMPACT PICKUP PASS CARD */}
@@ -2126,12 +2154,15 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                 </p>
                 <div className="mt-1 flex items-center justify-center gap-2">
                   <span className="text-2xl font-black text-slate-950 tracking-tight font-mono select-all">
-                    {orderSuccess.pickupCode || generatePickupCode(orderSuccess.saleId)}
+                    {orderSuccess.pickupCode ||
+                      generatePickupCode(orderSuccess.saleId)}
                   </span>
                   <button
                     type="button"
                     onClick={() => {
-                      const code = orderSuccess.pickupCode || generatePickupCode(orderSuccess.saleId);
+                      const code =
+                        orderSuccess.pickupCode ||
+                        generatePickupCode(orderSuccess.saleId);
                       navigator.clipboard.writeText(code);
                       toast.success(`Copied "${code}"!`);
                     }}
@@ -2150,20 +2181,41 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                 {orderSuccess.paymentOption === "PAY_DIRECT" ? (
                   orderSuccess.paymentStatus === "PAID" ? (
                     <div className="rounded-xl bg-[#C8F3DC]/70 px-3.5 py-2.5 text-xs font-semibold text-emerald-950 flex items-center justify-center gap-1.5">
-                      <CheckCircle2 size={15} className="text-emerald-700 shrink-0" />
-                      <span>Paid {orderSuccess.transactionCode ? `· ${orderSuccess.transactionCode}` : ""}</span>
+                      <CheckCircle2
+                        size={15}
+                        className="text-emerald-700 shrink-0"
+                      />
+                      <span>
+                        Paid{" "}
+                        {orderSuccess.transactionCode
+                          ? `· ${orderSuccess.transactionCode}`
+                          : ""}
+                      </span>
                     </div>
                   ) : (
                     <div className="rounded-xl bg-[#FCE8B2] px-3.5 py-2.5 text-xs font-semibold text-amber-950 flex items-center justify-center gap-1.5">
                       <Clock size={15} className="text-amber-700 shrink-0" />
-                      <span>Awaiting verification {orderSuccess.transactionCode ? `· ${orderSuccess.transactionCode}` : ""}</span>
+                      <span>
+                        Awaiting verification{" "}
+                        {orderSuccess.transactionCode
+                          ? `· ${orderSuccess.transactionCode}`
+                          : ""}
+                      </span>
                     </div>
                   )
                 ) : orderSuccess.paymentOption === "PAY_UPFRONT" ? (
                   orderSuccess.paymentStatus === "PAID" ? (
                     <div className="rounded-xl bg-[#C8F3DC]/70 px-3.5 py-2.5 text-xs font-semibold text-emerald-950 flex items-center justify-center gap-1.5">
-                      <CheckCircle2 size={15} className="text-emerald-700 shrink-0" />
-                      <span>M-Pesa Paid {orderSuccess.mpesaReceipt ? `· ${orderSuccess.mpesaReceipt}` : ""}</span>
+                      <CheckCircle2
+                        size={15}
+                        className="text-emerald-700 shrink-0"
+                      />
+                      <span>
+                        M-Pesa Paid{" "}
+                        {orderSuccess.mpesaReceipt
+                          ? `· ${orderSuccess.mpesaReceipt}`
+                          : ""}
+                      </span>
                     </div>
                   ) : orderSuccess.paymentStatus === "CANCELLED" ||
                     orderSuccess.paymentStatus === "FAILED" ||
@@ -2177,7 +2229,13 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                         type="button"
                         onClick={() =>
                           setOrderSuccess((prev: any) =>
-                            prev ? { ...prev, paymentOption: "PAY_ON_DELIVERY", paymentStatus: "PAY_ON_DELIVERY" } : null
+                            prev
+                              ? {
+                                  ...prev,
+                                  paymentOption: "PAY_ON_DELIVERY",
+                                  paymentStatus: "PAY_ON_DELIVERY",
+                                }
+                              : null,
                           )
                         }
                         className="w-full py-1.5 bg-white/90 text-rose-950 font-semibold text-xs rounded-lg hover:bg-white transition flex items-center justify-center gap-1.5"
@@ -2200,26 +2258,30 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
               </div>
 
               <div className="mt-5 grid gap-2">
-                {listing?.phone && (() => {
-                  const code = orderSuccess.pickupCode || generatePickupCode(orderSuccess.saleId);
-                  const waText = orderSuccess.paymentOption === "PAY_DIRECT"
-                    ? `Hi ${listing.businessName}, I just placed order "${code}" and paid directly. Name: ${orderSuccess.orderedByName}${orderSuccess.transactionCode ? `, M-Pesa Code: ${orderSuccess.transactionCode}` : ""}. Total: KES ${Number(orderSuccess.totalAmount || 0).toLocaleString()}.`
-                    : orderSuccess.paymentOption === "PAY_UPFRONT"
-                      ? `Hi ${listing.businessName}, I just placed order "${code}" (${orderSuccess.paymentStatus === "PAID" ? `Paid Upfront M-Pesa Receipt: ${orderSuccess.mpesaReceipt}` : "M-Pesa STK Prompt Sent"}). My name is ${orderSuccess.orderedByName}.`
-                      : `Hi ${listing.businessName}, I just placed order "${code}" (Pay on Delivery / Collection). My name is ${orderSuccess.orderedByName}.`;
+                {listing?.phone &&
+                  (() => {
+                    const code =
+                      orderSuccess.pickupCode ||
+                      generatePickupCode(orderSuccess.saleId);
+                    const waText =
+                      orderSuccess.paymentOption === "PAY_DIRECT"
+                        ? `Hey ${listing.businessName}, I just placed order "${code}" and paid directly. Name: ${orderSuccess.orderedByName}${orderSuccess.transactionCode ? `, M-Pesa Code: ${orderSuccess.transactionCode}` : ""}. Total: KES ${Number(orderSuccess.totalAmount || 0).toLocaleString()}.`
+                        : orderSuccess.paymentOption === "PAY_UPFRONT"
+                          ? `Hey ${listing.businessName}, I just placed order "${code}" (${orderSuccess.paymentStatus === "PAID" ? `Paid Upfront M-Pesa Receipt: ${orderSuccess.mpesaReceipt}` : "M-Pesa STK Prompt Sent"}). My name is ${orderSuccess.orderedByName}.`
+                          : `Hey ${listing.businessName}, I just placed order "${code}" (Pay on Delivery / Collection). My name is ${orderSuccess.orderedByName}.`;
 
-                  return (
-                    <a
-                      href={`https://wa.me/${formatWhatsAppNumber(listing.phone)}?text=${encodeURIComponent(waText)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-2 rounded-full bg-[#0D4A3E] px-5 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#0A3D33]"
-                    >
-                      <MessageCircle size={16} />
-                      WhatsApp "{code}"
-                    </a>
-                  );
-                })()}
+                    return (
+                      <a
+                        href={`https://wa.me/${formatWhatsAppNumber(listing.phone)}?text=${encodeURIComponent(waText)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-center gap-2 rounded-full bg-[#0D4A3E] px-5 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#0A3D33]"
+                      >
+                        <MessageCircle size={16} />
+                        WhatsApp "{code}"
+                      </a>
+                    );
+                  })()}
 
                 <button
                   type="button"
@@ -2244,7 +2306,10 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                   Active Pickup Name
                 </p>
                 <p className="text-xs font-mono font-bold truncate">
-                  "{savedOrderPass.pickupCode || generatePickupCode(savedOrderPass.saleId)}"
+                  "
+                  {savedOrderPass.pickupCode ||
+                    generatePickupCode(savedOrderPass.saleId)}
+                  "
                 </p>
               </div>
             </div>
@@ -2301,15 +2366,17 @@ function InfoCell({
   tone?: string;
 }) {
   return (
-    <div className={`${bgClass} flex min-w-0 items-start gap-3 rounded-2xl p-4 shadow-sm`}>
+    <div
+      className={`${bgClass} flex min-w-0 items-start gap-3 rounded-2xl p-4 shadow-sm`}
+    >
       <div className={`mt-0.5 ${tone} opacity-80`}>{icon}</div>
       <div className="min-w-0">
-        <p className={`text-[10px] font-bold uppercase tracking-[0.13em] ${tone} opacity-70`}>
+        <p
+          className={`text-[10px] font-bold uppercase tracking-[0.13em] ${tone} opacity-70`}
+        >
           {label}
         </p>
-        <p className={`mt-1 truncate text-xs font-semibold ${tone}`}>
-          {value}
-        </p>
+        <p className={`mt-1 truncate text-xs font-semibold ${tone}`}>{value}</p>
       </div>
     </div>
   );

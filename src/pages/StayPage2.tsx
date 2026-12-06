@@ -546,7 +546,10 @@ function CatalogCard({
               {description ? `, ${description}` : ""}
             </p>
             <div className="mt-1 flex items-center gap-2">
-              <span className="text-sm font-extrabold text-[#14161F]" style={display}>
+              <span
+                className="text-sm font-extrabold text-[#14161F]"
+                style={display}
+              >
                 {isRoom && (
                   <span className="mr-1 text-[11px] font-semibold text-[#14161F]/50">
                     from
@@ -590,14 +593,21 @@ function CatalogCard({
           </div>
         )}
 
-        <span className="absolute bottom-2.5 left-2.5 z-10 -rotate-3 rounded-md bg-[#FFD83D] px-2 py-1 text-[13px] font-extrabold leading-none text-[#14161F] shadow-[2px_2px_0_#14161F]" style={display}>
+        <span
+          className="absolute bottom-2.5 left-2.5 z-10 -rotate-3 rounded-md bg-[#FFD83D] px-2 py-1 text-[13px] font-extrabold leading-none text-[#14161F] shadow-[2px_2px_0_#14161F]"
+          style={display}
+        >
           {isRoom && (
-            <span className="mr-1 text-[10px] font-semibold opacity-60">from</span>
+            <span className="mr-1 text-[10px] font-semibold opacity-60">
+              from
+            </span>
           )}
           {formatPrice(price)}
         </span>
 
-        {stockBadge && <div className="absolute right-2.5 top-2.5 z-10">{stockBadge}</div>}
+        {stockBadge && (
+          <div className="absolute right-2.5 top-2.5 z-10">{stockBadge}</div>
+        )}
 
         {allImgs.length > 1 && (
           <>
@@ -1181,14 +1191,18 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
             {isLockedError ? <Lock size={25} /> : <AlertTriangle size={25} />}
           </div>
 
-          <h1 className="mt-5 text-3xl font-extrabold leading-tight text-[#14161F]" style={display}>
+          <h1
+            className="mt-5 text-3xl font-extrabold leading-tight text-[#14161F]"
+            style={display}
+          >
             {isLockedError
               ? "This store needs a Business Pro plan"
               : "We can't open this store"}
           </h1>
 
           <p className="mt-2 text-sm leading-6 text-[#14161F]/65">
-            {error || "This store or listing does not exist. Check the link and try again."}
+            {error ||
+              "This store or listing does not exist. Check the link and try again."}
           </p>
 
           <div className="mt-6 grid gap-2.5">
@@ -1260,7 +1274,8 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
 
   const currentFilter = activeTab === "rooms" ? filter : categoryFilter;
 
-  const sectionTitle = activeTab === "rooms" ? "Pick a space" : "Shop the store";
+  const sectionTitle =
+    activeTab === "rooms" ? "Pick a space" : "Shop the store";
 
   const sectionSubtitle =
     activeTab === "rooms"
@@ -1331,11 +1346,16 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
             </span>
           </a>
 
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Sections">
+          <nav
+            className="hidden items-center gap-1 md:flex"
+            aria-label="Sections"
+          >
             {[
               { href: "#catalog", label: "Shop" },
               { href: "#featured", label: "Featured" },
-              ...(listing.phone ? [{ href: "#contact", label: "Contact" }] : []),
+              ...(listing.phone
+                ? [{ href: "#contact", label: "Contact" }]
+                : []),
             ].map(({ href, label }) => (
               <a
                 key={href}
@@ -1384,7 +1404,10 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                 order straight away.
               </motion.p>
 
-              <motion.div {...reveal(0.22)} className="mt-7 flex flex-wrap gap-3">
+              <motion.div
+                {...reveal(0.22)}
+                className="mt-7 flex flex-wrap gap-3"
+              >
                 <a
                   href="#catalog"
                   className="inline-flex items-center gap-2 rounded-xl bg-[#FFD83D] px-5 py-3 text-sm font-extrabold text-[#14161F] shadow-[3px_3px_0_#14161F] transition hover:-translate-y-px hover:shadow-[4px_4px_0_#14161F] active:translate-x-px active:translate-y-px active:shadow-[1px_1px_0_#14161F]"
@@ -1451,8 +1474,16 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
             >
               {(
                 [
-                  { id: "rooms", label: "Stays", icon: <BedDouble size={16} /> },
-                  { id: "products", label: "Products", icon: <Package size={16} /> },
+                  {
+                    id: "rooms",
+                    label: "Stays",
+                    icon: <BedDouble size={16} />,
+                  },
+                  {
+                    id: "products",
+                    label: "Products",
+                    icon: <Package size={16} />,
+                  },
                 ] as const
               ).map((tab) => (
                 <button
@@ -1482,7 +1513,9 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
               >
                 {sectionTitle}
               </h2>
-              <p className="mt-2 text-sm text-[#14161F]/60">{sectionSubtitle}</p>
+              <p className="mt-2 text-sm text-[#14161F]/60">
+                {sectionSubtitle}
+              </p>
             </div>
 
             <div className="flex w-full items-center gap-2 lg:max-w-[480px]">
@@ -1515,8 +1548,16 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
               <div className="flex h-12 items-center rounded-xl bg-white p-1 shadow-sm">
                 {(
                   [
-                    { id: "grid", label: "Grid view", icon: <LayoutGrid size={17} /> },
-                    { id: "list", label: "List view", icon: <List size={17} /> },
+                    {
+                      id: "grid",
+                      label: "Grid view",
+                      icon: <LayoutGrid size={17} />,
+                    },
+                    {
+                      id: "list",
+                      label: "List view",
+                      icon: <List size={17} />,
+                    },
                   ] as const
                 ).map((v) => (
                   <button
@@ -1662,8 +1703,8 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                 Got a question before you order?
               </h2>
               <p className="mt-3 max-w-md text-sm leading-6 text-white/65">
-                Ask {listing.businessName} about stock, delivery or timing.
-                They reply on the number below.
+                Ask {listing.businessName} about stock, delivery or timing. They
+                reply on the number below.
               </p>
 
               {listing.phone && (
@@ -1729,7 +1770,8 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
             >
               <span className="min-w-0">
                 <span className="block text-xs font-semibold text-white/55">
-                  {cartItemCount} item{cartItemCount === 1 ? "" : "s"} in your cart
+                  {cartItemCount} item{cartItemCount === 1 ? "" : "s"} in your
+                  cart
                 </span>
                 <span
                   className="block truncate text-lg font-extrabold"
@@ -1771,7 +1813,9 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
             >
               <div
                 className="flex items-center justify-between px-5 pb-4 sm:px-7"
-                style={{ paddingTop: "max(1.25rem, env(safe-area-inset-top, 0px))" }}
+                style={{
+                  paddingTop: "max(1.25rem, env(safe-area-inset-top, 0px))",
+                }}
               >
                 <div>
                   <h2
@@ -1803,14 +1847,12 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                       <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-white text-[#2A3BFF]">
                         <ShoppingBag size={26} />
                       </div>
-                      <h3
-                        className="mt-4 text-xl font-bold"
-                        style={display}
-                      >
+                      <h3 className="mt-4 text-xl font-bold" style={display}>
                         Your cart is empty
                       </h3>
                       <p className="mx-auto mt-1 max-w-[16rem] text-sm text-[#14161F]/55">
-                        Tap Add on anything in the store and it will show up here.
+                        Tap Add on anything in the store and it will show up
+                        here.
                       </p>
                       <button
                         type="button"
@@ -1827,7 +1869,10 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                     <div className="rounded-2xl bg-white p-4">
                       <ul className="divide-y divide-dashed divide-[#14161F]/20">
                         {cart.map((item) => (
-                          <li key={item.id} className="flex gap-3 py-3 first:pt-0">
+                          <li
+                            key={item.id}
+                            className="flex gap-3 py-3 first:pt-0"
+                          >
                             <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-[#EEF0F6]">
                               {item.imageUrl ? (
                                 <img
@@ -1884,7 +1929,10 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                                     <Plus size={14} />
                                   </button>
                                 </div>
-                                <span className="text-sm font-extrabold" style={display}>
+                                <span
+                                  className="text-sm font-extrabold"
+                                  style={display}
+                                >
                                   {formatPrice(item.price * item.quantity)}
                                 </span>
                               </div>
@@ -1897,7 +1945,10 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                         <span className="text-sm font-semibold text-[#14161F]/60">
                           Subtotal
                         </span>
-                        <span className="text-lg font-extrabold" style={display}>
+                        <span
+                          className="text-lg font-extrabold"
+                          style={display}
+                        >
                           {formatPrice(totalCartAmount)}
                         </span>
                       </div>
@@ -1914,7 +1965,10 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                           <ChevronRight size={16} />
                         </button>
                       ) : (
-                        <form onSubmit={handleOrderSubmit} className="space-y-5">
+                        <form
+                          onSubmit={handleOrderSubmit}
+                          className="space-y-5"
+                        >
                           <fieldset className="grid gap-4 rounded-2xl bg-white p-4">
                             <legend className="sr-only">Your details</legend>
                             <Field
@@ -1945,7 +1999,9 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                               <textarea
                                 rows={2}
                                 value={notes}
-                                onChange={(event) => setNotes(event.target.value)}
+                                onChange={(event) =>
+                                  setNotes(event.target.value)
+                                }
                                 placeholder="Size, colour, arrival time..."
                                 className="w-full resize-none rounded-xl border border-[#14161F]/20 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-[#14161F]/35 focus:border-[#2A3BFF] focus:ring-2 focus:ring-[#2A3BFF]/20"
                               />
@@ -1954,7 +2010,9 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
 
                           {/* Payment method */}
                           <div>
-                            <p className="mb-2 text-sm font-bold">How do you want to pay?</p>
+                            <p className="mb-2 text-sm font-bold">
+                              How do you want to pay?
+                            </p>
                             {(() => {
                               const count =
                                 (hasDirectPayment ? 1 : 0) +
@@ -1968,19 +2026,22 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                                     : "grid-cols-1";
                               return (
                                 <div className={`grid gap-2 ${gridCols}`}>
-                                  {hasDirectPayment && effectiveDirectPayment && (
-                                    <PayTile
-                                      active={paymentOption === "DIRECT_PAYMENT"}
-                                      onClick={() => {
-                                        setPaymentOption("DIRECT_PAYMENT");
-                                        setStkStatus("IDLE");
-                                        setCheckoutRequestId(null);
-                                      }}
-                                      icon={<Wallet size={18} />}
-                                      title="Pay directly"
-                                      sub="Guided M-Pesa payment"
-                                    />
-                                  )}
+                                  {hasDirectPayment &&
+                                    effectiveDirectPayment && (
+                                      <PayTile
+                                        active={
+                                          paymentOption === "DIRECT_PAYMENT"
+                                        }
+                                        onClick={() => {
+                                          setPaymentOption("DIRECT_PAYMENT");
+                                          setStkStatus("IDLE");
+                                          setCheckoutRequestId(null);
+                                        }}
+                                        icon={<Wallet size={18} />}
+                                        title="Pay directly"
+                                        sub="Guided M-Pesa payment"
+                                      />
+                                    )}
                                   <PayTile
                                     active={paymentOption === "PAY_ON_DELIVERY"}
                                     onClick={() => {
@@ -1995,7 +2056,9 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                                   {listing?.hasMpesaGateway && (
                                     <PayTile
                                       active={paymentOption === "PAY_UPFRONT"}
-                                      onClick={() => setPaymentOption("PAY_UPFRONT")}
+                                      onClick={() =>
+                                        setPaymentOption("PAY_UPFRONT")
+                                      }
                                       icon={<Smartphone size={18} />}
                                       title="M-Pesa prompt"
                                       sub="PIN prompt on your phone"
@@ -2037,8 +2100,11 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                                   title="Prompt sent"
                                 >
                                   <p>
-                                    Check <strong>{mpesaPhone || customerPhone}</strong> and
-                                    enter your M-Pesa PIN to pay.
+                                    Check{" "}
+                                    <strong>
+                                      {mpesaPhone || customerPhone}
+                                    </strong>{" "}
+                                    and enter your M-Pesa PIN to pay.
                                   </p>
                                 </Notice>
                               ) : (
@@ -2050,7 +2116,9 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                                   <p>
                                     We will send an M-Pesa PIN prompt to{" "}
                                     <strong>
-                                      {mpesaPhone || customerPhone || "your phone"}
+                                      {mpesaPhone ||
+                                        customerPhone ||
+                                        "your phone"}
                                     </strong>{" "}
                                     when you place the order.
                                   </p>
@@ -2140,7 +2208,8 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                   Thanks, {orderSuccess.orderedByName}
                 </h2>
                 <p className="mt-1 text-sm text-white/75">
-                  {listing?.businessName || "The store"} is preparing your order.
+                  {listing?.businessName || "The store"} is preparing your
+                  order.
                 </p>
               </div>
 
@@ -2214,7 +2283,9 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                         )}
                         {orderSuccess.paymentEvidence?.receiptUrl && (
                           <div>
-                            <p className="mb-1 font-semibold">Receipt attached</p>
+                            <p className="mb-1 font-semibold">
+                              Receipt attached
+                            </p>
                             <img
                               src={orderSuccess.paymentEvidence.receiptUrl}
                               alt="Receipt"
@@ -2306,10 +2377,10 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                       const code = waCode;
                       const waText =
                         orderSuccess.paymentOption === "PAY_DIRECT"
-                          ? `Hi ${listing.businessName}, I just placed order "${code}" and paid directly. Name: ${orderSuccess.orderedByName}${orderSuccess.transactionCode ? `, M-Pesa Code: ${orderSuccess.transactionCode}` : ""}. Total: KES ${Number(orderSuccess.totalAmount || 0).toLocaleString()}.`
+                          ? `Hey ${listing.businessName}, I just placed order "${code}" and paid directly. Name: ${orderSuccess.orderedByName}${orderSuccess.transactionCode ? `, M-Pesa Code: ${orderSuccess.transactionCode}` : ""}. Total: KES ${Number(orderSuccess.totalAmount || 0).toLocaleString()}.`
                           : orderSuccess.paymentOption === "PAY_UPFRONT"
-                            ? `Hi ${listing.businessName}, I just placed order "${code}" (${orderSuccess.paymentStatus === "PAID" ? `Paid Upfront M-Pesa Receipt: ${orderSuccess.mpesaReceipt}` : "M-Pesa STK Prompt Sent"}). My name is ${orderSuccess.orderedByName}.`
-                            : `Hi ${listing.businessName}, I just placed order "${code}" (Pay on Delivery / Collection). My name is ${orderSuccess.orderedByName}.`;
+                            ? `Hey ${listing.businessName}, I just placed order "${code}" (${orderSuccess.paymentStatus === "PAID" ? `Paid Upfront M-Pesa Receipt: ${orderSuccess.mpesaReceipt}` : "M-Pesa STK Prompt Sent"}). My name is ${orderSuccess.orderedByName}.`
+                            : `Hey ${listing.businessName}, I just placed order "${code}" (Pay on Delivery / Collection). My name is ${orderSuccess.orderedByName}.`;
 
                       return (
                         <a

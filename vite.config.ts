@@ -14,6 +14,7 @@ export default defineConfig({
       injectRegister: 'auto',
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg', 'logo.png', 'fav.png', 'hlynk.png', 'hlynkful.png', 'img.png', 'assets/tone/loud.wav'],
       manifest: {
+        id: '/',
         name: 'hlynk',
         short_name: 'hlynk',
         description: 'Connect with local service providers in Kenya',
@@ -22,6 +23,10 @@ export default defineConfig({
         display: 'standalone',
         start_url: '/',
         scope: '/',
+        launch_handler: {
+          client_mode: ['focus-existing', 'auto'],
+        },
+        handle_links: 'preferred',
         orientation: 'any',
         categories: ['business', 'shopping', 'utilities'],
         icons: [
