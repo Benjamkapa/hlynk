@@ -1682,18 +1682,18 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
               role="dialog"
               aria-modal="true"
               aria-label="Your cart"
-              className="flex h-[88dvh] max-h-[88dvh] w-full max-w-[520px] flex-col overflow-hidden rounded-[24px] border border-white/10 bg-[#141A1E]/95 shadow-2xl shadow-black/80 backdrop-blur-2xl text-white sm:h-full sm:max-h-full sm:rounded-none sm:border-0"
+              className="flex h-[88dvh] max-h-[88dvh] w-full max-w-[520px] flex-col overflow-hidden rounded-[24px] border border-emerald-200/40 bg-[#FFFDF8] shadow-2xl shadow-black/50 sm:h-full sm:max-h-full sm:rounded-none sm:border-0"
             >
-              {/* Glass drawer header */}
+              {/* Colored drawer header */}
               <div
-                className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-5 pb-5 backdrop-blur-xl sm:px-7 text-white"
+                className="flex items-center justify-between bg-gradient-to-r from-[#0F5947] to-[#176B55] px-5 pb-5 sm:px-7 text-white"
                 style={{
                   paddingTop:
                     "max(1.75rem, calc(env(safe-area-inset-top, 0px) + 1.25rem))",
                 }}
               >
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-emerald-200">
                     {isOrdering ? "Checkout" : "Your selection"}
                   </p>
                   <h2 className="mt-1 text-2xl text-white" style={serif}>
@@ -1712,7 +1712,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                 </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto px-5 bg-white text-black py-5 sm:px-7">
+              <div className="flex-1 overflow-y-auto px-5 bg-[#FFFDF8] text-slate-900 py-5 sm:px-7">
                 {!cart.length ? (
                   <div className="grid min-h-[50vh] place-items-center text-center">
                     <div>
@@ -1807,7 +1807,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                         <button
                           type="button"
                           onClick={() => setIsOrdering(true)}
-                          className="w-full rounded-full bg-slate-950 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-slate-800"
+                          className="w-full rounded-full bg-[#0D4A3E] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-950/15 transition hover:bg-[#0A3D33]"
                         >
                           Continue to checkout
                         </button>
@@ -1885,8 +1885,8 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                                           }}
                                           className={`flex flex-col justify-between rounded-2xl border p-3 sm:p-3.5 text-left transition ${
                                             paymentOption === "DIRECT_PAYMENT"
-                                              ? "border-slate-950 bg-slate-950 text-white shadow-sm"
-                                              : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                                              ? "border-emerald-300 bg-[#C8F3DC] text-emerald-950 shadow-sm"
+                                              : "border-slate-200 bg-white text-slate-700 hover:bg-emerald-50/50"
                                           }`}
                                         >
                                           <div className="flex items-center gap-2">
@@ -1895,7 +1895,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                                               className={
                                                 paymentOption ===
                                                 "DIRECT_PAYMENT"
-                                                  ? "text-white"
+                                                  ? "text-emerald-900"
                                                   : "text-slate-500"
                                               }
                                             />
@@ -1904,7 +1904,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                                             </span>
                                           </div>
                                           <span
-                                            className={`mt-2 text-[10px] sm:text-[11px] leading-tight ${paymentOption === "DIRECT_PAYMENT" ? "text-slate-300" : "text-slate-500"}`}
+                                            className={`mt-2 text-[10px] sm:text-[11px] leading-tight ${paymentOption === "DIRECT_PAYMENT" ? "text-emerald-900/75" : "text-slate-500"}`}
                                           >
                                             Guided M-Pesa payment
                                           </span>
@@ -1920,8 +1920,8 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                                       }}
                                       className={`flex flex-col justify-between rounded-2xl border p-3 sm:p-3.5 text-left transition ${
                                         paymentOption === "PAY_ON_DELIVERY"
-                                          ? "border-slate-950 bg-slate-950 text-white shadow-sm"
-                                          : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                                          ? "border-sky-300 bg-[#CBE6FF] text-sky-950 shadow-sm"
+                                          : "border-slate-200 bg-white text-slate-700 hover:bg-sky-50/50"
                                       }`}
                                     >
                                       <div className="flex items-center gap-2">
@@ -1929,7 +1929,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                                           size={15}
                                           className={
                                             paymentOption === "PAY_ON_DELIVERY"
-                                              ? "text-white"
+                                              ? "text-sky-900"
                                               : "text-slate-500"
                                           }
                                         />
@@ -1938,7 +1938,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                                         </span>
                                       </div>
                                       <span
-                                        className={`mt-2 text-[10px] sm:text-[11px] leading-tight ${paymentOption === "PAY_ON_DELIVERY" ? "text-slate-300" : "text-slate-500"}`}
+                                        className={`mt-2 text-[10px] sm:text-[11px] leading-tight ${paymentOption === "PAY_ON_DELIVERY" ? "text-sky-900/75" : "text-slate-500"}`}
                                       >
                                         Pay upon collection
                                       </span>
@@ -1952,8 +1952,8 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                                         }
                                         className={`flex flex-col justify-between rounded-2xl border p-3 sm:p-3.5 text-left transition ${
                                           paymentOption === "PAY_UPFRONT"
-                                            ? "border-slate-950 bg-slate-950 text-white shadow-sm"
-                                            : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                                            ? "border-violet-300 bg-[#DFD7FF] text-violet-950 shadow-sm"
+                                            : "border-slate-200 bg-white text-slate-700 hover:bg-violet-50/50"
                                         }`}
                                       >
                                         <div className="flex items-center gap-2">
@@ -1961,7 +1961,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                                             size={15}
                                             className={
                                               paymentOption === "PAY_UPFRONT"
-                                                ? "text-white"
+                                                ? "text-violet-900"
                                                 : "text-slate-400"
                                             }
                                           />
@@ -1970,7 +1970,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                                           </span>
                                         </div>
                                         <span
-                                          className={`mt-2 text-[10px] sm:text-[11px] leading-tight ${paymentOption === "PAY_UPFRONT" ? "text-slate-300" : "text-slate-500"}`}
+                                          className={`mt-2 text-[10px] sm:text-[11px] leading-tight ${paymentOption === "PAY_UPFRONT" ? "text-violet-900/75" : "text-slate-500"}`}
                                         >
                                           Instant PIN prompt
                                         </span>
@@ -2046,9 +2046,9 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                             )}
                           </div>
 
-                          <div className="rounded-[20px] bg-slate-950 p-5 text-white">
+                          <div className="rounded-[20px] bg-gradient-to-br from-[#0F5947] to-[#176B55] p-5 text-white shadow-lg">
                             <div className="flex items-center justify-between">
-                              <span className="text-xs font-medium text-white/55">
+                              <span className="text-xs font-medium text-emerald-100/80">
                                 Total due
                               </span>
                               <span className="text-xl font-bold">
@@ -2059,7 +2059,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                             <button
                               type="submit"
                               disabled={submittingOrder}
-                              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3.5 text-sm font-bold text-slate-950 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
+                              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#C8F3DC] px-5 py-3.5 text-sm font-bold text-emerald-950 transition hover:bg-emerald-200 disabled:cursor-not-allowed disabled:opacity-60"
                             >
                               {submittingOrder ? (
                                 <>
@@ -2106,185 +2106,100 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
               initial={{ y: 18, scale: 0.98 }}
               animate={{ y: 0, scale: 1 }}
               exit={{ y: 18, scale: 0.98 }}
-              className="w-full max-w-md rounded-[30px] bg-white p-7 text-center shadow-2xl"
+              className="w-full max-w-sm rounded-[28px] bg-[#FFFDF8] p-6 text-center shadow-2xl border border-emerald-100"
             >
-              <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-50 text-emerald-600">
-                <CheckCircle2 size={31} />
+              <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#C8F3DC] text-emerald-900 shadow-sm">
+                <CheckCircle2 size={28} />
               </div>
 
-              <h2 className="mt-4 text-2xl sm:text-3xl font-extrabold text-slate-950" style={serif}>
+              <h2 className="mt-3 text-2xl font-extrabold text-slate-950" style={serif}>
                 Order Confirmed!
               </h2>
+              <p className="mt-1 text-xs text-slate-500">
+                Thank you, <span className="font-semibold text-slate-800">{orderSuccess.orderedByName}</span> · {listing?.businessName || "Store"}
+              </p>
 
-              {/* PICKUP PASS CARD */}
-              <div className="mt-4 rounded-2xl bg-gradient-to-br from-emerald-50 via-emerald-100/50 to-teal-50 border border-emerald-300 p-4 shadow-sm text-center relative overflow-hidden">
-                <div className="absolute top-0 right-0 -mr-4 -mt-4 w-16 h-16 bg-emerald-300/30 rounded-full blur-xl pointer-events-none" />
-                <p className="text-[10px] font-black uppercase tracking-widest text-emerald-800 flex items-center justify-center gap-1.5 mb-1">
-                  <Sparkles size={13} className="text-emerald-700" />
-                  Your Pickup & Delivery Name
+              {/* COMPACT PICKUP PASS CARD */}
+              <div className="mt-4 rounded-2xl bg-gradient-to-br from-[#C8F3DC] to-[#CBE6FF] p-4 shadow-sm text-center">
+                <p className="text-[10px] font-black uppercase tracking-widest text-emerald-950/75 flex items-center justify-center gap-1">
+                  <Sparkles size={12} /> Pickup &amp; Delivery Code
                 </p>
-                <div className="my-1.5 flex items-center justify-center gap-2">
-                  <span className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight font-mono select-all">
+                <div className="mt-1 flex items-center justify-center gap-2">
+                  <span className="text-2xl font-black text-slate-950 tracking-tight font-mono select-all">
                     {orderSuccess.pickupCode || generatePickupCode(orderSuccess.saleId)}
                   </span>
-                </div>
-                <p className="text-xs text-emerald-900/80 leading-relaxed font-medium">
-                  Mention <strong className="text-slate-950 font-bold font-mono">"{orderSuccess.pickupCode || generatePickupCode(orderSuccess.saleId)}"</strong> at the counter or to your delivery rider.
-                </p>
-                <div className="mt-3 flex justify-center">
                   <button
                     type="button"
                     onClick={() => {
                       const code = orderSuccess.pickupCode || generatePickupCode(orderSuccess.saleId);
                       navigator.clipboard.writeText(code);
-                      toast.success(`Copied "${code}" to clipboard!`);
+                      toast.success(`Copied "${code}"!`);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-emerald-300 text-xs font-bold text-emerald-800 hover:bg-emerald-50 transition active:scale-95 shadow-2xs"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/85 text-[11px] font-bold text-emerald-900 hover:bg-white transition active:scale-95"
                   >
-                    <Clipboard size={12} />
-                    Copy Pickup Name
+                    <Clipboard size={11} /> Copy
                   </button>
                 </div>
+                <p className="mt-1 text-[11px] text-slate-700">
+                  Show this code at pickup or delivery.
+                </p>
               </div>
 
-              <p className="mt-3 text-xs leading-5 text-slate-500">
-                Thank you,{" "}
-                <span className="font-semibold text-slate-800">
-                  {orderSuccess.orderedByName}
-                </span>
-                . Your package is being prepared at{" "}
-                <strong className="text-slate-800">{listing?.businessName || "the store"}</strong>.
-              </p>
-
-              {orderSuccess.paymentOption === "PAY_DIRECT" ? (
-                orderSuccess.paymentStatus === "PAID" ? (
-                  <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 text-left text-xs leading-relaxed transition-all">
-                    <div className="flex items-center gap-1.5 font-bold text-emerald-900 mb-1.5">
-                      <CheckCircle2
-                        size={16}
-                        className="text-emerald-600 shrink-0"
-                      />
-                      <span>M-Pesa Payment Verified via Logs! ÃƒÂ°Ã…Â¸Ã…Â½Ã¢â‚¬Â°</span>
+              {/* COMPACT PAYMENT STATUS */}
+              <div className="mt-3">
+                {orderSuccess.paymentOption === "PAY_DIRECT" ? (
+                  orderSuccess.paymentStatus === "PAID" ? (
+                    <div className="rounded-xl bg-[#C8F3DC]/70 px-3.5 py-2.5 text-xs font-semibold text-emerald-950 flex items-center justify-center gap-1.5">
+                      <CheckCircle2 size={15} className="text-emerald-700 shrink-0" />
+                      <span>Paid {orderSuccess.transactionCode ? `· ${orderSuccess.transactionCode}` : ""}</span>
                     </div>
-                    {orderSuccess.transactionCode && (
-                      <p className="text-emerald-800 font-medium">
-                        Transaction Code:{" "}
-                        <span className="font-mono font-bold text-slate-950 px-1.5 py-0.5 bg-white rounded border border-emerald-300">
-                          {orderSuccess.transactionCode}
-                        </span>
-                      </p>
-                    )}
-                    <p className="mt-2 text-[11px] text-emerald-700">
-                      Your transaction code was verified in incoming payment
-                      logs with matching order total.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50/90 p-4 text-left text-xs leading-relaxed transition-all">
-                    <div className="flex items-center gap-1.5 font-bold text-amber-900 mb-1.5">
-                      <Clock size={16} className="text-amber-600 shrink-0" />
-                      <span>Order Placed Payment Awaiting Verification</span>
+                  ) : (
+                    <div className="rounded-xl bg-[#FCE8B2] px-3.5 py-2.5 text-xs font-semibold text-amber-950 flex items-center justify-center gap-1.5">
+                      <Clock size={15} className="text-amber-700 shrink-0" />
+                      <span>Awaiting verification {orderSuccess.transactionCode ? `· ${orderSuccess.transactionCode}` : ""}</span>
                     </div>
-                    {orderSuccess.transactionCode && (
-                      <p className="text-amber-900 font-medium">
-                        Submitted Code:{" "}
-                        <span className="font-mono font-bold text-slate-950 px-1.5 py-0.5 bg-white rounded border border-amber-300">
-                          {orderSuccess.transactionCode}
-                        </span>
-                      </p>
-                    )}
-                    {orderSuccess.paymentEvidence?.receiptUrl && (
-                      <div className="mt-2.5">
-                        <p className="text-[10px] text-amber-700 font-semibold mb-1">
-                          Receipt Evidence Attached:
-                        </p>
-                        <img
-                          src={orderSuccess.paymentEvidence.receiptUrl}
-                          alt="Receipt"
-                          className="h-16 w-16 object-cover rounded-xl border border-amber-200 shadow-2xs"
-                        />
-                      </div>
-                    )}
-                    <div className="mt-2.5 rounded-xl border border-amber-200/60 bg-amber-100/70 p-2.5 text-[11px] text-amber-800 font-medium leading-normal">
-                      Notice: Your payment reference is recorded. The merchant
-                      will cross-check and verify receipt of funds on their
-                      official M-Pesa terminal before completing or dispatching
-                      your order.
-                    </div>
-                  </div>
-                )
-              ) : orderSuccess.paymentOption === "PAY_UPFRONT" ? (
-                <div className="mt-4 rounded-2xl border p-4 text-left text-xs leading-relaxed transition-all duration-300">
-                  {orderSuccess.paymentStatus === "PAID" ? (
-                    <div className="border-emerald-200 bg-emerald-50 text-emerald-950 p-3 rounded-xl space-y-1">
-                      <div className="flex items-center gap-1.5 font-bold text-emerald-800">
-                        <CheckCircle2 size={16} className="text-emerald-600" />
-                        <span>M-Pesa Payment Verified! ÃƒÂ°Ã…Â¸Ã…Â½Ã¢â‚¬Â°</span>
-                      </div>
-                      <p className="text-[11px] text-emerald-700">
-                        Receipt No:{" "}
-                        <span className="font-mono font-bold text-slate-900">
-                          {orderSuccess.mpesaReceipt}
-                        </span>
-                      </p>
+                  )
+                ) : orderSuccess.paymentOption === "PAY_UPFRONT" ? (
+                  orderSuccess.paymentStatus === "PAID" ? (
+                    <div className="rounded-xl bg-[#C8F3DC]/70 px-3.5 py-2.5 text-xs font-semibold text-emerald-950 flex items-center justify-center gap-1.5">
+                      <CheckCircle2 size={15} className="text-emerald-700 shrink-0" />
+                      <span>M-Pesa Paid {orderSuccess.mpesaReceipt ? `· ${orderSuccess.mpesaReceipt}` : ""}</span>
                     </div>
                   ) : orderSuccess.paymentStatus === "CANCELLED" ||
                     orderSuccess.paymentStatus === "FAILED" ||
                     orderSuccess.paymentStatus === "TIMED_OUT" ? (
-                    <div className="border-red-200 bg-red-50 text-red-950 p-3 rounded-xl space-y-2">
-                      <div className="flex items-center gap-1.5 font-bold text-red-800">
-                        <AlertTriangle size={16} className="text-red-600" />
-                        <span>Payment Cancelled or Timed Out</span>
+                    <div className="rounded-xl bg-[#FFC9D4] p-3 text-xs text-rose-950 space-y-2">
+                      <div className="flex items-center justify-center gap-1.5 font-bold">
+                        <AlertTriangle size={14} />
+                        <span>M-Pesa not completed</span>
                       </div>
-                      <p className="text-[11px] text-red-700">
-                        {orderSuccess.paymentStatus === "TIMED_OUT"
-                          ? "We didn't receive payment confirmation yet. You can complete payment with the business owner upon delivery or arrival."
-                          : "The M-Pesa prompt was cancelled on your phone. You can complete payment with the business owner upon delivery or arrival."}
-                      </p>
                       <button
                         type="button"
                         onClick={() =>
                           setOrderSuccess((prev: any) =>
-                            prev
-                              ? {
-                                  ...prev,
-                                  paymentOption: "PAY_ON_DELIVERY",
-                                  paymentStatus: "PAY_ON_DELIVERY",
-                                }
-                              : null,
+                            prev ? { ...prev, paymentOption: "PAY_ON_DELIVERY", paymentStatus: "PAY_ON_DELIVERY" } : null
                           )
                         }
-                        className="w-full py-2 bg-white border border-red-200 text-red-900 font-semibold text-xs rounded-xl hover:bg-red-50 transition-colors flex items-center justify-center gap-1.5"
+                        className="w-full py-1.5 bg-white/90 text-rose-950 font-semibold text-xs rounded-lg hover:bg-white transition flex items-center justify-center gap-1.5"
                       >
-                        <Truck size={14} className="text-red-700" />
-                        Switch to Pay on Delivery
+                        <Truck size={13} /> Switch to Pay on Delivery
                       </button>
                     </div>
                   ) : (
-                    <div className="border-amber-200 bg-amber-50/80 text-amber-950 p-3 rounded-xl space-y-2">
-                      <div className="flex items-center gap-2 font-bold text-amber-900">
-                        <ButtonLoader size={15} className="text-amber-600" />
-                        <span>Awaiting M-Pesa PIN entry...</span>
-                      </div>
-                      <p className="text-[11px] text-amber-800 leading-snug">
-                        An M-Pesa prompt was sent to your phone. Enter your PIN
-                        to complete instant payment.
-                      </p>
+                    <div className="rounded-xl bg-[#FCE8B2] px-3.5 py-2.5 text-xs font-semibold text-amber-950 flex items-center justify-center gap-2">
+                      <ButtonLoader size={14} className="text-amber-700" />
+                      <span>Enter M-Pesa PIN on your phone…</span>
                     </div>
-                  )}
-                </div>
-              ) : (
-                <div className="mt-4 rounded-2xl border border-slate-100 bg-slate-50/80 p-4 text-left text-xs leading-relaxed text-slate-700">
-                  <p className="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
-                    <Truck size={15} className="text-slate-600" /> Pay on
-                    Delivery Selected
-                  </p>
-                  You can pay cash or make a mobile transfer directly to the
-                  business owner upon delivery or arrival.
-                </div>
-              )}
+                  )
+                ) : (
+                  <div className="rounded-xl bg-[#CBE6FF] px-3.5 py-2.5 text-xs font-semibold text-sky-950 flex items-center justify-center gap-1.5">
+                    <Truck size={15} className="text-sky-800 shrink-0" />
+                    <span>Pay on Delivery</span>
+                  </div>
+                )}
+              </div>
 
-              <div className="mt-6 grid gap-2">
+              <div className="mt-5 grid gap-2">
                 {listing?.phone && (() => {
                   const code = orderSuccess.pickupCode || generatePickupCode(orderSuccess.saleId);
                   const waText = orderSuccess.paymentOption === "PAY_DIRECT"
@@ -2298,10 +2213,10 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                       href={`https://wa.me/${formatWhatsAppNumber(listing.phone)}?text=${encodeURIComponent(waText)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-2 rounded-full bg-slate-950 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-slate-800"
+                      className="flex items-center justify-center gap-2 rounded-full bg-[#0D4A3E] px-5 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#0A3D33]"
                     >
-                      <MessageCircle size={17} />
-                      Chat on WhatsApp with "{code}"
+                      <MessageCircle size={16} />
+                      WhatsApp "{code}"
                     </a>
                   );
                 })()}
@@ -2309,7 +2224,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                 <button
                   type="button"
                   onClick={() => setOrderSuccess(null)}
-                  className="rounded-full border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+                  className="rounded-full bg-[#FCEFD9] px-5 py-2.5 text-sm font-semibold text-amber-950 transition hover:bg-[#FCE8B2]"
                 >
                   Done
                 </button>
