@@ -1,4 +1,3 @@
-
 import {
   BedDouble,
   CarFront,
@@ -6,149 +5,149 @@ import {
   ShoppingCart,
   Scissors,
   Wrench,
-} from 'lucide-react'
+} from "lucide-react";
 
-import { motion, useReducedMotion } from 'framer-motion'
-import { ScrollFade } from '../../components/shared/ScrollFade'
+import { motion, useReducedMotion } from "framer-motion";
+import { ScrollFade } from "../../components/shared/ScrollFade";
 
 const categories = [
   {
-    label: 'BnBs & Apartments',
-    heading: 'Make every stay easier to manage.',
+    label: "BnBs & Apartments",
+    heading: "Make every stay easier to manage.",
     description:
-      'Keep track of rooms, guest bookings and payments in one place. Know what is available without chasing information.',
-    image: '/assets/business/bnbs.jpg',
+      "Keep track of rooms, guest bookings and payments in one place. Know what is available without chasing information.",
+    image: "/assets/business/bnbs.jpg",
     icon: BedDouble,
     features: [
-      'Room Calendar',
-      'Guest Payments & Balances',
-      'Airbnb & Direct Bookings',
-      'Room Cleaning Status',
+      "Room Calendar",
+      "Guest Payments & Balances",
+      "Airbnb & Direct Bookings",
+      "Room Cleaning Status",
     ],
     onboarding: [
-      'Sign in with Google',
-      'Add your rooms or units',
-      'Record your first guest booking',
+      "Sign in with Google",
+      "Add your rooms or units",
+      "Record your first guest booking",
     ],
     integration:
-      'Hlynk immediately updates room availability and calculates guest balances.',
+      "Hlynk immediately updates room availability and calculates guest balances.",
   },
   {
-    label: 'Car Rentals & Fleet',
-    heading: 'Know where every vehicle stands.',
+    label: "Car Rentals & Fleet",
+    heading: "Know where every vehicle stands.",
     description:
-      'Keep your fleet organised, track rental periods and monitor payments. See which vehicles are available and which are due back.',
-    image: '/assets/business/car-rentals.jpg',
+      "Keep your fleet organised, track rental periods and monitor payments. See which vehicles are available and which are due back.",
+    image: "/assets/business/car-rentals.jpg",
     icon: CarFront,
     features: [
-      'Car Availability Tracker',
-      'Daily Rent Calculator',
-      'Maintenance Expense Logs',
-      'Simple Deposit Records',
+      "Car Availability Tracker",
+      "Daily Rent Calculator",
+      "Maintenance Expense Logs",
+      "Simple Deposit Records",
     ],
     onboarding: [
-      'Sign in with Google',
-      'Add your vehicle fleet',
-      'Record a rental trip',
+      "Sign in with Google",
+      "Add your vehicle fleet",
+      "Record a rental trip",
     ],
     integration:
-      'Rentals are automatically linked to your profit reports, including repair costs.',
+      "Rentals are automatically linked to your profit reports, including repair costs.",
   },
   {
-    label: 'Car Wash & Detailing',
-    heading: 'Keep every wash and payment accounted for.',
+    label: "Car Wash & Detailing",
+    heading: "Keep every wash and payment accounted for.",
     description:
-      'Record completed jobs, manage wash packages and follow staff performance. Know what your business earns every day.',
-    image: '/assets/business/car-wash.jpg',
+      "Record completed jobs, manage wash packages and follow staff performance. Know what your business earns every day.",
+    image: "/assets/business/car-wash.jpg",
     icon: Droplets,
     features: [
-      'Wash Style Packages',
-      'Employee Job Assignment',
-      'Water & Soap Stock Count',
-      'Fast Customer Receipts',
+      "Wash Style Packages",
+      "Employee Job Assignment",
+      "Water & Soap Stock Count",
+      "Fast Customer Receipts",
     ],
     onboarding: [
-      'Sign in with Google',
-      'Enter your wash package prices',
-      'Record your first car wash',
+      "Sign in with Google",
+      "Enter your wash package prices",
+      "Record your first car wash",
     ],
     integration:
-      'Calculates employee commissions and updates wash sales in real-time.',
+      "Calculates employee commissions and updates wash sales in real-time.",
   },
   {
-    label: 'Retail & Mini Marts',
-    heading: 'Stay on top of your sales and stock.',
+    label: "Retail & Mini Marts",
+    heading: "Stay on top of your sales and stock.",
     description:
-      'Record sales, monitor inventory and keep an eye on expenses. Know what is selling and how much your shop is making.',
-    image: '/assets/business/retail.jpg',
+      "Record sales, monitor inventory and keep an eye on expenses. Know what is selling and how much your shop is making.",
+    image: "/assets/business/retail.jpg",
     icon: ShoppingCart,
     features: [
-      'Fast POS Checkout',
-      'Low Stock Text Alerts',
-      'Supplier Payments',
-      'Instant Profit Summary',
+      "Fast POS Checkout",
+      "Low Stock Text Alerts",
+      "Supplier Payments",
+      "Instant Profit Summary",
     ],
     onboarding: [
-      'Sign in with Google',
-      'Enter your items and prices',
-      'Record your first sale',
+      "Sign in with Google",
+      "Enter your items and prices",
+      "Record your first sale",
     ],
     integration:
-      'Deducts stock automatically from inventory with every cash or M-Pesa sale.',
+      "Deducts stock automatically from inventory with every cash or M-Pesa sale.",
   },
   {
-    label: 'Salons & Barbers',
-    heading: 'Manage your services and staff with ease.',
+    label: "Salons & Barbers",
+    heading: "Manage your services and staff with ease.",
     description:
-      'Keep service records, track product sales and manage staff commissions. Spend less time working out the numbers.',
-    image: '/assets/business/salons.jpg',
+      "Keep service records, track product sales and manage staff commissions. Spend less time working out the numbers.",
+    image: "/assets/business/salons.jpg",
     icon: Scissors,
     features: [
-      'Staff Commission Tracker',
-      'Daily Service Logs',
-      'Hair Product Inventory',
-      'Client Visit History',
+      "Staff Commission Tracker",
+      "Daily Service Logs",
+      "Hair Product Inventory",
+      "Client Visit History",
     ],
     onboarding: [
-      'Sign in with Google',
-      'Enter your service packages',
-      'Record daily client visits',
+      "Sign in with Google",
+      "Enter your service packages",
+      "Record daily client visits",
     ],
     integration:
-      'Makes daily payouts to barbers and beauticians transparent and fast.',
+      "Makes daily payouts to barbers and beauticians transparent and fast.",
   },
   {
-    label: 'Garages & Mechanics',
-    heading: 'Keep every job and repair on record.',
+    label: "Garages & Mechanics",
+    heading: "Keep every job and repair on record.",
     description:
-      'Organise job cards, monitor spare parts and keep vehicle service histories. Know what each job costs and earns.',
-    image: '/assets/business/garages.jpg',
+      "Organise job cards, monitor spare parts and keep vehicle service histories. Know what each job costs and earns.",
+    image: "/assets/business/garages.jpg",
     icon: Wrench,
     features: [
-      'Digital Job Cards',
-      'Spare Parts Count',
-      'Vehicle Service History',
+      "Digital Job Cards",
+      "Spare Parts Count",
+      "Vehicle Service History",
       "Mechanics' Commission Logs",
     ],
     onboarding: [
-      'Sign in with Google',
-      'Enter your garage details',
-      'Create your first job card',
+      "Sign in with Google",
+      "Enter your garage details",
+      "Create your first job card",
     ],
     integration:
-      'Never forget previous repair history for any vehicle serviced in your garage.',
+      "Never forget previous repair history for any vehicle serviced in your garage.",
   },
-]
+];
 
 /* Individual image silhouettes */
 const imageShapes = [
-  'rounded-full',
-  'rounded-t-[50%] rounded-b-[12px]',
-  'rounded-tl-[12px] rounded-tr-[64px] rounded-br-[12px] rounded-bl-[64px]',
-  'rounded-[18px]',
-  'rounded-[45%_12%_45%_12%]',
-  '[clip-path:polygon(0_0,88%_0,100%_14%,100%_100%,12%_100%,0_86%)]',
-]
+  "rounded-full",
+  "rounded-t-[50%] rounded-b-[12px]",
+  "rounded-tl-[12px] rounded-tr-[64px] rounded-br-[12px] rounded-bl-[64px]",
+  "rounded-[18px]",
+  "rounded-[45%_12%_45%_12%]",
+  "[clip-path:polygon(0_0,88%_0,100%_14%,100%_100%,12%_100%,0_86%)]",
+];
 
 /* Independent angles and floating rhythms */
 const imageMotion = [
@@ -158,14 +157,14 @@ const imageMotion = [
   { rotate: 4.5, y: 6, x: 3, duration: 7.5 },
   { rotate: -4, y: -6, x: -3, duration: 7 },
   { rotate: 3.5, y: 5, x: 2, duration: 6.6 },
-]
+];
 
 export default function WhoUses({
   onSelectCategory,
 }: {
-  onSelectCategory: (cat: any) => void
+  onSelectCategory: (cat: any) => void;
 }) {
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = useReducedMotion();
 
   return (
     <section
@@ -183,7 +182,6 @@ export default function WhoUses({
       />
 
       <div className="relative z-10 mx-auto max-w-6xl px-6 sm:px-10 lg:px-12">
-
         {/* Introduction */}
         <ScrollFade className="mb-20 max-w-2xl md:mb-28">
           <span className="mb-4 block text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
@@ -191,24 +189,22 @@ export default function WhoUses({
           </span>
 
           <h2 className="font-ubuntu text-3xl font-bold leading-tight tracking-tight text-[#17372C] sm:text-4xl md:text-5xl">
-            One place to manage{' '}
-            <span className="text-emerald-700">
-              your business.
-            </span>
+            One place to manage{" "}
+            <span className="text-emerald-700">your business.</span>
           </h2>
 
           <p className="mt-5 max-w-xl text-sm leading-7 text-slate-600 sm:text-base">
-            Whatever you run, Hlynk helps you keep track of the important
-            things and stay in control of your day-to-day operations.
+            Whatever you run, Hlynk helps you keep track of the important things
+            and stay in control of your day-to-day operations.
           </p>
         </ScrollFade>
 
         {/* Categories */}
         <div className="space-y-28 md:space-y-36">
           {categories.map((category, index) => {
-            const Icon = category.icon
-            const reversed = index % 2 !== 0
-            const tilt = imageMotion[index]
+            const Icon = category.icon;
+            const reversed = index % 2 !== 0;
+            const tilt = imageMotion[index];
 
             return (
               <article
@@ -217,9 +213,7 @@ export default function WhoUses({
               >
                 {/* Floating image */}
                 <ScrollFade
-                  className={`w-full ${
-                    reversed ? 'md:order-2' : 'md:order-1'
-                  }`}
+                  className={`w-full ${reversed ? "md:order-2" : "md:order-1"}`}
                 >
                   <motion.div
                     initial={
@@ -254,12 +248,12 @@ export default function WhoUses({
                       y: {
                         duration: tilt.duration,
                         repeat: Infinity,
-                        ease: 'easeInOut',
+                        ease: "easeInOut",
                       },
                       x: {
                         duration: tilt.duration + 1,
                         repeat: Infinity,
-                        ease: 'easeInOut',
+                        ease: "easeInOut",
                       },
                     }}
                     whileHover={
@@ -273,7 +267,7 @@ export default function WhoUses({
                           }
                     }
                     className="relative mx-auto w-full max-w-[470px]"
-                    style={{ transformOrigin: 'center center' }}
+                    style={{ transformOrigin: "center center" }}
                   >
                     {/* Offset silhouette / depth */}
                     <div
@@ -318,7 +312,7 @@ export default function WhoUses({
                 {/* Category information */}
                 <ScrollFade
                   className={`mx-auto w-full max-w-[500px] ${
-                    reversed ? 'md:order-1' : 'md:order-2'
+                    reversed ? "md:order-1" : "md:order-2"
                   }`}
                 >
                   <button
@@ -348,18 +342,13 @@ export default function WhoUses({
                     <p className="mt-5 max-w-md text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">
                       {category.description}
                     </p>
-
-                    <span className="mt-7 inline-flex items-center gap-2 text-xs font-bold text-emerald-800 transition-all duration-300 group-hover:gap-3">
-                      Explore this category
-                      <span aria-hidden="true">↗</span>
-                    </span>
                   </button>
                 </ScrollFade>
               </article>
-            )
+            );
           })}
         </div>
       </div>
     </section>
-  )
+  );
 }

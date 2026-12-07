@@ -320,9 +320,9 @@ export default function PayoutsManager() {
                         )}
                       </div>
 
-                      {/* Source context: Exactly who was referred */}
-                      {/* {isReferral && subscriberBusiness && (
-                        <div className="p-2.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs space-y-1 max-w-lg">
+                      {/* Source context: Exactly who was referred & exact 75% / 25% breakdown */}
+                      {isReferral && subscriberBusiness && (
+                        <div className="p-2.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs space-y-1 max-w-xl">
                           <p className="font-bold text-slate-700 flex flex-wrap items-center gap-1.5">
                             <span className="text-slate-400 font-medium">
                               Referred Client:
@@ -341,13 +341,20 @@ export default function PayoutsManager() {
                               </span>
                             )}
                           </p>
+                          {p.clientPaidAmount != null && Number(p.clientPaidAmount) > 0 && (
+                            <p className="text-[11px] font-semibold text-emerald-800">
+                              Paid KES {Number(p.clientPaidAmount).toLocaleString()} → hlynk 75% (KES{" "}
+                              {Number(p.hlynkShareAmount || 0).toLocaleString()}) · Referrer 25% (KES{" "}
+                              {Number(p.amount).toLocaleString()})
+                            </p>
+                          )}
                           {p.message && (
                             <p className="text-[11px] text-slate-500">
                               {p.message}
                             </p>
                           )}
                         </div>
-                      )} */}
+                      )}
 
                       {!isReferral && p.message && (
                         <p className="text-[11px] text-slate-500 font-medium">

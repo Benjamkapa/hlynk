@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminApi } from '../../lib/api/providers'
 import { notify } from '../../lib/notify'
 import { getErrorMessage } from '../../lib/utils/error'
-import { Search, ArrowUpRight, Calendar, CheckCircle2, Clock, XCircle, Sparkles, X, Smartphone, RefreshCcw } from 'lucide-react'
+import { Search, ArrowUpRight, Calendar, CheckCircle2, Clock, XCircle, Sparkles, X, Smartphone, RefreshCcw, Users } from 'lucide-react'
 import Pagination from '../../components/shared/Pagination'
 import InlineLoader, { ButtonLoader } from '../../components/shared/InlineLoader'
 import { AdminStats } from '../../lib/types/api'
@@ -62,6 +62,8 @@ export default function SubscriptionsPage() {
   const [status, setStatus] = useState(() => searchParams.get('status') || '')
   const [planName, setPlanName] = useState('')
   const [page, setPage] = useState(1)
+  const [viewTab, setViewTab] = useState<'subscriptions' | 'referrals'>('subscriptions')
+  const [refSearch, setRefSearch] = useState('')
 
   // Manage Package & Billing Modal State
   const [managingSub, setManagingSub] = useState<any | null>(null)
@@ -71,6 +73,7 @@ export default function SubscriptionsPage() {
   const [formMode, setFormMode] = useState<'EXTEND' | 'SET_FROM_TODAY'>('EXTEND')
   const [formRate, setFormRate] = useState<string>('')
   const [formNote, setFormNote] = useState<string>('')
+  const [formReferrerId, setFormReferrerId] = useState<string>('')
   const [formRecordPayment, setFormRecordPayment] = useState<boolean>(false)
   const [formPayAmount, setFormPayAmount] = useState<string>('')
   const [formPayMethod, setFormPayMethod] = useState<string>('M-Pesa Paybill/Till')
@@ -119,6 +122,11 @@ export default function SubscriptionsPage() {
     queryFn: () => adminApi.getPendingSubscriptionPayments(),
   })
 
+  const { data: refRegistryRes, isLoading: refLoading } = useQuery<any>({
+    queryKey: ['admin-referral-registry'],
+    queryFn: () => adminApi.getReferralRegistry(),
+  })
+
   useEffect(() => {
     if (statsError || subsError) notify('Error', 'Failed to load subscription data')
   }, [statsError, subsError])
@@ -127,6 +135,35 @@ export default function SubscriptionsPage() {
   const subscriptions = subsRes?.data?.items || []
   const pagination = subsRes?.data?.pagination || { total: 0, pages: 1 }
   const pendingPayments: any[] = pendingRes?.data || []
+  const refSummary = refRegistryRes?.data?.summary || {}
+  const partnersList: any[] = refRegistryRes?.data?.partners || []
+  const attributionsList: any[] = refRegistryRes?.data?.attributions || []
+
+  const filteredPartners = useMemo(() => {
+    const q = refSearch.trim().toLowerCase()
+    const withClients = partnersList.filter((p) => p.referredCount > 0)
+    if (!q) return withClients
+    return withClients.filter((p) =>
+      [p.name, p.businessName, p.phone, p.email, p.referralCode].some(
+        (v) => v && String(v).toLowerCase().includes(q)
+      )
+    )
+  }, [partnersList, refSearch])
+
+  const filteredAttributions = useMemo(() => {
+    const q = refSearch.trim().toLowerCase()
+    if (!q) return attributionsList
+    return attributionsList.filter((a) =>
+      [
+        a.businessName,
+        a.contactName,
+        a.referrer?.name,
+        a.referrer?.businessName,
+        a.referrer?.code,
+        a.referrer?.phone,
+      ].some((v) => v && String(v).toLowerCase().includes(q))
+    )
+  }, [attributionsList, refSearch])
 
   const openManageModal = (sub: any) => {
     const initialPlan = sub.status === 'TRIAL'
@@ -141,6 +178,10 @@ export default function SubscriptionsPage() {
     setFormMode('EXTEND')
     setFormRate(sub.customMonthlyPrice != null ? String(sub.customMonthlyPrice) : '')
     setFormNote(sub.billingNote || '')
+    const matchedPartner = sub.referredById
+      ? partnersList.find((p) => p.userId === sub.referredById || p.tenantId === sub.referredById)
+      : null
+    setFormReferrerId(matchedPartner ? (matchedPartner.userId || matchedPartner.tenantId) : (sub.referredById || ''))
     setFormRecordPayment(false)
     setFormPayAmount(sub.customMonthlyPrice != null ? String(sub.customMonthlyPrice) : '')
     setFormPayMethod('M-Pesa Paybill/Till')
@@ -160,6 +201,8 @@ export default function SubscriptionsPage() {
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['admin-subscriptions'] })
       queryClient.invalidateQueries({ queryKey: ['admin-stats'] })
+      queryClient.invalidateQueries({ queryKey: ['admin-referral-registry'] })
+      queryClient.invalidateQueries({ queryKey: ['admin-payouts'] })
       notify('Success', res?.message || 'Package updated and business notified')
       setManagingSub(null)
     },
@@ -314,12 +357,39 @@ export default function SubscriptionsPage() {
           </p>
           <h1 className="mt-2 font-serif text-3xl tracking-tight text-slate-900">Subscriptions</h1>
         </div>
-        <Link
-          to="/admin/businesses"
-          className="inline-flex items-center gap-1 self-start rounded-full bg-[#CBE6FF] px-3.5 py-1.5 text-xs font-semibold text-sky-950 transition-colors hover:brightness-95 sm:self-auto"
-        >
-          View all {o?.totalProviders || 0} businesses <ArrowUpRight size={13} />
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-full border border-slate-200 bg-white p-1">
+            <button
+              type="button"
+              onClick={() => setViewTab('subscriptions')}
+              className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
+                viewTab === 'subscriptions' ? 'bg-[#0D4A3E] text-white' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Subscriptions
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewTab('referrals')}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
+                viewTab === 'referrals' ? 'bg-[#0D4A3E] text-white' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Users size={12} /> Referrers &amp; 25% Cuts
+              {attributionsList.length > 0 && (
+                <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${viewTab === 'referrals' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'}`}>
+                  {attributionsList.length}
+                </span>
+              )}
+            </button>
+          </div>
+          <Link
+            to="/admin/businesses"
+            className="inline-flex items-center gap-1 self-start rounded-full bg-[#CBE6FF] px-3.5 py-1.5 text-xs font-semibold text-sky-950 transition-colors hover:brightness-95 sm:self-auto"
+          >
+            View all {o?.totalProviders || 0} businesses <ArrowUpRight size={13} />
+          </Link>
+        </div>
       </header>
 
       {/* Figures */}
@@ -435,8 +505,10 @@ export default function SubscriptionsPage() {
         </section>
       )}
 
-      {/* Registry */}
-      <section className="overflow-hidden rounded-xl bg-[#FFFDF8] shadow-sm">
+      {viewTab === 'subscriptions' ? (
+        <>
+          {/* Registry */}
+          <section className="overflow-hidden rounded-xl bg-[#FFFDF8] shadow-sm">
         <div className="flex flex-col gap-3 bg-[#FCEFD9] px-6 py-4 lg:flex-row lg:items-center lg:justify-between">
           <h2 className="text-sm font-semibold text-slate-900">
             {status === 'ACTIVE' ? 'Paid businesses (past trial)' : 'All subscriptions'}
@@ -512,6 +584,11 @@ export default function SubscriptionsPage() {
                               {s.tenant?.email || s.tenant?.phone || (s.tenant?.slug ? `/${s.tenant.slug}` : '')}
                               {s.tenant?.email && s.tenant?.phone ? ` · ${s.tenant.phone}` : ''}
                             </p>
+                            {s.referrer && (
+                              <p className="mt-0.5 truncate text-[11px] font-medium text-[#0D4A3E]">
+                                Ref: {s.referrer.name}{s.referrer.code ? ` (${s.referrer.code})` : ''} · 25% cut
+                              </p>
+                            )}
                           </div>
                         </div>
                       </td>
@@ -602,6 +679,170 @@ export default function SubscriptionsPage() {
           </div>
         )}
       </section>
+        </>
+      ) : (
+        <div className="space-y-6">
+          {/* 75% / 25% Revenue Split Summary */}
+          <dl className="grid grid-cols-1 sm:grid-cols-3 overflow-hidden rounded-xl bg-[#FFFDF8] shadow-sm">
+            <div className="bg-[#FCEFD9] p-6">
+              <dt className="text-xs font-medium text-amber-950/75">Attributed Client Revenue</dt>
+              <dd className="mt-2 font-serif text-2xl tabular-nums text-amber-950">
+                KES {Number(refSummary.totalClientPaid || 0).toLocaleString()}
+              </dd>
+              <p className="mt-1 text-xs text-amber-900/70">
+                {refSummary.activeReferrersCount || 0} active referrers · {refSummary.totalAttributedClients || 0} clients
+              </p>
+            </div>
+            <div className="bg-[#C8F3DC] p-6">
+              <dt className="text-xs font-medium text-emerald-950/75">hlynk Share (75%)</dt>
+              <dd className="mt-2 font-serif text-2xl tabular-nums text-emerald-950">
+                KES {Number(refSummary.totalHlynk75 || 0).toLocaleString()}
+              </dd>
+              <p className="mt-1 text-xs text-emerald-900/70">Retained automatically on all referral payments</p>
+            </div>
+            <Link to="/admin/payments" className="group block bg-[#CBE6FF] p-6 transition-all hover:brightness-95">
+              <dt className="flex items-center justify-between text-xs font-medium text-sky-950/75">
+                <span>Referrer Cuts (25%)</span>
+                <ArrowUpRight size={14} />
+              </dt>
+              <dd className="mt-2 font-serif text-2xl tabular-nums text-sky-950">
+                KES {Number(refSummary.totalReferrer25 || 0).toLocaleString()}
+              </dd>
+              <p className="mt-1 text-xs text-sky-900/75">
+                Pending payout: KES {Number(refSummary.totalPendingPayout || 0).toLocaleString()} (Click for Payouts)
+              </p>
+            </Link>
+          </dl>
+
+          {/* Search Bar */}
+          <div className="flex flex-col gap-3 rounded-xl bg-[#FFFDF8] px-6 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900">Referrer Directory &amp; Client Attribution</h2>
+              <p className="text-xs text-slate-500">Every payment splits 75% to hlynk and 25% to the bringing partner automatically.</p>
+            </div>
+            <label className="relative block w-full sm:w-72">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Search partner, client, phone or code..."
+                value={refSearch}
+                onChange={(e) => setRefSearch(e.target.value)}
+                className="w-full rounded border border-slate-300 bg-white py-2 pl-8 pr-3 text-sm outline-none placeholder:text-slate-400 focus:border-[#0D4A3E]"
+              />
+            </label>
+          </div>
+
+          {/* Partner Totals Table */}
+          <section className="overflow-hidden rounded-xl bg-[#FFFDF8] shadow-sm">
+            <div className="bg-[#FCEFD9] px-6 py-3.5">
+              <h3 className="text-sm font-semibold text-slate-900">Partners &amp; Their 25% Cut Totals ({filteredPartners.length})</h3>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[780px] text-left">
+                <thead>
+                  <tr className="border-b border-slate-200 text-xs text-slate-500">
+                    <th className="px-6 py-3 font-medium">Referrer Details</th>
+                    <th className="px-6 py-3 font-medium">Code</th>
+                    <th className="px-6 py-3 font-medium">Clients Brought</th>
+                    <th className="px-6 py-3 text-right font-medium">Total Client Paid</th>
+                    <th className="px-6 py-3 text-right font-medium">hlynk (75%)</th>
+                    <th className="px-6 py-3 text-right font-medium">Referrer (25%)</th>
+                    <th className="px-6 py-3 text-right font-medium">Pending</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {refLoading ? (
+                    <tr><td colSpan={7} className="py-12 text-center"><InlineLoader message="Loading referrers..." /></td></tr>
+                  ) : filteredPartners.length === 0 ? (
+                    <tr><td colSpan={7} className="py-12 text-center text-sm text-slate-400">No partners with referred clients match your search.</td></tr>
+                  ) : (
+                    filteredPartners.map((p) => (
+                      <tr key={p.tenantId} className="hover:bg-slate-50">
+                        <td className="px-6 py-3.5">
+                          <p className="text-sm font-semibold text-slate-900">{p.name}</p>
+                          <p className="text-xs text-slate-500">
+                            {p.businessName}{p.phone ? ` · ${p.phone}` : ''}{p.email ? ` · ${p.email}` : ''}
+                          </p>
+                        </td>
+                        <td className="px-6 py-3.5 text-xs font-mono font-semibold text-[#0D4A3E]">{p.referralCode || '—'}</td>
+                        <td className="px-6 py-3.5 text-sm text-slate-700">
+                          {p.referredCount} <span className="text-xs text-slate-400">({p.activeClientsCount} active)</span>
+                        </td>
+                        <td className="px-6 py-3.5 text-right text-sm tabular-nums text-slate-700">KES {Number(p.totalClientPaid).toLocaleString()}</td>
+                        <td className="px-6 py-3.5 text-right text-sm tabular-nums text-slate-700">KES {Number(p.totalHlynkShare).toLocaleString()}</td>
+                        <td className="px-6 py-3.5 text-right text-sm font-semibold tabular-nums text-[#0D4A3E]">KES {Number(p.totalReferrerCut).toLocaleString()}</td>
+                        <td className="px-6 py-3.5 text-right text-sm tabular-nums text-amber-700 font-medium">
+                          {p.pendingPayout > 0 ? `KES ${Number(p.pendingPayout).toLocaleString()}` : 'Settled'}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* Client-to-Referrer Attribution Ledger */}
+          <section className="overflow-hidden rounded-xl bg-[#FFFDF8] shadow-sm">
+            <div className="bg-[#FCEFD9] px-6 py-3.5">
+              <h3 className="text-sm font-semibold text-slate-900">Who Brought Who ({filteredAttributions.length})</h3>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[820px] text-left">
+                <thead>
+                  <tr className="border-b border-slate-200 text-xs text-slate-500">
+                    <th className="px-6 py-3 font-medium">Client Business</th>
+                    <th className="px-6 py-3 font-medium">Brought By (Referrer)</th>
+                    <th className="px-6 py-3 font-medium">Package &amp; Agreed Rate</th>
+                    <th className="px-6 py-3 text-right font-medium">Client Paid</th>
+                    <th className="px-6 py-3 text-right font-medium">25% Referrer Cut</th>
+                    <th className="px-6 py-3 text-right font-medium">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredAttributions.length === 0 ? (
+                    <tr><td colSpan={6} className="py-12 text-center text-sm text-slate-400">No referred businesses recorded yet. Assign a referrer inside Activate / Extend anytime.</td></tr>
+                  ) : (
+                    filteredAttributions.map((a) => (
+                      <tr key={a.tenantId} className="hover:bg-slate-50">
+                        <td className="px-6 py-3.5">
+                          <p className="text-sm font-medium text-slate-900">{a.businessName}</p>
+                          <p className="text-xs text-slate-400">{a.contactPhone || a.contactEmail || a.slug}</p>
+                        </td>
+                        <td className="px-6 py-3.5">
+                          <p className="text-sm font-medium text-slate-800">{a.referrer?.name}</p>
+                          <p className="text-xs text-slate-500">
+                            {a.referrer?.businessName || ''}
+                            {a.referrer?.code ? ` · ${a.referrer.code}` : ''}
+                            {a.referrer?.phone ? ` · ${a.referrer.phone}` : ''}
+                          </p>
+                        </td>
+                        <td className="px-6 py-3.5">
+                          <p className="text-sm text-slate-800">{a.planLabel}</p>
+                          <p className="text-xs text-slate-400">
+                            {a.customMonthlyPrice
+                              ? `KES ${Number(a.customMonthlyPrice).toLocaleString()}/mo (Cut: KES ${Number(a.monthlyReferrerCut || 0).toLocaleString()})`
+                              : 'Tailored'}
+                          </p>
+                        </td>
+                        <td className="px-6 py-3.5 text-right text-sm tabular-nums text-slate-700">KES {Number(a.totalPaid).toLocaleString()}</td>
+                        <td className="px-6 py-3.5 text-right text-sm font-semibold tabular-nums text-[#0D4A3E]">KES {Number(a.totalReferrerCut).toLocaleString()}</td>
+                        <td className="px-6 py-3.5 text-right">
+                          <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                            a.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : a.status === 'TRIAL' ? 'bg-blue-50 text-blue-700' : 'bg-red-50 text-red-600'
+                          }`}>
+                            {a.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      )}
 
       {/* Manage Package, Duration & Agreed Rate Modal */}
       {managingSub && (
@@ -636,6 +877,7 @@ export default function SubscriptionsPage() {
                   mode: formPlan === 'TRIAL' ? 'TRIAL' : formMode,
                   customMonthlyPrice: formRate.trim() === '' ? null : Number(formRate),
                   billingNote: formNote.trim() || null,
+                  referredById: formReferrerId.trim() || null,
                 }
                 if (formExactDate) {
                   body.exactEndDate = formExactDate
@@ -790,6 +1032,32 @@ export default function SubscriptionsPage() {
                 <p className="text-[11px] text-amber-900/75">
                   When a rate is entered (e.g. 30000), that business can renew directly via M-Pesa STK Push at their agreed rate. Leave blank to always route them to your team.
                 </p>
+              </div>
+
+              {/* Referrer / Bringing Partner (25% Cut) */}
+              <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                <label className="block text-xs font-semibold text-slate-700">
+                  Brought by referrer (25% cut on all payments)
+                </label>
+                <select
+                  value={formReferrerId}
+                  onChange={(e) => setFormReferrerId(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#0D4A3E]"
+                >
+                  <option value="">Direct signup (No referrer)</option>
+                  {partnersList
+                    .filter((p) => p.tenantId !== managingSub?.tenantId)
+                    .map((p) => (
+                      <option key={p.userId || p.tenantId} value={p.userId || p.tenantId}>
+                        {p.name} — {p.businessName} ({p.referralCode || 'No code'})
+                      </option>
+                    ))}
+                </select>
+                {formReferrerId && formRate && Number(formRate) > 0 && (
+                  <p className="text-[11px] font-medium text-[#0D4A3E]">
+                    Monthly split at KES {Number(formRate).toLocaleString()}: hlynk 75% (KES {(Number(formRate) - Math.round(Number(formRate) * 0.25)).toLocaleString()}) · Referrer 25% (KES {Math.round(Number(formRate) * 0.25).toLocaleString()})
+                  </p>
+                )}
               </div>
 
               {/* Optional Payment Record */}

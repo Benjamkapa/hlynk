@@ -144,6 +144,8 @@ export const adminApi = {
       mode?: 'EXTEND' | 'SET_FROM_TODAY' | 'TRIAL' | 'KEEP_OR_30'
       customMonthlyPrice?: number | null
       billingNote?: string | null
+      referredById?: string | null
+      referrerCode?: string | null
       reason?: string
       recordPayment?: { amount: number; method?: string; receipt?: string; phone?: string }
     }) =>
@@ -179,6 +181,7 @@ export const adminApi = {
   getUsers: (params?: { page?: number; search?: string; role?: string; limit?: number }) => api.get('/admin/users', { params }).then(r => r.data),
   deleteUser: (id: string) => api.delete(`/admin/users/${id}`).then(r => r.data),
   getSubscriptions: (params?: { page?: number; search?: string; status?: string; planName?: string; limit?: number }) => api.get('/admin/subscriptions', { params }).then(r => r.data),
+  getReferralRegistry: () => api.get('/admin/subscriptions/referrers').then(r => r.data),
   getPendingSubscriptionPayments: () => api.get('/admin/subscriptions/pending-payments').then(r => r.data),
   approveSubscriptionPayment: (paymentId: string, payload?: { plan?: string; days?: number; amount?: number; customMonthlyPrice?: number | null; billingNote?: string | null }) =>
     api.post(`/admin/subscriptions/payments/${paymentId}/approve`, payload || {}).then(r => r.data),

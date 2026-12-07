@@ -4,29 +4,26 @@ import { CheckCircle2, TrendingUp, Wallet, Users, Award, Percent, ArrowRight, Me
 import { FadeUp } from './Animations'
 
 export default function PartnerProgram() {
-  const [starterCount, setStarterCount] = useState<number>(5)
-  const [maxCount, setMaxCount] = useState<number>(3)
+  const [clientCount, setClientCount] = useState<number>(5)
+  const [avgMonthlyDeal, setAvgMonthlyDeal] = useState<number>(10000)
 
-  // Earnings configuration
-  const STARTER_COMMISSION = 1000
-  const MAX_COMMISSION = 2000
-
-  const monthlyTotal = (starterCount * STARTER_COMMISSION) + (maxCount * MAX_COMMISSION)
+  const PARTNER_CUT_RATE = 0.25
+  const monthlyTotal = Math.round(clientCount * avgMonthlyDeal * PARTNER_CUT_RATE)
   const annualTotal = monthlyTotal * 12
 
   // Interactive milestone messages based on KES output
   const getMilestoneText = () => {
     if (monthlyTotal === 0) {
-      return "Slide the controls to simulate your monthly earnings!"
+      return "Slide the controls to simulate your 25% monthly earnings!"
     }
-    if (monthlyTotal < 1000) {
-      return "💡 Tip: Onboarding 5 shops on Business Pro earns you KES 10,000 every month!"
-    }
-    if (monthlyTotal >= 1000 && monthlyTotal < 5000) {
-      return "🌟 Steady Side Earn: Covers daily transport and data comfortably!"
+    if (monthlyTotal < 5000) {
+      return "💡 Tip: 5 businesses paying KES 10,000/mo earns you KES 12,500 every month!"
     }
     if (monthlyTotal >= 5000 && monthlyTotal < 15000) {
-      return "🚀 Pro Ambassador: A solid passive income stream recurring every single month!"
+      return "🌟 Steady Side Earn: Solid recurring income every month!"
+    }
+    if (monthlyTotal >= 15000 && monthlyTotal < 50000) {
+      return "🚀 Pro Ambassador: Strong recurring SaaS commissions!"
     }
     return "👑 Elite Partner: Serious recurring affiliate earnings!"
   }
@@ -75,8 +72,8 @@ export default function PartnerProgram() {
                 },
                 {
                   icon: <Percent className="text-purple-600" size={24} />,
-                  title: "Direct Cash Commissions",
-                  desc: "Earn KES 100 on Starter and KES 200 on Business Pro for every subscription payment your referred shops make."
+                  title: "25% Revenue Share on Every Payment",
+                  desc: "Earn 25% of every subscription payment your referred shops make while hlynk retains 75%."
                 },
                 {
                   icon: <Users className="text-blue-600" size={24} />,
@@ -120,51 +117,52 @@ export default function PartnerProgram() {
                 {/* Sliders Grid */}
                 <div className="space-y-6">
 
-                  {/* Slider 1: Starter */}
+                  {/* Slider 1: Businesses Referred */}
                   <div className="space-y-2">
                     <div className="flex justify-between items-center">
                       <label className="text-sm font-black text-[#0D4A3E] uppercase tracking-wider flex items-center gap-1.5">
                         <span className="w-2.5 h-2.5 bg-[#0D4A3E] rounded-full inline-block"></span>
-                        Starter Referrals (PLUS)
+                        Businesses Referred
                       </label>
-                      <span className="text-lg font-bold text-slate-700 bg-slate-50 px-3 py-1 rounded-lg border border-slate-100 hl-mono">{starterCount} shops</span>
+                      <span className="text-lg font-bold text-slate-700 bg-slate-50 px-3 py-1 rounded-lg border border-slate-100 hl-mono">{clientCount} shops</span>
                     </div>
                     <input
                       type="range"
-                      min="0"
+                      min="1"
                       max="50"
-                      value={starterCount}
-                      onChange={(e) => setStarterCount(parseInt(e.target.value))}
+                      value={clientCount}
+                      onChange={(e) => setClientCount(parseInt(e.target.value))}
                       className="w-full h-2 bg-[#0D4A3E]/10 rounded-lg appearance-none cursor-pointer accent-[#0D4A3E]"
                     />
                     <div className="flex justify-between text-[10px] font-bold text-slate-400 hl-mono">
-                      <span>0</span>
-                      <span>Comm: KES 1,000 per shop</span>
+                      <span>1</span>
+                      <span>Your Cut: 25% per payment</span>
                       <span>50</span>
                     </div>
                   </div>
 
-                  {/* Slider 2: Business Pro */}
+                  {/* Slider 2: Average Monthly Rate */}
                   <div className="space-y-2">
                     <div className="flex justify-between items-center">
                       <label className="text-sm font-black text-[#818CF8] uppercase tracking-wider flex items-center gap-1.5">
                         <span className="w-2.5 h-2.5 bg-[#818CF8] rounded-full inline-block"></span>
-                        Business Pro Referrals (MAX)
+                        Avg Agreed Rate / Month
                       </label>
-                      <span className="text-lg font-bold text-slate-700 bg-slate-50 px-3 py-1 rounded-lg border border-slate-100 hl-mono">{maxCount} shops</span>
+                      <span className="text-lg font-bold text-slate-700 bg-slate-50 px-3 py-1 rounded-lg border border-slate-100 hl-mono">KES {avgMonthlyDeal.toLocaleString()}</span>
                     </div>
                     <input
                       type="range"
-                      min="0"
-                      max="50"
-                      value={maxCount}
-                      onChange={(e) => setMaxCount(parseInt(e.target.value))}
+                      min="3000"
+                      max="30000"
+                      step="1000"
+                      value={avgMonthlyDeal}
+                      onChange={(e) => setAvgMonthlyDeal(parseInt(e.target.value))}
                       className="w-full h-2 bg-[#818CF8]/10 rounded-lg appearance-none cursor-pointer accent-[#818CF8]"
                     />
                     <div className="flex justify-between text-[10px] font-bold text-slate-400 hl-mono">
-                      <span>0</span>
-                      <span>Comm: KES 2,000 per shop</span>
-                      <span>50</span>
+                      <span>KES 3,000</span>
+                      <span>25% = KES {Math.round(avgMonthlyDeal * PARTNER_CUT_RATE).toLocaleString()} / shop</span>
+                      <span>KES 30,000</span>
                     </div>
                   </div>
 

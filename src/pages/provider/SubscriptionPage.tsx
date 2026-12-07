@@ -124,9 +124,8 @@ const FEATURE_COMPARISON = [
 
 import { SubscriptionExpiredBanner } from "../../components/shared/SubscriptionGuard";
 
-// Base reward per referral per plan (in KES) & commission rate labels
-const REFERRAL_REWARDS = { starter: 1000, pro: 2000 };
-const REFERRAL_RATES = { starter: "KES 1,000", pro: "KES 2,000" };
+// Partner split: 25% of every subscription payment goes to the referrer (75% retained by hlynk)
+const PARTNER_SHARE_RATE = 0.25;
 
 function ReferralsTab() {
   const { user, refreshUser } = useAuth();
@@ -135,32 +134,13 @@ function ReferralsTab() {
     ? `${window.location.origin}/login?ref=${referralCode}`
     : "Generating...";
 
-  // Slider state: number of providers onboarded (1–100)
-  const [providerCount, setProviderCount] = useState(1);
+  // Simulator controls: number of businesses & average agreed monthly deal size
+  const [providerCount, setProviderCount] = useState(3);
+  const [avgDealMonthly, setAvgDealMonthly] = useState(10000);
 
-  // Each plan shows earnings as if ALL providers join that plan
-  const planProjections = {
-    starter: providerCount * REFERRAL_REWARDS.starter,
-    pro: providerCount * REFERRAL_REWARDS.pro,
-  };
-  const maxProjected = planProjections.pro; // highest plan is always the max
-
-  const plans = [
-    {
-      plan: "Starter",
-      desc: "Starter Plan (PLUS)",
-      base: REFERRAL_REWARDS.starter,
-      rate: REFERRAL_RATES.starter,
-      projected: planProjections.starter,
-    },
-    {
-      plan: "Business Pro",
-      desc: "Business Pro Plan (MAX)",
-      base: REFERRAL_REWARDS.pro,
-      rate: REFERRAL_RATES.pro,
-      projected: planProjections.pro,
-    },
-  ];
+  const perClientCut = Math.round(avgDealMonthly * PARTNER_SHARE_RATE);
+  const monthlyProjected = providerCount * perClientCut;
+  const annualProjected = monthlyProjected * 12;
 
   const { data: referralsRes, isLoading: refsLoading } = useQuery({
     queryKey: ["my-referrals"],
@@ -203,16 +183,16 @@ function ReferralsTab() {
               Partner program
             </span>
             <span className="bg-emerald-400 text-emerald-950 px-2.5 py-1 rounded-full text-xs font-medium">
-              2nd renewal bonus active
+              25% recurring share
             </span>
           </div>
           <h2 className="text-xl sm:text-2xl font-semibold mb-2">
             Invite vendors to hlynk
           </h2>
           <p className="text-gray-300 text-sm leading-relaxed max-w-xl mb-5">
-            Help traditional businesses go digital and earn cash rewards. When a
-            vendor joins via your link, you earn KES 1,000 for Starter and KES
-            2,000 for Business Pro on their subscription payments.
+            Negotiate tailored deals directly with businesses and earn{" "}
+            <span className="font-semibold text-white">25% of every subscription payment</span>{" "}
+            they make (while hlynk retains 75%)—paid every cycle they stay active.
           </p>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-white/5 p-2 rounded-[.5rem] sm:rounded-full border border-white/10 max-w-2xl">
             <div className="flex-1 px-3 py-2 font-medium text-gray-100 hl-mono text-xs sm:text-sm truncate">
@@ -228,33 +208,34 @@ function ReferralsTab() {
         </div>
       </div>
 
-      {/* Commission & 2nd-renewal bonus breakdown */}
+      {/* 75% / 25% split breakdown */}
       <div className="bg-white rounded-[.5rem] border border-gray-100 p-4 sm:p-6">
         <div className="flex items-center gap-2 mb-3">
           <TrendingUp size={15} className="text-[#0D4A3E]" />
           <h3 className="text-sm font-medium text-gray-900">
-            How commissions &amp; bonuses work
+            How the 75% / 25% revenue split works
           </h3>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-gray-600">
           <div className="rounded-[.5rem] bg-gray-50 p-4 border border-gray-100">
             <p className="font-semibold text-gray-900 mb-1">
-              1st Subscription &amp; Renewals
+              25% on Every Payment
             </p>
             <p className="leading-relaxed">
-              Earn <span className="font-semibold text-[#0D4A3E]">KES 1,000</span> (Starter) or{" "}
-              <span className="font-semibold text-[#0D4A3E]">KES 2,000</span> (Business Pro)
-              automatically every time a referred business settles a subscription.
+              Whenever a business you referred settles a subscription—first activation or any renewal—you earn{" "}
+              <span className="font-semibold text-[#0D4A3E]">25% of the amount paid</span>{" "}
+              while hlynk receives 75%.
             </p>
           </div>
           <div className="rounded-[.5rem] bg-emerald-50/60 p-4 border border-emerald-100">
             <p className="font-semibold text-gray-900 mb-1">
-              2nd Renewal Bonus (50% Payout)
+              Flexible Deal Pricing
             </p>
             <p className="leading-relaxed">
-              When a referred business completes their <span className="font-semibold text-gray-900">2nd renewal</span>,
-              you unlock an extra <span className="font-semibold text-[#0D4A3E]">+KES 1,225</span> (Starter) or{" "}
-              <span className="font-semibold text-[#0D4A3E]">+KES 2,100</span> (Business Pro) on top of your commission.
+              Bring a client on <span className="font-semibold text-gray-900">KES 12,000/mo</span> and earn{" "}
+              <span className="font-semibold text-[#0D4A3E]">KES 3,000/mo</span>; close a{" "}
+              <span className="font-semibold text-gray-900">KES 30,000/mo</span> account and earn{" "}
+              <span className="font-semibold text-[#0D4A3E]">KES 7,500/mo</span> automatically.
             </p>
           </div>
         </div>
@@ -269,11 +250,11 @@ function ReferralsTab() {
               Earnings simulator
             </h3>
             <p className="text-xs text-gray-400 mt-0.5">
-              Drag the slider to see how much you earn per plan
+              Estimate your recurring 25% cut across referred businesses
             </p>
           </div>
           <div className="bg-gray-50 px-3 py-1.5 rounded-[.5rem] border border-gray-100 text-center shrink-0">
-            <p className="text-xs text-gray-400">Providers</p>
+            <p className="text-xs text-gray-400">Clients</p>
             <p className="text-base font-semibold text-gray-900 hl-mono leading-none">
               {providerCount}
             </p>
@@ -281,11 +262,37 @@ function ReferralsTab() {
         </div>
 
         <div className="p-4 sm:p-6 space-y-6">
+          {/* Deal rate presets */}
+          <div className="space-y-2">
+            <div className="flex justify-between items-center">
+              <span className="text-xs font-medium text-gray-600">Average client monthly rate</span>
+              <span className="text-xs font-semibold text-[#0D4A3E] hl-mono">
+                KES {avgDealMonthly.toLocaleString()} / mo (Your 25%: KES {perClientCut.toLocaleString()})
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {[5000, 10000, 15000, 30000].map((amt) => (
+                <button
+                  key={amt}
+                  type="button"
+                  onClick={() => setAvgDealMonthly(amt)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                    avgDealMonthly === amt
+                      ? "bg-[#0D4A3E] border-[#0D4A3E] text-white"
+                      : "bg-gray-50 border-gray-200 text-gray-600 hover:border-gray-300"
+                  }`}
+                >
+                  KES {amt.toLocaleString()}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* Slider */}
           <div className="space-y-3">
             <div className="flex justify-between text-xs text-gray-400">
-              <span>1 provider</span>
-              <span>100 providers</span>
+              <span>1 business</span>
+              <span>100 businesses</span>
             </div>
             <input
               type="range"
@@ -314,16 +321,18 @@ function ReferralsTab() {
             </div>
           </div>
 
-          {/* Grand total banner */}
+          {/* Projected totals banner */}
           <div className="bg-gray-900 p-5 rounded-[.5rem] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <p className="text-xs text-gray-400 mb-0.5">Best-case earnings</p>
+              <p className="text-xs text-gray-400 mb-0.5">Your 25% monthly recurring cut</p>
               <p className="text-xl sm:text-2xl font-semibold text-white hl-mono">
-                KES {maxProjected.toLocaleString()}
+                KES {monthlyProjected.toLocaleString()}
+                <span className="text-xs font-normal text-gray-400 ml-2">
+                  (KES {annualProjected.toLocaleString()} / yr)
+                </span>
               </p>
               <p className="text-xs text-gray-400 mt-0.5">
-                If all {providerCount} provider{providerCount !== 1 ? "s" : ""}{" "}
-                subscribe to Business Pro (KES 2,000 each)
+                {providerCount} business{providerCount !== 1 ? "es" : ""} paying KES {avgDealMonthly.toLocaleString()}/mo · hlynk receives 75%
               </p>
             </div>
             <div className="flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-[.5rem] w-fit">
@@ -338,56 +347,6 @@ function ReferralsTab() {
                       : "Getting Started"}
               </span>
             </div>
-          </div>
-
-          {/* Reward cards (reactive) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-gray-100 rounded-[.5rem] overflow-hidden border border-gray-100">
-            {plans.map((item, i) => {
-              const barWidth = Math.round(
-                (item.projected / maxProjected) * 100,
-              );
-              return (
-                <div key={i} className="bg-white p-4 sm:p-5 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-xs text-gray-400 mb-0.5">
-                        {item.desc}
-                      </p>
-                      <h4 className="text-sm font-medium text-gray-900">
-                        {item.plan}
-                      </h4>
-                    </div>
-                    <span className="bg-gray-50 border border-gray-100 text-gray-500 px-2 py-0.5 rounded-full text-xs">
-                      {item.rate}
-                    </span>
-                  </div>
-
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-xs text-gray-400">Per referral:</span>
-                    <span className="text-xs font-medium text-[#0D4A3E] hl-mono">
-                      KES {item.base.toLocaleString()}
-                    </span>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <div className="flex justify-between items-baseline">
-                      <span className="text-xs text-gray-400">
-                        If all {providerCount} join
-                      </span>
-                      <span className="text-sm font-medium text-[#0D4A3E] hl-mono">
-                        KES {item.projected.toLocaleString()}
-                      </span>
-                    </div>
-                    <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-[#0D4A3E] transition-all duration-500 ease-out"
-                        style={{ width: `${barWidth}%` }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
           </div>
         </div>
       </div>
@@ -455,10 +414,7 @@ function ReferralsTab() {
                   const latestPayout = ref.payouts?.[0];
                   const planName =
                     ref.planName === "MAX" ? "Business Pro" : "Starter";
-                  const expectedCommission =
-                    ref.planName === "MAX"
-                      ? REFERRAL_REWARDS.pro
-                      : REFERRAL_REWARDS.starter;
+                  const expectedCommission = ref.expectedCommission25 ?? null;
 
                   return (
                     <tr
@@ -514,7 +470,9 @@ function ReferralsTab() {
                         ) : (
                           <div className="flex flex-col items-end gap-0.5">
                             <p className="text-sm font-medium text-[#0D4A3E] hl-mono">
-                              KES {expectedCommission.toLocaleString()}
+                              {expectedCommission
+                                ? `KES ${Number(expectedCommission).toLocaleString()}`
+                                : "25% share"}
                             </p>
                             <span className="text-xs text-gray-400">
                               {isTrial
