@@ -4,9 +4,10 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminApi } from '../../lib/api/providers'
 import { notify } from '../../lib/notify'
 import { getErrorMessage } from '../../lib/utils/error'
-import { Search, ArrowUpRight, Calendar, CheckCircle2, Clock, XCircle, Sparkles, X, Smartphone, RefreshCcw, Users } from 'lucide-react'
+import { Search, ArrowUpRight, Calendar, CheckCircle2, Clock, XCircle, Sparkles, X, Smartphone, RefreshCcw, Users, Banknote } from 'lucide-react'
 import Pagination from '../../components/shared/Pagination'
 import InlineLoader, { ButtonLoader } from '../../components/shared/InlineLoader'
+import PayoutsManager from '../../components/admin/PayoutsManager'
 import { AdminStats } from '../../lib/types/api'
 
 const planLabel = (plan?: string) => {
@@ -62,7 +63,11 @@ export default function SubscriptionsPage() {
   const [status, setStatus] = useState(() => searchParams.get('status') || '')
   const [planName, setPlanName] = useState('')
   const [page, setPage] = useState(1)
-  const [viewTab, setViewTab] = useState<'subscriptions' | 'referrals'>('subscriptions')
+  const [viewTab, setViewTab] = useState<'subscriptions' | 'referrals' | 'payouts'>(() => {
+    const t = searchParams.get('tab')?.toLowerCase()
+    if (t === 'referrals' || t === 'payouts') return t
+    return 'subscriptions'
+  })
   const [refSearch, setRefSearch] = useState('')
 
   // Manage Package & Billing Modal State
@@ -358,11 +363,11 @@ export default function SubscriptionsPage() {
           <h1 className="mt-2 font-serif text-3xl tracking-tight text-slate-900">Subscriptions</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-full border border-slate-200 bg-white p-1">
+          <div className="inline-flex rounded shadow bg-white p-1">
             <button
               type="button"
               onClick={() => setViewTab('subscriptions')}
-              className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
+              className={`rounded px-3.5 py-1 text-xs font-semibold transition-colors ${
                 viewTab === 'subscriptions' ? 'bg-[#0D4A3E] text-white' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -371,7 +376,7 @@ export default function SubscriptionsPage() {
             <button
               type="button"
               onClick={() => setViewTab('referrals')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded px-3.5 py-1 text-xs font-semibold transition-colors ${
                 viewTab === 'referrals' ? 'bg-[#0D4A3E] text-white' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -385,7 +390,7 @@ export default function SubscriptionsPage() {
           </div>
           <Link
             to="/admin/businesses"
-            className="inline-flex items-center gap-1 self-start rounded-full bg-[#CBE6FF] px-3.5 py-1.5 text-xs font-semibold text-sky-950 transition-colors hover:brightness-95 sm:self-auto"
+            className="inline-flex items-center gap-1 self-start rounded bg-[#CBE6FF] px-3.5 py-1.5 text-xs font-semibold text-sky-950 transition-colors shadow hover:brightness-95 sm:self-auto"
           >
             View all {o?.totalProviders || 0} businesses <ArrowUpRight size={13} />
           </Link>
@@ -413,19 +418,22 @@ export default function SubscriptionsPage() {
           <p className="mt-1 text-xs text-emerald-950/70">Click to list businesses past trial</p>
         </button>
 
-        <Link
-          to="/admin/financials"
-          className="group block bg-[#FCE8B2] p-6 transition-all hover:brightness-95 sm:p-8"
+        <button
+          type="button"
+          onClick={() => setViewTab('referrals')}
+          className="group block bg-[#FCE8B2] p-6 text-left transition-all hover:brightness-95 sm:p-8"
         >
           <dt className="flex items-center justify-between text-sm text-amber-950/75">
-            <span>Monthly revenue</span>
+            <span>Subscription revenue</span>
             <ArrowUpRight size={15} className="text-amber-900/60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </dt>
           <dd className="mt-2 font-serif text-3xl tabular-nums tracking-tight text-amber-950">
-            KES {Number(o?.revenueThisMonth || 0).toLocaleString()}
+            KES {Number(o?.subscriptionRevenueTotal || 0).toLocaleString()}
           </dd>
-          <p className="mt-1 text-xs text-amber-950/70">View financial breakdown</p>
-        </Link>
+          <p className="mt-1 text-xs text-amber-950/75">
+            hlynk 75%: KES {Number(o?.subscriptionHlynk75Total || 0).toLocaleString()} · Ref 25%: KES {Number(o?.subscriptionReferrer25Total || 0).toLocaleString()}
+          </p>
+        </button>
 
         <button
           type="button"
@@ -552,8 +560,8 @@ export default function SubscriptionsPage() {
             <thead>
               <tr className="border-b border-slate-200 text-xs text-slate-500">
                 <th className="px-6 py-3 font-medium">Business</th>
-                <th className="px-6 py-3 font-medium">Reference</th>
                 <th className="px-6 py-3 font-medium">Plan &amp; Rate</th>
+                <th className="px-6 py-3 font-medium">Paid &amp; Split</th>
                 <th className="px-6 py-3 font-medium">Status</th>
                 <th className="px-6 py-3 font-medium">Expires</th>
                 <th className="px-6 py-3 text-right font-medium">Manage package</th>
@@ -592,13 +600,24 @@ export default function SubscriptionsPage() {
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-3.5 text-xs text-slate-400 hl-mono">{s.id.slice(-8).toUpperCase()}</td>
                       <td className="px-6 py-3.5">
                         <p className="text-sm font-medium text-slate-800">{planLabel(s.planName)}</p>
                         <p className="text-xs text-slate-400">
                           {s.customMonthlyPrice != null && s.customMonthlyPrice > 0
                             ? `KES ${Number(s.customMonthlyPrice).toLocaleString()}/mo agreed`
                             : 'Tailored quote'}
+                        </p>
+                      </td>
+                      <td className="px-6 py-3.5">
+                        <p className="text-sm font-semibold tabular-nums text-slate-900">
+                          KES {Number(s.totalPaid || 0).toLocaleString()}
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          {Number(s.totalPaid || 0) > 0
+                            ? s.referrer
+                              ? `75%: KES ${Number(s.hlynk75Share || 0).toLocaleString()} · 25%: KES ${Number(s.referrer25Cut || 0).toLocaleString()}`
+                              : '100% hlynk (Direct)'
+                            : 'No payments yet'}
                         </p>
                       </td>
                       <td className="px-6 py-3.5">
@@ -680,7 +699,7 @@ export default function SubscriptionsPage() {
         )}
       </section>
         </>
-      ) : (
+      ) : viewTab === 'referrals' ? (
         <div className="space-y-6">
           {/* 75% / 25% Revenue Split Summary */}
           <dl className="grid grid-cols-1 sm:grid-cols-3 overflow-hidden rounded-xl bg-[#FFFDF8] shadow-sm">
@@ -700,7 +719,7 @@ export default function SubscriptionsPage() {
               </dd>
               <p className="mt-1 text-xs text-emerald-900/70">Retained automatically on all referral payments</p>
             </div>
-            <Link to="/admin/payments" className="group block bg-[#CBE6FF] p-6 transition-all hover:brightness-95">
+            <button type="button" onClick={() => setViewTab('payouts')} className="group block bg-[#CBE6FF] p-6 text-left transition-all hover:brightness-95">
               <dt className="flex items-center justify-between text-xs font-medium text-sky-950/75">
                 <span>Referrer Cuts (25%)</span>
                 <ArrowUpRight size={14} />
@@ -709,9 +728,9 @@ export default function SubscriptionsPage() {
                 KES {Number(refSummary.totalReferrer25 || 0).toLocaleString()}
               </dd>
               <p className="mt-1 text-xs text-sky-900/75">
-                Pending payout: KES {Number(refSummary.totalPendingPayout || 0).toLocaleString()} (Click for Payouts)
+                Pending payout: KES {Number(refSummary.totalPendingPayout || 0).toLocaleString()} (Open Payouts)
               </p>
-            </Link>
+            </button>
           </dl>
 
           {/* Search Bar */}
@@ -842,6 +861,8 @@ export default function SubscriptionsPage() {
             </div>
           </section>
         </div>
+      ) : (
+        <PayoutsManager />
       )}
 
       {/* Manage Package, Duration & Agreed Rate Modal */}

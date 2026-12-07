@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { adminApi } from "../../lib/api/providers";
 import { toast } from "sonner";
@@ -6,7 +7,6 @@ import { Search, Download, ArrowUp, ArrowDown } from "lucide-react";
 import { AdminStats } from "../../lib/types/api";
 import Pagination from "../../components/shared/Pagination";
 import InlineLoader from "../../components/shared/InlineLoader";
-import PayoutsManager from "../../components/admin/PayoutsManager";
 
 type SortField =
   | "id"
@@ -65,7 +65,6 @@ const kes = (n: any) => Number(n || 0).toLocaleString();
 const csvCell = (v: any) => `"${(v ?? "").toString().replace(/"/g, '""')}"`;
 
 export default function PaymentsPage() {
-  const [activeTab, setActiveTab] = useState<"ledger" | "payouts">("ledger");
   const [ledgerPage, setLedgerPage] = useState(1);
   const [sortField, setSortField] = useState<SortField>("createdAt");
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
@@ -220,12 +219,12 @@ export default function PaymentsPage() {
           </div>
 
           <div>
-            <button
-              onClick={() => setActiveTab("payouts")}
+            <Link
+              to="/admin/subscriptions?tab=payouts"
               className="inline-flex h-10 items-center rounded bg-white px-4 text-sm font-medium text-[#0D4A3E] transition-colors hover:bg-emerald-50"
             >
-              Review payouts
-            </button>
+              Review payouts in Subscriptions
+            </Link>
           </div>
         </div>
 
@@ -260,31 +259,8 @@ export default function PaymentsPage() {
         </dl>
       </section>
 
-      {/* Tabs */}
-      <div
-        className="flex gap-6 border-b border-slate-200"
-        role="tablist"
-        aria-label="Treasury sections"
-      >
-        {(["ledger", "payouts"] as const).map((tab) => (
-          <button
-            key={tab}
-            role="tab"
-            aria-selected={activeTab === tab}
-            onClick={() => setActiveTab(tab)}
-            className={`-mb-px border-b-2 pb-3 text-sm transition-colors ${
-              activeTab === tab
-                ? "border-[#0D4A3E] font-semibold text-slate-900"
-                : "border-transparent font-medium text-slate-500 hover:text-slate-900"
-            }`}
-          >
-            {tab === "ledger" ? "Ledger" : "Payouts"}
-          </button>
-        ))}
-      </div>
-
-      {activeTab === "ledger" ? (
-        <section className="overflow-hidden rounded-xl bg-[#FFFDF8] shadow-sm">
+      {/* Ledger */}
+      <section className="overflow-hidden rounded-xl bg-[#FFFDF8] shadow-sm">
           <div className="flex flex-col gap-3 bg-[#FCEFD9] px-6 py-4 lg:flex-row lg:items-center lg:justify-between">
             <h2 className="text-sm font-semibold text-slate-900">
               All transactions
@@ -470,9 +446,6 @@ export default function PaymentsPage() {
             </div>
           )}
         </section>
-      ) : (
-        <PayoutsManager />
-      )}
     </div>
   );
 }

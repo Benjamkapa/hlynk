@@ -13,7 +13,6 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import PayoutsManager from "../../components/admin/PayoutsManager";
 import {
   ResponsiveContainer,
   XAxis,
@@ -39,7 +38,6 @@ const selectCls =
 export default function FinancialsPage() {
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
-  const [activeTab, setActiveTab] = useState<"LEDGER" | "PAYOUTS">("LEDGER");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [method, setMethod] = useState("");
@@ -165,42 +163,23 @@ export default function FinancialsPage() {
   return (
     <div className="w-full space-y-8 pt-2 animate-in fade-in duration-500">
       {/* Header */}
-      <header className="flex flex-col gap-4 border-b border-slate-200 pb-0 sm:flex-row sm:items-end sm:justify-between">
-        <div className="pb-6">
-          <p className="text-xs text-slate-500">Revenue, vault and payouts</p>
+      <header className="flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs text-slate-500">Revenue and Paybill vault</p>
           <h1 className="mt-1 font-serif text-3xl tracking-tight text-slate-900">
             Finance
           </h1>
         </div>
-        <nav className="flex gap-6 text-sm">
-          {(
-            [
-              ["LEDGER", "Ledger"],
-              ["PAYOUTS", "Payouts"],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              onClick={() => setActiveTab(key)}
-              className={`-mb-px flex items-center gap-2 border-b-2 pb-4 transition-colors ${
-                activeTab === key
-                  ? "border-[#0D4A3E] font-medium text-slate-900"
-                  : "border-transparent text-slate-500 hover:text-slate-900"
-              }`}
-            >
-              {label}
-              {key === "PAYOUTS" && hasPendingPayoutDues && (
-                <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
-              )}
-            </button>
-          ))}
-        </nav>
+        <Link
+          to="/admin/subscriptions?tab=payouts"
+          className="inline-flex items-center gap-1.5 self-start rounded-full bg-[#C8F3DC] px-4 py-1.5 text-xs font-semibold text-emerald-950 transition-colors hover:brightness-95"
+        >
+          Manage payouts in Subscriptions
+          {hasPendingPayoutDues && <span className="h-1.5 w-1.5 rounded-full bg-red-500" />}
+          <ArrowUpRight size={13} />
+        </Link>
       </header>
 
-      {activeTab === "PAYOUTS" ? (
-        <PayoutsManager />
-      ) : (
-        <>
           {/* Vault + liabilities */}
           <section className="grid grid-cols-3 overflow-hidden rounded-xl bg-[#FFFDF8] shadow-sm xl:grid-cols-12">
             {/* Vault balance and revenue chart */}
@@ -540,8 +519,6 @@ export default function FinancialsPage() {
               </div>
             )}
           </section>
-        </>
-      )}
 
       {/* Transaction detail */}
       {selectedTxId && (

@@ -145,6 +145,7 @@ function ReferralsTab() {
   const { data: referralsRes, isLoading: refsLoading } = useQuery({
     queryKey: ["my-referrals"],
     queryFn: subscriptionsApi.getReferrals,
+    refetchOnMount: "always",
   });
   const referrals = referralsRes?.data || [];
 
@@ -761,7 +762,7 @@ export default function SubscriptionPage() {
         page: historyPage,
         status: statusFilter || undefined,
         plan: planFilter || undefined,
-        limit: 5,
+        limit: 10,
       }),
     enabled: activeTab === "history" || isWaitingForPayment,
     refetchInterval: isWaitingForPayment ? 1500 : false,
@@ -886,16 +887,35 @@ export default function SubscriptionPage() {
       setTimeout(() => {
         setIsWaitingForPayment(false);
         setWaitingPaymentId(null);
-      }, 60000);
+      }, 90000);
     },
     onError: (err) => toast.error(getErrorMessage(err)),
   });
 
+  // Periodically verify with Safaricom while waiting for PIN confirmation
+  useEffect(() => {
+    if (!isWaitingForPayment || !waitingPaymentId) return;
+    let cancelled = false;
+    const interval = setInterval(async () => {
+      if (cancelled) return;
+      try {
+        const res = await subscriptionsApi.verify(waitingPaymentId);
+        const st = res?.data?.status;
+        if (st === 0 || st === 1 || st === 3 || st === 4) {
+          queryClient.invalidateQueries({ queryKey: ["my-subscription"] });
+          queryClient.invalidateQueries({ queryKey: ["billing-history"] });
+        }
+      } catch (_) {}
+    }, 9000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [isWaitingForPayment, waitingPaymentId, queryClient]);
+
   const verifyMutation = useMutation({
     mutationFn: (paymentId: string) => subscriptionsApi.verify(paymentId),
     onSuccess: (data) => {
-      setIsWaitingForPayment(false);
-
       const statusMap: Record<number, string> = {
         0: "PAID",
         1: "FAILED",
@@ -903,13 +923,15 @@ export default function SubscriptionPage() {
         3: "CANCELLED",
         4: "ERROR",
       };
-      const statusValue = data.data.status;
+      const statusValue = data?.data?.status;
       const statusStr =
         typeof statusValue === "number"
           ? statusMap[statusValue] || "UNKNOWN"
           : statusValue;
 
       if (statusStr === "PAID" || statusValue === 0) {
+        setIsWaitingForPayment(false);
+        setWaitingPaymentId(null);
         toast.success("Payment verified successfully! Your plan is active.");
         queryClient.clear();
         refreshUser();
@@ -917,13 +939,17 @@ export default function SubscriptionPage() {
         setTimeout(() => {
           window.location.href = "/dashboard";
         }, 2000);
+      } else if (statusValue === 1 || statusValue === 3 || statusValue === 4) {
+        setIsWaitingForPayment(false);
+        setWaitingPaymentId(null);
+        toast.error(data?.data?.message || `Transaction ${statusStr}`);
+        queryClient.invalidateQueries({ queryKey: ["billing-history"] });
       } else {
-        toast.info(data?.data?.message || `Transaction Status: ${statusStr}`);
+        toast.info(data?.data?.message || "Still awaiting M-Pesa confirmation…");
         queryClient.invalidateQueries({ queryKey: ["billing-history"] });
       }
     },
     onError: (err) => {
-      setIsWaitingForPayment(false);
       toast.error(getErrorMessage(err));
     },
   });
@@ -1065,10 +1091,12 @@ export default function SubscriptionPage() {
           </div>
 
           {!paymentResultMessage &&
-            historyResponse?.data?.payments?.[0]?.id && (
+            (waitingPaymentId || historyResponse?.data?.payments?.[0]?.id) && (
               <button
                 onClick={() =>
-                  verifyMutation.mutate(historyResponse.data.payments[0].id)
+                  verifyMutation.mutate(
+                    (waitingPaymentId || historyResponse?.data?.payments?.[0]?.id) as string
+                  )
                 }
                 disabled={verifyMutation.isPending}
                 className="px-3 py-2 bg-white border border-emerald-100 rounded-[.5rem] text-xs text-emerald-600 hover:bg-emerald-50 transition-colors flex items-center gap-2"
