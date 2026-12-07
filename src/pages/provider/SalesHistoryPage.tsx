@@ -166,7 +166,7 @@ export default function SalesHistoryPage() {
         </div>
         <button
           onClick={exportToCSV}
-          className="h-9 px-4 rounded-full shadow-lg text-sm font-medium text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition-colors flex items-center gap-2"
+          className="h-9 px-4 rounded shadow-lg text-sm font-medium text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition-colors flex gap-2"
         >
           <Save size={15} /> Export
         </button>
@@ -253,7 +253,7 @@ export default function SalesHistoryPage() {
       </SlideOver>
 
       {/* Overview */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-2 gap-3">
         <StatCell
           icon={Receipt}
           label={selectedDate === getLocalDateString() ? 'Total today' : `Total (${selectedDate})`}

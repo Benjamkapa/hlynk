@@ -157,7 +157,7 @@ export default function ExpensesPage() {
       </div>
 
       {/* Overview */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 sm:grid-cols-3 gap-3">
         <SummaryCell label="Total expenses" value={`KES ${stats.totalExpenses.toLocaleString()}`} sub="Month to date" bgClass="bg-[#FFDCCB]" tone="text-orange-950" />
         <SummaryCell label="Highest category" value={stats.highestCategory} sub="Top spending area" bgClass="bg-[#DFD7FF]" tone="text-violet-950" />
         <BurnRateCell value={stats.totalExpenses} target={250000} />

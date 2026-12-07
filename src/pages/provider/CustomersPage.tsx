@@ -89,7 +89,7 @@ export default function CustomersPage() {
       </div>
 
       {/* Overview */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 sm:grid-cols-3 gap-3">
         <StatCell icon={Users} label="Total database" value={String(stats.total)} sub="Registered customers" bgClass="bg-[#CBE6FF]" tone="text-sky-950" />
         <StatCell icon={Star} label="Active today" value={String(stats.activeToday)} sub="Visiting customers" bgClass="bg-[#C8F3DC]" tone="text-emerald-950" />
         <StatCell icon={Star} label="Top spender" value={String(stats.topSpender)} sub="High value profile" bgClass="bg-[#FCE8B2]" tone="text-amber-950" />

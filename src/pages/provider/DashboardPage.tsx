@@ -261,7 +261,7 @@ function KpiStrip({ stats, threshold, net, netIsPositive }: any) {
   return (
     <div className="space-y-3">
       {/* Always-visible: the two numbers that matter most day-to-day */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-2 gap-3">
         <SummaryCell
           icon={Zap}
           label="Daily sales"
@@ -282,7 +282,7 @@ function KpiStrip({ stats, threshold, net, netIsPositive }: any) {
 
       {/* Expandable: additional 3 metrics */}
       {expanded && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 animate-in fade-in duration-200">
+        <div className="grid grid-cols-3 sm:grid-cols-3 gap-3 animate-in fade-in duration-200">
           <SummaryCell
             icon={Users}
             label="New customers"
