@@ -52,8 +52,8 @@ export default function Contact() {
   return (
     <section id="contact" className="py-24 bg-transparent relative overflow-hidden backdrop-blur-[2px]">
       {/* Decorative patterns */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[#064E3B]/10 blur-[120px] rounded-full -translate-y-1/2 translate-x-1/2" />
-      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-[#7C93B0]/10 blur-[120px] rounded-full translate-y-1/2 -translate-x-1/2" />
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[#064E3B]/10 blur-[120px] rounded -translate-y-1/2 translate-x-1/2" />
+      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-[#7C93B0]/10 blur-[120px] rounded translate-y-1/2 -translate-x-1/2" />
 
       <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
         <div className="grid lg:grid-cols-2 gap-24 items-center">
@@ -77,7 +77,7 @@ export default function Contact() {
                     href={HLYNK_SOCIALS.whatsapp.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 text-emerald-400 group-hover:bg-emerald-500/10 group-hover:border-emerald-500/40 transition-all hover:scale-105"
+                    className="h-12 w-12 rounded bg-white/5 border border-white/10 flex items-center justify-center shrink-0 text-emerald-400 group-hover:bg-emerald-500/10 group-hover:border-emerald-500/40 transition-all hover:scale-105"
                     aria-label="Chat on WhatsApp"
                   >
                     <Phone size={20} />
@@ -98,7 +98,7 @@ export default function Contact() {
                 <div className="flex items-center gap-5 group">
                   <a
                     href={HLYNK_SOCIALS.email.url}
-                    className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 text-emerald-400 group-hover:bg-emerald-500/10 group-hover:border-emerald-500/40 transition-all hover:scale-105"
+                    className="h-12 w-12 rounded bg-white/5 border border-white/10 flex items-center justify-center shrink-0 text-emerald-400 group-hover:bg-emerald-500/10 group-hover:border-emerald-500/40 transition-all hover:scale-105"
                     aria-label="Send email"
                   >
                     <Mail size={20} />
@@ -118,20 +118,20 @@ export default function Contact() {
           </FadeUp>
 
           <FadeUp delay={0.2}>
-            <div className="bg-[#1B212B] p-8 md:p-10 rounded-[28px] border border-white/5">
+            <div className="bg-[#1B212B] p-8 md:p-10 rounded border border-white/5">
               <AnimatePresence>
                 {error && (
                   <motion.div
                     initial={{ opacity: 0, y: -20, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.95 }}
-                    className="mb-8 p-4 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center gap-4 text-red-400"
+                    className="mb-8 p-4 bg-red-500/10 border border-red-500/20 rounded flex items-center gap-4 text-red-400"
                   >
                     <AlertCircle size={20} className="shrink-0" />
                     <div className="flex-1 text-xs font-bold leading-relaxed">
                       {error}
                     </div>
-                    <button onClick={() => setError(null)} className="p-1 hover:bg-white/5 rounded-lg transition-colors">
+                    <button onClick={() => setError(null)} className="p-1 hover:bg-white/5 rounded transition-colors">
                       <X size={16} />
                     </button>
                   </motion.div>
@@ -149,7 +149,7 @@ export default function Contact() {
                   </div>
                   <button
                     onClick={() => setSent(false)}
-                    className="text-[#064E3B] text-xs font-black uppercase tracking-widest hover:opacity-80 transition-colors"
+                    className="text-[#064E3B] text-xs font-black uppercase bg-[#064E3B] rounded-full p-3 tracking-widest hover:opacity-80 transition-colors"
                   >
                     Send another message
                   </button>
@@ -164,7 +164,7 @@ export default function Contact() {
                       placeholder="Okombe Mabenjo"
                       value={form.name}
                       onChange={e => setForm({ ...form, name: e.target.value })}
-                      className="w-full bg-white/5 border border-white/10 focus:bg-white/10 focus:border-[#064E3B]/50 rounded-2xl py-3.5 px-5 text-white text-sm outline-none transition-all font-bold placeholder:text-white/20"
+                      className="w-full bg-white/5 border border-white/10 focus:bg-white/10 focus:border-[#064E3B]/50 rounded py-3.5 px-5 text-white text-sm outline-none transition-all font-bold placeholder:text-white/20"
                     />
                   </div>
 
@@ -176,7 +176,7 @@ export default function Contact() {
                       placeholder="Email"
                       value={form.contact}
                       onChange={e => setForm({ ...form, contact: e.target.value })}
-                      className="w-full bg-white/5 border border-white/10 focus:bg-white/10 focus:border-[#064E3B]/50 rounded-2xl py-3.5 px-5 text-white text-sm outline-none transition-all font-bold placeholder:text-white/20"
+                      className="w-full bg-white/5 border border-white/10 focus:bg-white/10 focus:border-[#064E3B]/50 rounded py-3.5 px-5 text-white text-sm outline-none transition-all font-bold placeholder:text-white/20"
                     />
                   </div>
 
@@ -188,7 +188,7 @@ export default function Contact() {
                       placeholder="Tell us about your business..."
                       value={form.message}
                       onChange={e => setForm({ ...form, message: e.target.value })}
-                      className="w-full bg-white/5 border border-white/10 focus:bg-white/10 focus:border-[#064E3B]/50 rounded-2xl py-3.5 px-5 text-white text-sm outline-none transition-all font-bold placeholder:text-white/20 resize-none"
+                      className="w-full bg-white/5 border border-white/10 focus:bg-white/10 focus:border-[#064E3B]/50 rounded py-3.5 px-5 text-white text-sm outline-none transition-all font-bold placeholder:text-white/20 resize-none"
                     />
                   </div>
 
