@@ -62,7 +62,7 @@ export const subscriptionsApi = {
   renew: (phone: string, months?: number, plan?: string) => api.post('/subscriptions/renew', { phone, months, plan }).then(r => r.data),
   changePlan: (plan: string, phone: string, months?: number) => api.post('/subscriptions/change-plan', { plan, phone, months }).then(r => r.data),
   verify: (paymentId: string) => api.get(`/subscriptions/verify/${paymentId}`).then(r => r.data),
-  submitManualPayment: (data: { planName: string, mpesaCode: string, amount?: number, phone?: string }) => api.post('/subscriptions/manual', data).then(r => r.data),
+  submitManualPayment: (data: { planName: string, mpesaCode: string, amount?: number, phone?: string, months?: number }) => api.post('/subscriptions/manual', data).then(r => r.data),
   getPayouts: () => api.get('/subscriptions/payouts').then(r => r.data),
   getReferrals: () => api.get('/subscriptions/referrals').then(r => r.data),
   applyPromoCode: (code: string) => api.post('/subscriptions/promo/apply', { code }).then(r => r.data),
@@ -135,8 +135,19 @@ export const adminApi = {
   updateRegionalSettings: (data: { DEFAULT_CURRENCY?: string; TIMEZONE?: string }) =>
     api.put('/admin/settings', data).then(r => r.data),
     // New method to upgrade a tenant's plan
-    upgradePlan: (tenantId: string, plan: string) =>
-      api.put(`/admin/tenants/${tenantId}/plan`, { plan }).then(r => r.data),
+    upgradePlan: (tenantId: string, payload: string | {
+      plan?: string
+      planName?: string
+      days?: number
+      extraDays?: number
+      exactEndDate?: string
+      mode?: 'EXTEND' | 'SET_FROM_TODAY' | 'TRIAL' | 'KEEP_OR_30'
+      customMonthlyPrice?: number | null
+      billingNote?: string | null
+      reason?: string
+      recordPayment?: { amount: number; method?: string; receipt?: string; phone?: string }
+    }) =>
+      api.put(`/admin/tenants/${tenantId}/plan`, typeof payload === 'string' ? { plan: payload } : payload).then(r => r.data),
   // Fallback photo upload if /admin/me/photo route is unavailable
   uploadAdminPhoto: (file: File) => {
     const formData = new FormData();
@@ -168,6 +179,21 @@ export const adminApi = {
   getUsers: (params?: { page?: number; search?: string; role?: string; limit?: number }) => api.get('/admin/users', { params }).then(r => r.data),
   deleteUser: (id: string) => api.delete(`/admin/users/${id}`).then(r => r.data),
   getSubscriptions: (params?: { page?: number; search?: string; status?: string; planName?: string; limit?: number }) => api.get('/admin/subscriptions', { params }).then(r => r.data),
+  getPendingSubscriptionPayments: () => api.get('/admin/subscriptions/pending-payments').then(r => r.data),
+  approveSubscriptionPayment: (paymentId: string, payload?: { plan?: string; days?: number; amount?: number; customMonthlyPrice?: number | null; billingNote?: string | null }) =>
+    api.post(`/admin/subscriptions/payments/${paymentId}/approve`, payload || {}).then(r => r.data),
+  rejectSubscriptionPayment: (paymentId: string, reason?: string) =>
+    api.post(`/admin/subscriptions/payments/${paymentId}/reject`, { reason }).then(r => r.data),
+  sendSubscriptionStkPrompt: (tenantId: string, payload: {
+    phone?: string
+    amount: number
+    plan?: 'PLUS' | 'MAX'
+    days?: number
+    saveAgreedRate?: boolean
+    billingNote?: string
+  }) => api.post(`/admin/tenants/${tenantId}/stk-prompt`, payload).then(r => r.data),
+  verifyAdminSubscriptionPayment: (paymentId: string) =>
+    api.get(`/admin/subscriptions/payments/${paymentId}/verify`).then(r => r.data),
   updateTenant: (id: string, data: any) => api.put(`/admin/tenants/${id}`, data).then(r => r.data),
   getSessions: () => api.get('/admin/sessions').then(r => r.data),
   terminateSession: (id: string) => api.put(`/admin/sessions/${id}/terminate`).then(r => r.data),

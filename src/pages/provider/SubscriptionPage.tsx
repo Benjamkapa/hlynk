@@ -16,6 +16,8 @@ import {
   Users,
   Check,
   TrendingUp,
+  MessageCircle,
+  Mail,
 } from "lucide-react";
 import InlineLoader, {
   ButtonLoader,
@@ -27,6 +29,27 @@ import { getErrorMessage } from "../../lib/utils/error";
 import { useAuth } from "../../lib/auth/AuthContext";
 import Pagination from "../../components/shared/Pagination";
 import { Filter } from "lucide-react";
+
+const formatPlanLabel = (plan?: string) => {
+  const code = String(plan || "").toUpperCase();
+  if (code === "MAX") return "Business Pro";
+  if (code === "PLUS" || code === "LITE") return "Starter";
+  if (code === "TRIAL") return "Free Trial";
+  return code || "Starter";
+};
+
+const getCycleMeta = (billingCycle: string, monthlyRate?: number | null) => {
+  const months = Math.max(1, parseInt(billingCycle, 10) || 1);
+  const days = months === 6 ? 180 : months === 12 ? 365 : months * 30;
+  const discountMultiplier = months === 6 ? 0.95 : months === 12 ? 0.9 : 1;
+  const totalAmount =
+    monthlyRate && monthlyRate > 0
+      ? Math.round(Number(monthlyRate) * months * discountMultiplier)
+      : null;
+  const label =
+    months === 1 ? "Monthly (30 days)" : months === 6 ? "Half year (180 days)" : "Full year (365 days)";
+  return { months, days, totalAmount, label };
+};
 
 const PLANS = [
   {
@@ -100,7 +123,6 @@ const FEATURE_COMPARISON = [
 ];
 
 import { SubscriptionExpiredBanner } from "../../components/shared/SubscriptionGuard";
-import { ConfirmModal } from "../../components/shared/ConfirmModal";
 
 // Base reward per referral per plan (in KES) & commission rate labels
 const REFERRAL_REWARDS = { starter: 1000, pro: 2000 };
@@ -178,7 +200,7 @@ function ReferralsTab() {
         <div className="relative z-10">
           <div className="flex flex-wrap items-center gap-2 mb-4">
             <span className="bg-white/10 text-gray-300 px-2.5 py-1 rounded-full text-xs">
-              Growth program
+              Partner program
             </span>
             <span className="bg-emerald-400 text-emerald-950 px-2.5 py-1 rounded-full text-xs font-medium">
               2nd renewal bonus active
@@ -716,9 +738,10 @@ export default function SubscriptionPage() {
   const { user, refreshUser } = useAuth();
   const [showRenewModal, setShowRenewModal] = useState(false);
   const [showChangeModal, setShowChangeModal] = useState(false);
-  const [showConfirmChange, setShowConfirmChange] = useState(false);
-  const [showConfirmRenew, setShowConfirmRenew] = useState(false);
   const [mpesaPhone, setMpesaPhone] = useState("");
+  const [showManualForm, setShowManualForm] = useState(false);
+  const [manualCode, setManualCode] = useState("");
+  const [manualAmount, setManualAmount] = useState("");
   const [selectedPlan, setSelectedPlan] = useState<any>(null);
   const [activeTab, setActiveTab] = useState<
     "current" | "history" | "payouts" | "referrals"
@@ -910,26 +933,6 @@ export default function SubscriptionPage() {
     onError: (err) => toast.error(getErrorMessage(err)),
   });
 
-  const changePlanMutation = useMutation({
-    mutationFn: ({ plan, phone }: { plan: string; phone: string }) =>
-      subscriptionsApi.changePlan(plan, phone, parseInt(billingCycle)),
-    onSuccess: (data) => {
-      setInitialPlan(subResponse?.data?.planName || null);
-      toast.success(data.message || "Payment initiated for plan upgrade!");
-      setShowChangeModal(false);
-      setIsWaitingForPayment(true);
-      const paymentId = data.data?.paymentId || data.data?.id || data.id;
-      if (paymentId) {
-        setWaitingPaymentId(paymentId);
-      }
-      setTimeout(() => {
-        setIsWaitingForPayment(false);
-        setWaitingPaymentId(null);
-      }, 60000);
-    },
-    onError: (err) => toast.error(getErrorMessage(err)),
-  });
-
   const verifyMutation = useMutation({
     mutationFn: (paymentId: string) => subscriptionsApi.verify(paymentId),
     onSuccess: (data) => {
@@ -957,7 +960,7 @@ export default function SubscriptionPage() {
           window.location.href = "/dashboard";
         }, 2000);
       } else {
-        toast.info(`Transaction Status: ${statusStr}`);
+        toast.info(data?.data?.message || `Transaction Status: ${statusStr}`);
         queryClient.invalidateQueries({ queryKey: ["billing-history"] });
       }
     },
@@ -966,6 +969,101 @@ export default function SubscriptionPage() {
       toast.error(getErrorMessage(err));
     },
   });
+
+  const manualPaymentMutation = useMutation({
+    mutationFn: (payload: {
+      planName: string;
+      mpesaCode: string;
+      amount?: number;
+      phone?: string;
+      months?: number;
+    }) => subscriptionsApi.submitManualPayment(payload),
+    onSuccess: (res) => {
+      toast.success(
+        res?.data?.message ||
+          "M-Pesa code submitted! Our team will verify and activate your plan shortly.",
+      );
+      setManualCode("");
+      setManualAmount("");
+      setShowManualForm(false);
+      setShowRenewModal(false);
+      setShowChangeModal(false);
+      queryClient.invalidateQueries({ queryKey: ["billing-history"] });
+      setActiveTab("history");
+    },
+    onError: (err) => toast.error(getErrorMessage(err)),
+  });
+
+  const agreedMonthlyRate =
+    subscription?.customMonthlyPrice != null && Number(subscription.customMonthlyPrice) > 0
+      ? Number(subscription.customMonthlyPrice)
+      : null;
+  const cycleMeta = getCycleMeta(billingCycle, agreedMonthlyRate);
+
+  const renderManualSubmissionBox = (planId: string) => (
+    <div className="pt-2 border-t border-gray-100">
+      <button
+        type="button"
+        onClick={() => {
+          setShowManualForm((v) => !v);
+          if (!manualAmount && cycleMeta.totalAmount) {
+            setManualAmount(String(cycleMeta.totalAmount));
+          }
+        }}
+        className="w-full text-center text-xs font-medium text-[#0D4A3E] hover:underline py-1.5"
+      >
+        {showManualForm
+          ? "Hide M-Pesa code form"
+          : "Already paid via M-Pesa / Till / Bank? Submit confirmation code"}
+      </button>
+      {showManualForm && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!manualCode.trim()) {
+              toast.error("Please enter your M-Pesa transaction code");
+              return;
+            }
+            manualPaymentMutation.mutate({
+              planName: planId,
+              mpesaCode: manualCode.trim().toUpperCase(),
+              amount: manualAmount ? Number(manualAmount) : undefined,
+              phone: mpesaPhone.trim() || user?.phone || undefined,
+              months: cycleMeta.months,
+            });
+          }}
+          className="mt-2.5 space-y-2.5 bg-gray-50 p-3.5 rounded-xl border border-gray-200"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input
+              type="text"
+              placeholder="M-Pesa Code (e.g. UBF83K9P1Q)"
+              value={manualCode}
+              onChange={(e) => setManualCode(e.target.value.toUpperCase())}
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-mono uppercase outline-none focus:border-[#0D4A3E]"
+              required
+            />
+            <input
+              type="number"
+              min="1"
+              placeholder="Amount paid (KES, optional)"
+              value={manualAmount}
+              onChange={(e) => setManualAmount(e.target.value)}
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#0D4A3E]"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={manualPaymentMutation.isPending}
+            className="w-full bg-[#0D4A3E] text-white py-2.5 rounded-lg text-xs font-semibold hover:bg-[#0A3D33] transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
+          >
+            {manualPaymentMutation.isPending && <ButtonLoader size={13} />}
+            Submit Code for Instant Verification
+          </button>
+        </form>
+      )}
+    </div>
+  );
 
   if (subLoading)
     return (
@@ -1115,7 +1213,7 @@ export default function SubscriptionPage() {
 
               <div className="flex bg-slate-200 p-1 rounded-full">
                 {[
-                  { id: "1", label: "Monthly", days: 28 },
+                  { id: "1", label: "Monthly", days: 30 },
                   { id: "6", label: "Half year", days: 180, promo: "Save 5%" },
                   {
                     id: "12",
@@ -1153,7 +1251,7 @@ export default function SubscriptionPage() {
                 </span>
               </div>
               <p className="text-xs text-gray-500">
-                {billingCycle === "1" && "Pay per 28-day cycle."}
+                {billingCycle === "1" && "30-day active cycle — renewals stack onto any remaining days."}
                 {billingCycle === "6" &&
                   "Secure your business for 180 days today."}
                 {billingCycle === "12" &&
@@ -1175,13 +1273,13 @@ export default function SubscriptionPage() {
               </span>
               <h2 className="text-xl sm:text-2xl font-semibold text-gray-900">
                 {isTrial
-                  ? "Free Trial (Starter)"
+                  ? "Free Trial"
                   : PLANS.find((p) => p.id === subscription?.planName)?.name ||
-                    "Custom"}
+                    "Starter"}
               </h2>
               <p className="text-gray-500 text-sm leading-relaxed">
                 {isTrial
-                  ? "Explore all Starter features free for 14 days. Grow your business risk-free."
+                  ? "Explore all features free for 14 days. Grow your business risk-free."
                   : PLANS.find((p) => p.id === subscription?.planName)?.desc ||
                     "Your current subscription plan details."}
               </p>
@@ -1202,57 +1300,47 @@ export default function SubscriptionPage() {
                       : "N/A"}
                   </p>
                 </div>
-                <div className="space-y-1 bg-gray-50 p-4 rounded-[.5rem] border border-gray-100">
-                  <p className="text-xs text-gray-400 flex items-center gap-1.5">
-                    <CreditCard size={13} className="text-gray-300" />{" "}
-                    Investment amount
+                <div className="space-y-1 bg-[#FCEFD9]/60 p-4 rounded-xl border border-amber-100">
+                  <p className="text-xs text-gray-500 flex items-center gap-1.5">
+                    <CreditCard size={13} className="text-amber-700" />{" "}
+                    Plan &amp; billing
                   </p>
-                  <p className="text-sm font-medium text-[#0D4A3E] hl-mono">
+                  <p className="text-sm font-semibold text-[#0D4A3E]">
                     {isTrial
-                      ? "Free (KES 0)"
-                      : (() => {
-                          const base =
-                            PLANS.find((p) => p.id === subscription?.planName)
-                              ?.price || 0;
-                          const months = parseInt(billingCycle);
-                          let total = base * months;
-                          if (months === 6) total = Math.round(total * 0.95);
-                          if (months === 12) total = Math.round(total * 0.85);
-                          return `KES ${total.toLocaleString()}`;
-                        })()}
-                    <span className="text-xs text-gray-400 ml-1">
-                      /{" "}
-                      {billingCycle === "1"
-                        ? "28"
-                        : billingCycle === "6"
-                          ? "180"
-                          : "365"}{" "}
-                      days
+                      ? "Free (14-day trial)"
+                      : cycleMeta.totalAmount
+                        ? `KES ${cycleMeta.totalAmount.toLocaleString()}`
+                        : "Tailored package"}
+                    <span className="text-xs font-normal text-gray-500 ml-1">
+                      · {cycleMeta.label}
                     </span>
                   </p>
+                  {subscription?.billingNote && (
+                    <p className="text-[11px] text-amber-900/75">
+                      {subscription.billingNote}
+                    </p>
+                  )}
                 </div>
               </div>
 
               <div className="flex flex-col-2 sm:flex-row gap-3 pt-1">
                 <button
                   onClick={() => {
-                    setMpesaPhone("");
+                    setMpesaPhone(user?.phone || "");
+                    setShowManualForm(false);
                     setShowRenewModal(true);
                   }}
                   className="w-full sm:w-auto px-5 py-3 rounded-full text-sm font-medium transition-colors bg-[#0D4A3E] text-white hover:bg-[#0A3D33]"
                 >
-                  Renew for{" "}
-                  {billingCycle === "1"
-                    ? "1 month"
-                    : billingCycle === "6"
-                      ? "6 months"
-                      : "1 year"}
+                  Renew / Extend ({billingCycle === "1" ? "1 month" : billingCycle === "6" ? "6 months" : "1 year"})
                 </button>
                 <button
                   onClick={() => {
+                    setMpesaPhone(user?.phone || "");
                     setSelectedPlan(
-                      PLANS.find((p) => p.id === "PLUS") || PLANS[0],
+                      PLANS.find((p) => p.id === (subscription?.planName === "PLUS" ? "MAX" : "PLUS")) || PLANS[0],
                     );
+                    setShowManualForm(false);
                     setShowChangeModal(true);
                   }}
                   className="w-full sm:w-auto bg-white text-gray-600 px-5 py-3 rounded-full text-sm font-medium border border-gray-200 hover:bg-gray-50 transition-colors"
@@ -1280,11 +1368,11 @@ export default function SubscriptionPage() {
                     <th className="py-3 px-4 text-xs font-medium text-gray-400">
                       Feature
                     </th>
-                    <th className="py-3 px-4 text-xs font-medium text-teal-600 text-center">
-                      Starter [ KES 4450 /month ]
+                    <th className="py-3 px-4 text-xs font-semibold text-teal-700 text-center">
+                      Starter
                     </th>
-                    <th className="py-3 px-4 text-xs font-medium text-purple-600 text-center">
-                      Business Pro [ KES 8200 /month ]
+                    <th className="py-3 px-4 text-xs font-semibold text-purple-700 text-center">
+                      Business Pro
                     </th>
                   </tr>
                 </thead>
@@ -1435,7 +1523,7 @@ export default function SubscriptionPage() {
                             {inv.reference}
                           </p>
                           <p className="text-xs text-gray-400 mt-0.5">
-                            {inv.plan}
+                            {formatPlanLabel(inv.plan)}
                           </p>
                         </td>
                         <td className="px-4 py-3.5">
@@ -1531,7 +1619,7 @@ export default function SubscriptionPage() {
       {/* Renew Modal */}
       {showRenewModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/40 p-4">
-          <div className="bg-white rounded-[.5rem] shadow-lg w-full max-w-md p-6 sm:p-7">
+          <div className="bg-white rounded-[.5rem] shadow-lg w-full max-w-md p-6 sm:p-7 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-start mb-4">
               <div className="h-10 w-10 rounded-[.5rem] bg-emerald-50 border border-emerald-100 text-[#0D4A3E] flex items-center justify-center">
                 <Smartphone size={18} />
@@ -1545,77 +1633,104 @@ export default function SubscriptionPage() {
             </div>
 
             <h3 className="text-lg font-semibold text-gray-900 mb-1">
-              Renew subscription
+              {cycleMeta.totalAmount ? "Complete M-Pesa payment" : "Renew or extend your plan"}
             </h3>
-            <p className="text-gray-400 text-sm mb-5">
-              Instant M-Pesa STK push payment directly to your phone.
+            <p className="text-gray-500 text-sm mb-5 leading-relaxed">
+              {cycleMeta.totalAmount
+                ? "Send an instant M-Pesa STK prompt to your registered number for the agreed amount — any active days carry over seamlessly."
+                : "We tailor every renewal around your business needs. Reach out or submit your M-Pesa code to activate right away!"}
             </p>
 
-            <div className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="text-xs text-gray-500 font-medium">
-                  M-Pesa phone number
-                </label>
-                <div className="relative">
-                  <Phone
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-300"
-                    size={15}
-                  />
-                  <input
-                    type="text"
-                    placeholder="0712345678"
-                    value={mpesaPhone}
-                    onChange={(e) => setMpesaPhone(e.target.value)}
-                    className="w-full bg-gray-50 border-none rounded-[.5rem] py-3 pl-10 pr-3 outline-none focus:ring-2 focus:ring-emerald-200 text-sm font-medium hl-mono"
-                  />
-                </div>
-                <p className="text-xs text-gray-400">
-                  An STK prompt will pop up on this phone. Enter your PIN to
-                  finish.
+            <div className="space-y-3">
+              <div className="bg-[#FCEFD9]/70 p-4 rounded-xl border border-amber-100 text-xs text-amber-950 space-y-1">
+                <p className="font-semibold">
+                  Plan: {formatPlanLabel(subscription?.planName)}
+                </p>
+                <p className="text-amber-900/75">
+                  Cycle: {cycleMeta.label}
+                  {cycleMeta.totalAmount ? ` · Agreed amount: KES ${cycleMeta.totalAmount.toLocaleString()}` : ""}
                 </p>
               </div>
 
-              <div className="bg-gray-50 p-4 rounded-[.5rem] flex justify-between items-center border border-gray-100">
-                <span className="text-xs text-gray-400">Amount to pay</span>
-                <span className="text-base font-semibold text-gray-900 hl-mono">
-                  KES{" "}
-                  {(() => {
-                    const base =
-                      PLANS.find((p) => p.id === subscription?.planName)
-                        ?.price || 0;
-                    const months = parseInt(billingCycle);
-                    let total = base * months;
-                    if (months === 6) total = Math.round(total * 0.95);
-                    if (months === 12) total = Math.round(total * 0.85);
-                    return total.toLocaleString();
-                  })()}
-                </span>
-              </div>
+              {cycleMeta.totalAmount ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!mpesaPhone.trim()) {
+                      toast.error("Enter the M-Pesa phone number to receive the STK prompt");
+                      return;
+                    }
+                    renewMutation.mutate({
+                      phone: mpesaPhone.trim(),
+                      plan: ["PLUS", "MAX"].includes(String(subscription?.planName || "").toUpperCase())
+                        ? String(subscription?.planName).toUpperCase()
+                        : "MAX",
+                    });
+                  }}
+                  className="space-y-3 bg-emerald-50/70 p-4 rounded-xl border border-emerald-100"
+                >
+                  <div>
+                    <label className="block text-xs font-medium text-emerald-950 mb-1">
+                      Associated M-Pesa phone number
+                    </label>
+                    <input
+                      type="tel"
+                      placeholder="07XX XXX XXX"
+                      value={mpesaPhone}
+                      onChange={(e) => setMpesaPhone(e.target.value)}
+                      className="w-full rounded-lg border border-emerald-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#0D4A3E]"
+                      required
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={renewMutation.isPending}
+                    className="w-full bg-[#0D4A3E] text-white py-3 rounded-xl text-sm font-semibold hover:bg-[#0A3D33] transition-colors flex items-center justify-center gap-2 shadow-sm disabled:opacity-60"
+                  >
+                    {renewMutation.isPending && <ButtonLoader size={14} />}
+                    Send STK Prompt · Pay KES {cycleMeta.totalAmount.toLocaleString()}
+                  </button>
+                </form>
+              ) : (
+                <>
+                  <a
+                    href={`https://wa.me/254750954980?text=${encodeURIComponent(
+                      `Hi hlynk team! I'd like to renew my ${
+                        formatPlanLabel(subscription?.planName)
+                      } plan for ${user?.businessName || "my business"} (${cycleMeta.label}).`,
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-3 rounded-xl text-sm font-semibold bg-[#0D4A3E] text-white hover:bg-[#0A3D33] shadow-sm transition-colors flex items-center justify-center gap-2"
+                  >
+                    <MessageCircle size={16} />
+                    Chat on WhatsApp (0750 954 980)
+                  </a>
 
-              <button
-                onClick={() => {
-                  const daysLeft = subscription?.endDate
-                    ? Math.ceil(
-                        (new Date(subscription.endDate).getTime() -
-                          new Date().getTime()) /
-                          (1000 * 60 * 60 * 24),
-                      )
-                    : 0;
-                  if (daysLeft > 0) {
-                    setShowConfirmRenew(true);
-                  } else {
-                    renewMutation.mutate({ phone: mpesaPhone });
-                  }
-                }}
-                disabled={renewMutation.isPending || !mpesaPhone}
-                className="w-full bg-[#0D4A3E] text-white py-3 rounded-[.5rem] text-sm font-medium hover:bg-[#0A3D33] transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
-              >
-                {renewMutation.isPending ? (
-                  <ButtonLoader size={16} />
-                ) : (
-                  "Pay via M-Pesa (STK Push)"
-                )}
-              </button>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <a
+                      href="tel:+254790590653"
+                      className="bg-[#CBE6FF] text-sky-950 py-2.5 rounded-xl text-xs font-semibold hover:brightness-95 transition flex items-center justify-center gap-1.5"
+                    >
+                      <Phone size={14} /> Call 0790 590 653
+                    </a>
+                    <a
+                      href={`mailto:info@hlynk.co.ke?subject=${encodeURIComponent(
+                        `Plan Renewal — ${user?.businessName || "hlynk Partner"}`,
+                      )}`}
+                      className="bg-[#DFD7FF] text-violet-950 py-2.5 rounded-xl text-xs font-semibold hover:brightness-95 transition flex items-center justify-center gap-1.5"
+                    >
+                      <Mail size={14} /> Email Team
+                    </a>
+                  </div>
+
+                  {renderManualSubmissionBox(
+                    ["PLUS", "MAX"].includes(String(subscription?.planName || "").toUpperCase())
+                      ? String(subscription?.planName).toUpperCase()
+                      : "MAX",
+                  )}
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -1628,10 +1743,10 @@ export default function SubscriptionPage() {
             <div className="flex justify-between items-start mb-6">
               <div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                  Upgrade your business
+                  Explore hlynk packages
                 </h3>
-                <p className="text-gray-400 text-sm">
-                  Unlock advanced features and scale your operations.
+                <p className="text-gray-500 text-sm">
+                  Pick the tier that fits your workflow and chat with us for a tailored rate.
                 </p>
               </div>
               <button
@@ -1647,22 +1762,17 @@ export default function SubscriptionPage() {
                 <div
                   key={plan.id}
                   onClick={() => setSelectedPlan(plan)}
-                  className={`p-5 rounded-[.5rem] cursor-pointer transition-colors border flex flex-col ${selectedPlan?.id === plan.id ? "bg-white border-[#0D4A3E]" : "bg-white border-gray-100 hover:border-gray-200"}`}
+                  className={`p-5 rounded-xl cursor-pointer transition-colors border flex flex-col ${selectedPlan?.id === plan.id ? "bg-[#C8F3DC]/40 border-[#0D4A3E]" : "bg-white border-gray-100 hover:border-gray-200"}`}
                 >
-                  <div className="h-9 w-9 rounded-[.5rem] bg-gray-50 text-gray-500 border border-gray-100 flex items-center justify-center mb-3">
+                  <div className="h-9 w-9 rounded-lg bg-[#FCEFD9] text-amber-900 flex items-center justify-center mb-3">
                     <Star size={16} />
                   </div>
                   <h4 className="text-base font-semibold text-gray-900 mb-1">
                     {plan.name}
                   </h4>
-                  <div className="flex items-baseline gap-1 mb-2">
-                    <span className="text-lg font-semibold text-gray-900 hl-mono">
-                      KES {plan.price.toLocaleString()}
-                    </span>
-                    <span className="text-xs text-gray-400 hl-mono">
-                      /28 days
-                    </span>
-                  </div>
+                  <p className="text-xs font-semibold text-[#0D4A3E] mb-2">
+                    Tailored to your business scale
+                  </p>
                   <p className="text-xs text-gray-500 leading-relaxed mb-4 flex-1">
                     {plan.desc}
                   </p>
@@ -1676,104 +1786,96 @@ export default function SubscriptionPage() {
             </div>
 
             {selectedPlan && (
-              <div className="bg-white p-5 rounded-[.5rem] border border-gray-100">
-                <div className="flex flex-col gap-4">
-                  <div className="flex items-center gap-2 text-xs text-[#0D4A3E]">
-                    <Smartphone size={15} />
-                    <span className="font-medium">Instant M-Pesa STK push</span>
+              cycleMeta.totalAmount && selectedPlan.id === subscription?.planName ? (
+                <div className="bg-[#FFFDF8] p-5 rounded-xl border border-emerald-100 space-y-3">
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900">
+                      Pay for {selectedPlan.name} ({cycleMeta.label})
+                    </p>
+                    <p className="text-xs text-gray-500 mt-0.5">
+                      Agreed amount: <span className="font-semibold text-[#0D4A3E]">KES {cycleMeta.totalAmount.toLocaleString()}</span>
+                    </p>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
-                    <div className="flex-1 w-full space-y-1">
-                      <label className="text-xs text-gray-500 font-medium">
-                        M-Pesa payment number
-                      </label>
-                      <div className="relative">
-                        <Phone
-                          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-300"
-                          size={15}
-                        />
-                        <input
-                          type="text"
-                          placeholder="0712345678"
-                          value={mpesaPhone}
-                          onChange={(e) => setMpesaPhone(e.target.value)}
-                          className="w-full bg-gray-50 border-none rounded-[.5rem] py-3 pl-10 pr-3 outline-none focus:ring-2 focus:ring-emerald-200 text-sm font-medium hl-mono"
-                        />
-                      </div>
-                      <p className="text-xs text-gray-400">
-                        Prompt will pop up for KES{" "}
-                        {selectedPlan.price.toLocaleString()}. Enter your M-Pesa
-                        PIN.
-                      </p>
-                    </div>
-
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!mpesaPhone.trim()) {
+                        toast.error("Enter the M-Pesa phone number to receive the STK prompt");
+                        return;
+                      }
+                      setShowChangeModal(false);
+                      renewMutation.mutate({
+                        phone: mpesaPhone.trim(),
+                        plan: selectedPlan.id,
+                      });
+                    }}
+                    className="space-y-3"
+                  >
+                    <input
+                      type="tel"
+                      placeholder="07XX XXX XXX"
+                      value={mpesaPhone}
+                      onChange={(e) => setMpesaPhone(e.target.value)}
+                      className="w-full rounded-lg border border-emerald-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#0D4A3E]"
+                      required
+                    />
                     <button
-                      onClick={() => {
-                        const daysLeft = subscription?.endDate
-                          ? Math.ceil(
-                              (new Date(subscription.endDate).getTime() -
-                                new Date().getTime()) /
-                                (1000 * 60 * 60 * 24),
-                            )
-                          : 0;
-                        if (
-                          daysLeft > 0 &&
-                          subscription?.planName !== selectedPlan.id
-                        ) {
-                          setShowConfirmChange(true);
-                        } else {
-                          changePlanMutation.mutate({
-                            plan: selectedPlan.id,
-                            phone: mpesaPhone,
-                          });
-                        }
-                      }}
-                      disabled={changePlanMutation.isPending || !mpesaPhone}
-                      className="w-full sm:w-auto bg-[#0D4A3E] text-white px-5 py-3 rounded-[.5rem] text-sm font-medium hover:bg-[#0A3D33] transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                      type="submit"
+                      disabled={renewMutation.isPending}
+                      className="w-full bg-[#0D4A3E] text-white px-5 py-3 rounded-xl text-sm font-semibold hover:bg-[#0A3D33] transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
                     >
-                      {changePlanMutation.isPending ? (
-                        <ButtonLoader size={16} />
-                      ) : (
-                        `Upgrade to ${selectedPlan.name}`
-                      )}
+                      {renewMutation.isPending && <ButtonLoader size={14} />}
+                      Send STK Prompt · Pay KES {cycleMeta.totalAmount.toLocaleString()}
                     </button>
-                  </div>
+                  </form>
                 </div>
-              </div>
+              ) : (
+                <div className="bg-[#FFFDF8] p-5 rounded-xl border border-amber-100 space-y-4">
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900">
+                      Ready to activate {selectedPlan.name}?
+                    </p>
+                    <p className="text-xs text-gray-500 mt-0.5">
+                      Our team will set up a package tailored to {user?.businessName || "your business"} — no rigid pricing, just what fits your team.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2.5">
+                    <a
+                      href={`https://wa.me/254750954980?text=${encodeURIComponent(
+                        `Hi hlynk team! We'd like to discuss the ${selectedPlan.name} package for ${user?.businessName || "our business"}.`,
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 min-w-[200px] bg-[#0D4A3E] text-white px-5 py-3 rounded-xl text-sm font-semibold hover:bg-[#0A3D33] transition-colors flex items-center justify-center gap-2"
+                    >
+                      <MessageCircle size={16} />
+                      WhatsApp Us for {selectedPlan.name}
+                    </a>
+                    <a
+                      href="tel:+254790590653"
+                      className="bg-[#CBE6FF] text-sky-950 px-4 py-3 rounded-xl text-xs font-semibold hover:brightness-95 transition flex items-center justify-center gap-1.5"
+                    >
+                      <Phone size={14} /> 0790 590 653
+                    </a>
+                    <a
+                      href={`mailto:info@hlynk.co.ke?subject=${encodeURIComponent(
+                        `${selectedPlan.name} Plan Inquiry — ${user?.businessName || "hlynk"}`,
+                      )}`}
+                      className="bg-[#DFD7FF] text-violet-950 px-4 py-3 rounded-xl text-xs font-semibold hover:brightness-95 transition flex items-center justify-center gap-1.5"
+                    >
+                      <Mail size={14} /> Email
+                    </a>
+                  </div>
+
+                  {renderManualSubmissionBox(selectedPlan.id)}
+                </div>
+              )
             )}
           </div>
         </div>
       )}
-
-      <ConfirmModal
-        isOpen={showConfirmChange}
-        title="Override existing days?"
-        message={`You currently have ${subscription?.endDate ? Math.ceil((new Date(subscription.endDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)) : 0} days left. Upgrading now will instantly unlock your new plan and apply a 28-day cycle starting today. Your existing days will be replaced and will not stack.`}
-        confirmText="Upgrade anyway"
-        cancelText="Cancel"
-        isDestructive={false}
-        onConfirm={() => {
-          changePlanMutation.mutate({
-            plan: selectedPlan.id,
-            phone: mpesaPhone,
-          });
-        }}
-        onCancel={() => setShowConfirmChange(false)}
-      />
-
-      <ConfirmModal
-        isOpen={showConfirmRenew}
-        title="Override existing days?"
-        message={`You currently have ${subscription?.endDate ? Math.ceil((new Date(subscription.endDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)) : 0} days left. Renewing early will simply apply 28 days to your plan starting today. Your existing days will be replaced and will not stack.`}
-        confirmText="Renew anyway"
-        cancelText="Cancel"
-        isDestructive={false}
-        onConfirm={() => {
-          renewMutation.mutate({ phone: mpesaPhone });
-        }}
-        onCancel={() => setShowConfirmRenew(false)}
-      />
 
       {/* Transaction detail modal */}
       {selectedTransaction && (

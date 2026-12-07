@@ -55,33 +55,32 @@ export default function TermsConditions() {
             <section>
               <h2 className="text-xl font-black text-slate-900 mb-4">3. Subscription Plans and Pricing</h2>
               <p className="mb-4">
-                hlynk offers two subscription plans. Pricing and features are as follows:
+                hlynk offers two core subscription tiers tailored to your business size and operational needs:
               </p>
               <div className="overflow-x-auto mb-6">
                 <table className="w-full text-sm border border-slate-200 rounded-lg overflow-hidden">
                   <thead className="bg-slate-50">
                     <tr>
                       <th className="text-left px-4 py-3 font-bold text-slate-700">Plan</th>
-                      <th className="text-left px-4 py-3 font-bold text-slate-700">Monthly Price</th>
+                      <th className="text-left px-4 py-3 font-bold text-slate-700">Pricing</th>
                       <th className="text-left px-4 py-3 font-bold text-slate-700">Key Features</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     <tr>
                       <td className="px-4 py-3 font-semibold text-slate-800">Starter</td>
-                      <td className="px-4 py-3">KES 4,450</td>
+                      <td className="px-4 py-3 text-slate-600">Tailored quote — Contact us</td>
                       <td className="px-4 py-3">Up to 60 inventory items, Record Sales & Expenses, M-Pesa STK Push, Profit Analytics, Customer Tracking, 1 Staff Account, Priority Support</td>
                     </tr>
                     <tr>
                       <td className="px-4 py-3 font-semibold text-slate-800">Business Pro</td>
-                      <td className="px-4 py-3">KES 8,200</td>
+                      <td className="px-4 py-3 text-slate-600">Tailored quote — Contact us</td>
                       <td className="px-4 py-3">Everything in Starter, plus Unlimited Inventory, Public Store/Shop Page, Public Stay Booking, KCB Buni Direct Settlement, Unlimited Staff Accounts, Custom Roles & Permissions</td>
-                      {/* <td className="px-4 py-3">Everything in Starter, plus Unlimited Inventory, Public Store/Shop Page, Public Stay Booking, KCB Buni Direct Settlement, Unlimited Staff Accounts, Audit Logs & Activity Tracking, Custom Roles & Permissions</td> */}
                     </tr>
                   </tbody>
                 </table>
               </div>
-              <p className="mb-3 text-sm text-slate-500">Prices displayed are per month. Multi-month billing cycles (6 months, 12 months) may be available and will be shown at checkout. Current pricing is always displayed at the time of subscription on the platform.</p>
+              <p className="mb-3 text-sm text-slate-500">Pricing is tailored to your business scale, branches, and chosen billing cycle (monthly, 6-month, or 12-month). Reach out to our team at <a href="mailto:info@hlynk.co.ke" className="text-emerald-700 underline">info@hlynk.co.ke</a> or via WhatsApp for your custom package quote.</p>
               <ul className="list-disc pl-6 space-y-3">
                 <li>
                   <strong>Free trial:</strong> If you register via a valid referral link, you may be eligible for a free trial period (typically 14 days). During a trial you have access to all features of the plan you signed up for. At the end of the trial, you must subscribe and pay to continue using the platform — we will not charge you automatically without your action.

@@ -354,9 +354,14 @@ export default function ProviderLayout() {
           const currentPlan = (
             user?.subscription?.planName || "LITE"
           ).toUpperCase();
+          const subStatus = Number(user?.subscription?.status);
+          const isTrialAccount =
+            subStatus === 2 ||
+            user?.subscription?.status === "TRIAL" ||
+            currentPlan === "TRIAL";
           const userWeight = getPlanWeight(currentPlan);
           const requiredWeight = item.plan ? getPlanWeight(item.plan) : 1;
-          if (userWeight < requiredWeight && user?.role !== "STAFF")
+          if (!isTrialAccount && userWeight < requiredWeight && user?.role !== "STAFF")
             isLocked = true;
           if (
             user?.role !== "STAFF" &&
@@ -373,9 +378,10 @@ export default function ProviderLayout() {
 
   const isTrial =
     Number(user?.subscription?.status) === 2 ||
-    user?.subscription?.status === "TRIAL";
+    user?.subscription?.status === "TRIAL" ||
+    String(user?.subscription?.planName || "").toUpperCase() === "TRIAL";
   const targetEndDate = isTrial
-    ? user?.subscription?.trialEndDate
+    ? user?.subscription?.trialEndDate || user?.subscription?.endDate
     : user?.subscription?.endDate;
   const timeRemainingMs = targetEndDate
     ? new Date(targetEndDate).getTime() - Date.now()
@@ -503,7 +509,7 @@ export default function ProviderLayout() {
                       ) : (
                         item.isLocked && (
                           <span className="text-[7px] font-black bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full uppercase tracking-widest ml-2 flex-shrink-0">
-                            {item.plan === "MAX" ? "Pro" : "Growth"}
+                            {item.plan === "MAX" ? "Business Pro" : "Starter"}
                           </span>
                         )
                       )}
@@ -592,12 +598,10 @@ export default function ProviderLayout() {
                   <div className="flex justify-between items-center mb-2">
                     <p className="text-[8px] text-emerald-400 font-black uppercase tracking-widest">
                       {isTrial
-                        ? "Trial Mode"
+                        ? "Free Trial"
                         : user?.subscription?.planName === "MAX"
                           ? "Business Pro"
-                          : user?.subscription?.planName === "PLUS"
-                            ? "Growth"
-                            : "Starter"}{" "}
+                          : "Starter"}{" "}
                       Tier
                     </p>
                     {isCritical && (

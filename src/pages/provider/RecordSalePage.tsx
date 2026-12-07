@@ -1299,7 +1299,7 @@ export default function RecordSalePage() {
                             <button
                               type="button"
                               onClick={() => toast.info(
-                                `${method.label} requires the Growth Plan. Please upgrade to unlock.`
+                                `${method.label} requires the Starter Plan. Please upgrade to unlock.`
                               )}
                               className="flex items-center gap-2 rounded-xl border border-[#E8EBE6] bg-[#F7F8F6] p-3 text-left text-slate-400"
                             >

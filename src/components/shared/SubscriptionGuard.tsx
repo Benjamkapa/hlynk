@@ -1,3 +1,4 @@
+import React, { useEffect } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../../lib/auth/AuthContext'
 import { useQuery } from '@tanstack/react-query'
@@ -7,19 +8,36 @@ import InlineLoader from './InlineLoader'
 import CompletePhoneModal from './CompletePhoneModal'
 
 export default function SubscriptionGuard({ children }: { children?: React.ReactNode }) {
-  const { user, isLoading: authLoading } = useAuth()
+  const { user, isLoading: authLoading, patchUser } = useAuth()
   const location = useLocation()
 
   const { data: subResponse, isLoading: subLoading } = useQuery({
     queryKey: ['my-subscription'],
     queryFn: subscriptionsApi.getMe,
     enabled: !!user && user.role !== 'SUPER_ADMIN',
-    retry: 1
+    retry: 1,
+    refetchInterval: 60000
   })
 
-  // Priority 1: Use the subscription data already present in the AuthUser object
-  // Priority 2: Use the data from the direct subscription API call
-  const subscription = user?.subscription || subResponse?.data
+  // Sync live subscription updates from /subscriptions/me into AuthContext so FeatureGate unlocks immediately
+  useEffect(() => {
+    const live = subResponse?.data
+    if (!live || !user) return
+    const prev = user.subscription
+    const changed =
+      !prev ||
+      prev.planName !== live.planName ||
+      String(prev.status) !== String(live.status) ||
+      prev.endDate !== live.endDate ||
+      prev.trialEndDate !== live.trialEndDate ||
+      prev.customMonthlyPrice !== live.customMonthlyPrice
+    if (changed) {
+      patchUser({ subscription: live })
+    }
+  }, [subResponse?.data, user, patchUser])
+
+  // Priority 1: Live subscription data from /subscriptions/me (falls back to AuthUser snapshot)
+  const subscription = subResponse?.data || user?.subscription
   
   if (authLoading || (subLoading && !user?.subscription)) {
     return (

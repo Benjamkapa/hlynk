@@ -322,7 +322,7 @@ export default function SettingsPage() {
 
     if (!isCustomLogoAllowed) {
       toast.error(
-        "Custom sidebar branding is exclusively available on Business Pro and Free Trial tiers. Upgrade from Starter (KES 4,450) to unlock.",
+        "Custom sidebar branding is available on Business Pro and Free Trial tiers. Upgrade from Starter to unlock.",
       );
       return;
     }
@@ -723,7 +723,7 @@ export default function SettingsPage() {
                     ) : (
                       <span className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/60 shrink-0">
                         <Lock size={12} weight="bold" />
-                        Locked on Starter [KES 4,450]
+                        Locked on Starter
                       </span>
                     )}
                   </div>
@@ -808,7 +808,7 @@ export default function SettingsPage() {
                             <strong className="font-black text-amber-950">
                               Free Trial
                             </strong>{" "}
-                            tier. The Starter plan (KES 4,450 / month) displays
+                            tier. The Starter plan displays
                             the standard hlynk icon.
                           </p>
                           <div>

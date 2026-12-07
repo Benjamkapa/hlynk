@@ -1,16 +1,21 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminApi } from '../../lib/api/providers'
 import { notify } from '../../lib/notify'
-import { Search, ArrowUpRight } from 'lucide-react'
+import { getErrorMessage } from '../../lib/utils/error'
+import { Search, ArrowUpRight, Calendar, CheckCircle2, Clock, XCircle, Sparkles, X, Smartphone, RefreshCcw } from 'lucide-react'
 import Pagination from '../../components/shared/Pagination'
-import InlineLoader from '../../components/shared/InlineLoader'
-import { ConfirmModal } from '../../components/shared/ConfirmModal'
+import InlineLoader, { ButtonLoader } from '../../components/shared/InlineLoader'
 import { AdminStats } from '../../lib/types/api'
 
-const planLabel = (plan?: string) =>
-  plan === 'MAX' ? 'Business Pro' : plan === 'PLUS' ? 'Growth' : 'Starter'
+const planLabel = (plan?: string) => {
+  const code = String(plan || '').toUpperCase()
+  if (code === 'MAX') return 'Business Pro'
+  if (code === 'PLUS' || code === 'LITE') return 'Starter'
+  if (code === 'TRIAL') return 'Free Trial'
+  return code || 'Starter'
+}
 
 const STATUS_STYLE: Record<string, { label: string; text: string; dot: string }> = {
   ACTIVE: { label: 'Active (Paid)', text: 'text-emerald-700', dot: 'bg-emerald-500' },
@@ -24,10 +29,29 @@ const statusStyle = (status: string) =>
 
 const expiry = (s: any) =>
   s.status === 'TRIAL'
-    ? new Date(s.trialEndDate).toLocaleDateString()
+    ? (s.trialEndDate ? new Date(s.trialEndDate).toLocaleDateString() : 'N/A')
     : s.endDate
       ? new Date(s.endDate).toLocaleDateString()
       : 'Lifetime'
+
+const remainingBadge = (s: any) => {
+  if (s.status !== 'TRIAL' && !s.endDate) return { text: 'Lifetime', cls: 'bg-emerald-50 text-emerald-700' }
+  const d = s.daysRemaining
+  if (d == null) return null
+  if (d < 0) return { text: `Expired ${Math.abs(d)}d ago`, cls: 'bg-red-50 text-red-700' }
+  if (d === 0) return { text: 'Expires today', cls: 'bg-red-50 text-red-700' }
+  if (d <= 5) return { text: `${d}d left`, cls: 'bg-amber-50 text-amber-800' }
+  return { text: `${d}d left`, cls: 'bg-emerald-50 text-emerald-700' }
+}
+
+const DURATION_PRESETS = [
+  { label: 'Keep date', days: '' },
+  { label: '+14 days', days: '14' },
+  { label: '+30 days (1 mo)', days: '30' },
+  { label: '+90 days (3 mo)', days: '90' },
+  { label: '+180 days (6 mo)', days: '180' },
+  { label: '+365 days (1 yr)', days: '365' },
+]
 
 const selectCls =
   'rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-[#0D4A3E]'
@@ -38,7 +62,37 @@ export default function SubscriptionsPage() {
   const [status, setStatus] = useState(() => searchParams.get('status') || '')
   const [planName, setPlanName] = useState('')
   const [page, setPage] = useState(1)
-  const [confirmUpgradePayload, setConfirmUpgradePayload] = useState<{ id: string; plan: string } | null>(null)
+
+  // Manage Package & Billing Modal State
+  const [managingSub, setManagingSub] = useState<any | null>(null)
+  const [formPlan, setFormPlan] = useState<'PLUS' | 'MAX' | 'TRIAL'>('MAX')
+  const [formDays, setFormDays] = useState<string>('30')
+  const [formExactDate, setFormExactDate] = useState<string>('')
+  const [formMode, setFormMode] = useState<'EXTEND' | 'SET_FROM_TODAY'>('EXTEND')
+  const [formRate, setFormRate] = useState<string>('')
+  const [formNote, setFormNote] = useState<string>('')
+  const [formRecordPayment, setFormRecordPayment] = useState<boolean>(false)
+  const [formPayAmount, setFormPayAmount] = useState<string>('')
+  const [formPayMethod, setFormPayMethod] = useState<string>('M-Pesa Paybill/Till')
+  const [formPayReceipt, setFormPayReceipt] = useState<string>('')
+
+  // Approve Pending Payment Modal State
+  const [approvingPayment, setApprovingPayment] = useState<any | null>(null)
+  const [approvePlan, setApprovePlan] = useState<'PLUS' | 'MAX'>('MAX')
+  const [approveDays, setApproveDays] = useState<string>('30')
+  const [approveAmount, setApproveAmount] = useState<string>('')
+  const [approveRate, setApproveRate] = useState<string>('')
+
+  // Admin Send STK Prompt Modal State
+  const [stkSub, setStkSub] = useState<any | null>(null)
+  const [stkPhone, setStkPhone] = useState<string>('')
+  const [stkAmount, setStkAmount] = useState<string>('')
+  const [stkPlan, setStkPlan] = useState<'PLUS' | 'MAX'>('MAX')
+  const [stkDays, setStkDays] = useState<string>('30')
+  const [stkSaveRate, setStkSaveRate] = useState<boolean>(true)
+  const [stkWaitingPaymentId, setStkWaitingPaymentId] = useState<string | null>(null)
+  const [stkStatusNote, setStkStatusNote] = useState<string | null>(null)
+
   const queryClient = useQueryClient()
 
   useEffect(() => {
@@ -60,6 +114,11 @@ export default function SubscriptionsPage() {
     queryFn: () => adminApi.getSubscriptions({ search, status, planName, page, limit: 10 }),
   })
 
+  const { data: pendingRes } = useQuery<any>({
+    queryKey: ['admin-pending-sub-payments'],
+    queryFn: () => adminApi.getPendingSubscriptionPayments(),
+  })
+
   useEffect(() => {
     if (statsError || subsError) notify('Error', 'Failed to load subscription data')
   }, [statsError, subsError])
@@ -67,20 +126,175 @@ export default function SubscriptionsPage() {
   const stats: AdminStats = rawStats?.data || rawStats
   const subscriptions = subsRes?.data?.items || []
   const pagination = subsRes?.data?.pagination || { total: 0, pages: 1 }
+  const pendingPayments: any[] = pendingRes?.data || []
 
-  const upgradeMutation = useMutation({
-    mutationFn: ({ id, plan }: { id: string; plan: string }) => adminApi.upgradePlan(id, plan),
-    onSuccess: () => {
+  const openManageModal = (sub: any) => {
+    const initialPlan = sub.status === 'TRIAL'
+      ? 'TRIAL'
+      : sub.planName === 'PLUS'
+        ? 'PLUS'
+        : 'MAX'
+    setManagingSub(sub)
+    setFormPlan(initialPlan)
+    setFormDays('30')
+    setFormExactDate('')
+    setFormMode('EXTEND')
+    setFormRate(sub.customMonthlyPrice != null ? String(sub.customMonthlyPrice) : '')
+    setFormNote(sub.billingNote || '')
+    setFormRecordPayment(false)
+    setFormPayAmount(sub.customMonthlyPrice != null ? String(sub.customMonthlyPrice) : '')
+    setFormPayMethod('M-Pesa Paybill/Till')
+    setFormPayReceipt('')
+  }
+
+  const openApproveModal = (p: any) => {
+    setApprovingPayment(p)
+    setApprovePlan(String(p.plan).toUpperCase() === 'PLUS' ? 'PLUS' : 'MAX')
+    setApproveDays(String(p.daysToReward || 30))
+    setApproveAmount(p.amount > 0 ? String(p.amount) : '')
+    setApproveRate(p.customMonthlyPrice != null ? String(p.customMonthlyPrice) : '')
+  }
+
+  const manageMutation = useMutation({
+    mutationFn: (payload: any) => adminApi.upgradePlan(payload.tenantId, payload.body),
+    onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['admin-subscriptions'] })
       queryClient.invalidateQueries({ queryKey: ['admin-stats'] })
-      notify('Success', 'Subscription plan updated')
-      setConfirmUpgradePayload(null)
+      notify('Success', res?.message || 'Package updated and business notified')
+      setManagingSub(null)
     },
-    onError: () => {
-      notify('Error', 'Failed to update subscription')
-      setConfirmUpgradePayload(null)
+    onError: (err) => {
+      notify('Error', getErrorMessage(err) || 'Failed to update subscription')
     },
   })
+
+  const approveMutation = useMutation({
+    mutationFn: (p: { paymentId: string; body: any }) =>
+      adminApi.approveSubscriptionPayment(p.paymentId, p.body),
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ['admin-pending-sub-payments'] })
+      queryClient.invalidateQueries({ queryKey: ['admin-subscriptions'] })
+      queryClient.invalidateQueries({ queryKey: ['admin-stats'] })
+      notify('Verified', res?.message || 'Payment approved & package activated')
+      setApprovingPayment(null)
+    },
+    onError: (err) => {
+      notify('Error', getErrorMessage(err) || 'Failed to approve payment')
+    },
+  })
+
+  const rejectMutation = useMutation({
+    mutationFn: ({ paymentId, reason }: { paymentId: string; reason?: string }) =>
+      adminApi.rejectSubscriptionPayment(paymentId, reason),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-pending-sub-payments'] })
+      notify('Declined', 'Pending submission declined')
+    },
+    onError: (err) => {
+      notify('Error', getErrorMessage(err) || 'Failed to decline payment')
+    },
+  })
+
+  const openStkModal = (sub: any) => {
+    setStkSub(sub)
+    setStkPhone(sub.tenant?.phone || '')
+    setStkAmount(sub.customMonthlyPrice != null && sub.customMonthlyPrice > 0 ? String(sub.customMonthlyPrice) : '')
+    setStkPlan(String(sub.planName).toUpperCase() === 'PLUS' ? 'PLUS' : 'MAX')
+    setStkDays('30')
+    setStkSaveRate(!(sub.customMonthlyPrice != null && sub.customMonthlyPrice > 0))
+    setStkWaitingPaymentId(null)
+    setStkStatusNote(null)
+  }
+
+  const stkMutation = useMutation({
+    mutationFn: ({ tenantId, body }: { tenantId: string; body: any }) =>
+      adminApi.sendSubscriptionStkPrompt(tenantId, body),
+    onSuccess: (res) => {
+      notify('STK Prompt Sent', res?.message || 'Waiting for M-Pesa PIN confirmation')
+      setStkWaitingPaymentId(res?.data?.paymentId || null)
+      setStkStatusNote(`Prompt sent to ${res?.data?.phone || stkPhone} for KES ${Number(res?.data?.amount || stkAmount).toLocaleString()}. Waiting for client PIN...`)
+    },
+    onError: (err) => {
+      notify('STK Failed', getErrorMessage(err) || 'Failed to send STK prompt')
+    },
+  })
+
+  const verifyAdminStkMutation = useMutation({
+    mutationFn: (paymentId: string) => adminApi.verifyAdminSubscriptionPayment(paymentId),
+    onSuccess: (res) => {
+      const p = res?.data
+      if (p?.status === 0) {
+        notify('Payment Confirmed', 'M-Pesa payment received and package activated!')
+        setStkWaitingPaymentId(null)
+        setStkSub(null)
+        queryClient.invalidateQueries({ queryKey: ['admin-subscriptions'] })
+        queryClient.invalidateQueries({ queryKey: ['admin-stats'] })
+      } else if (p?.status === 3 || p?.status === 1 || p?.status === 4) {
+        setStkWaitingPaymentId(null)
+        setStkStatusNote(p?.message || 'Transaction was cancelled or failed on M-Pesa.')
+        notify('Payment Not Completed', p?.message || 'Transaction cancelled or failed')
+      } else {
+        setStkStatusNote(p?.message || 'Still awaiting PIN entry on client phone...')
+      }
+    },
+    onError: (err) => {
+      setStkStatusNote(getErrorMessage(err))
+    },
+  })
+
+  useEffect(() => {
+    if (!stkWaitingPaymentId) return
+    let stopped = false
+    let interval: ReturnType<typeof setInterval> | null = null
+    // Give the user ~8s to receive & enter PIN before first status poll; poll every 10s to avoid Daraja 429 rate limits
+    const initialDelay = setTimeout(() => {
+      if (stopped) return
+      if (!verifyAdminStkMutation.isPending) {
+        verifyAdminStkMutation.mutate(stkWaitingPaymentId)
+      }
+      interval = setInterval(() => {
+        if (!stopped && !verifyAdminStkMutation.isPending) {
+          verifyAdminStkMutation.mutate(stkWaitingPaymentId)
+        }
+      }, 10000)
+    }, 8000)
+    const timeout = setTimeout(() => {
+      stopped = true
+      if (interval) clearInterval(interval)
+    }, 70000)
+    return () => {
+      stopped = true
+      clearTimeout(initialDelay)
+      if (interval) clearInterval(interval)
+      clearTimeout(timeout)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stkWaitingPaymentId])
+
+  const previewEndDate = useMemo(() => {
+    if (!managingSub) return null
+    if (formExactDate) {
+      const d = new Date(formExactDate)
+      return isNaN(d.getTime()) ? null : d
+    }
+    const daysNum = Number(formDays)
+    const now = new Date()
+    if (!formDays || isNaN(daysNum)) {
+      const existing = managingSub.status === 'TRIAL' ? managingSub.trialEndDate : managingSub.endDate
+      return existing ? new Date(existing) : new Date(now.getTime() + 30 * 86_400_000)
+    }
+    const existing = managingSub.status === 'TRIAL' ? managingSub.trialEndDate : managingSub.endDate
+    const existingDt = existing ? new Date(existing) : null
+    const base =
+      formMode === 'SET_FROM_TODAY'
+        ? now
+        : existingDt && !isNaN(existingDt.getTime()) && existingDt > now
+          ? existingDt
+          : now
+    const res = new Date(base)
+    res.setDate(res.getDate() + daysNum)
+    return res
+  }, [managingSub, formExactDate, formDays, formMode])
 
   const handleFilterChange = (setter: any, val: string) => {
     setter(val)
@@ -163,6 +377,64 @@ export default function SubscriptionsPage() {
         </button>
       </dl>
 
+      {/* Pending Manual Payment Verifications */}
+      {pendingPayments.length > 0 && (
+        <section className="overflow-hidden rounded-xl border border-amber-200 bg-[#FFFDF8] shadow-sm">
+          <div className="flex items-center justify-between bg-[#FCE8B2] px-6 py-3.5">
+            <div className="flex items-center gap-2">
+              <Clock size={16} className="text-amber-950" />
+              <h2 className="text-sm font-semibold text-amber-950">
+                Pending Payment Verifications ({pendingPayments.length})
+              </h2>
+            </div>
+            <span className="text-xs text-amber-900/80">
+              Submitted by businesses for instant package activation
+            </span>
+          </div>
+          <div className="divide-y divide-amber-100">
+            {pendingPayments.map((p) => (
+              <div
+                key={p.id}
+                className="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-semibold text-slate-900">{p.businessName}</span>
+                    <span className="rounded bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-[#0D4A3E] hl-mono">
+                      {p.mpesaReceipt || p.reference}
+                    </span>
+                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                      {planLabel(p.plan)} · +{p.daysToReward} days
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500">
+                    {p.amount > 0 ? `KES ${Number(p.amount).toLocaleString()} · ` : 'Amount open to verify · '}
+                    {p.phone} · Submitted {new Date(p.createdAt).toLocaleString()}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openApproveModal(p)}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#0D4A3E] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0A3D33]"
+                  >
+                    <CheckCircle2 size={14} /> Verify &amp; Activate
+                  </button>
+                  <button
+                    type="button"
+                    disabled={rejectMutation.isPending}
+                    onClick={() => rejectMutation.mutate({ paymentId: p.id })}
+                    className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-3 py-2 text-xs font-medium text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50"
+                  >
+                    <XCircle size={14} /> Decline
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Registry */}
       <section className="overflow-hidden rounded-xl bg-[#FFFDF8] shadow-sm">
         <div className="flex flex-col gap-3 bg-[#FCEFD9] px-6 py-4 lg:flex-row lg:items-center lg:justify-between">
@@ -197,22 +469,22 @@ export default function SubscriptionsPage() {
             </select>
             <select value={planName} onChange={(e) => handleFilterChange(setPlanName, e.target.value)} className={selectCls}>
               <option value="">All plans</option>
-              <option value="PLUS">Growth</option>
-              <option value="MAX">Business Pro</option>
+              <option value="PLUS">Starter (PLUS)</option>
+              <option value="MAX">Business Pro (MAX)</option>
             </select>
           </div>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] text-left">
+          <table className="w-full min-w-[880px] text-left">
             <thead>
               <tr className="border-b border-slate-200 text-xs text-slate-500">
                 <th className="px-6 py-3 font-medium">Business</th>
                 <th className="px-6 py-3 font-medium">Reference</th>
-                {/* <th className="px-6 py-3 font-medium">Plan</th> */}
+                <th className="px-6 py-3 font-medium">Plan &amp; Rate</th>
                 <th className="px-6 py-3 font-medium">Status</th>
                 <th className="px-6 py-3 font-medium">Expires</th>
-                <th className="px-6 py-3 text-right font-medium">Change plan</th>
+                <th className="px-6 py-3 text-right font-medium">Manage package</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -225,6 +497,7 @@ export default function SubscriptionsPage() {
               ) : subscriptions.length > 0 ? (
                 subscriptions.map((s: any) => {
                   const st = statusStyle(s.status)
+                  const rem = remainingBadge(s)
                   const name = s.tenant?.businessName || 'Unknown business'
                   return (
                     <tr key={s.id} className="transition-colors hover:bg-slate-50">
@@ -243,28 +516,44 @@ export default function SubscriptionsPage() {
                         </div>
                       </td>
                       <td className="px-6 py-3.5 text-xs text-slate-400 hl-mono">{s.id.slice(-8).toUpperCase()}</td>
-                      {/* <td className="px-6 py-3.5 text-sm text-slate-700">{planLabel(s.planName)}</td> */}
+                      <td className="px-6 py-3.5">
+                        <p className="text-sm font-medium text-slate-800">{planLabel(s.planName)}</p>
+                        <p className="text-xs text-slate-400">
+                          {s.customMonthlyPrice != null && s.customMonthlyPrice > 0
+                            ? `KES ${Number(s.customMonthlyPrice).toLocaleString()}/mo agreed`
+                            : 'Tailored quote'}
+                        </p>
+                      </td>
                       <td className="px-6 py-3.5">
                         <span className={`inline-flex items-center gap-2 text-sm ${st.text}`}>
                           <span className={`h-2 w-2 rounded-full ${st.dot}`} />
                           {st.label}
                         </span>
                       </td>
-                      <td className="px-6 py-3.5 text-sm tabular-nums text-slate-700">{expiry(s)}</td>
                       <td className="px-6 py-3.5">
-                        <div className="flex items-center justify-end gap-4">
-                          {['PLUS', 'MAX']
-                            .filter((p) => p !== s.planName)
-                            .map((p) => (
-                              <button
-                                key={p}
-                                disabled={upgradeMutation.isPending}
-                                onClick={() => setConfirmUpgradePayload({ id: s.tenantId, plan: p })}
-                                className="text-sm font-medium text-[#0D4A3E] hover:underline disabled:opacity-50"
-                              >
-                                Switch to {planLabel(p)}
-                              </button>
-                            ))}
+                        <p className="text-sm tabular-nums text-slate-700">{expiry(s)}</p>
+                        {rem && (
+                          <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ${rem.cls}`}>
+                            {rem.text}
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-6 py-3.5 text-right">
+                        <div className="inline-flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openStkModal(s)}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#0D4A3E]/25 bg-emerald-50/70 px-3 py-1.5 text-xs font-semibold text-[#0D4A3E] transition-colors hover:bg-[#C8F3DC]"
+                          >
+                            <Smartphone size={13} /> Send STK
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openManageModal(s)}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0D4A3E] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#0A3D33]"
+                          >
+                            <Calendar size={13} /> Activate / Extend
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -314,16 +603,545 @@ export default function SubscriptionsPage() {
         )}
       </section>
 
-      <ConfirmModal
-        isOpen={!!confirmUpgradePayload}
-        onClose={() => setConfirmUpgradePayload(null)}
-        onConfirm={() => confirmUpgradePayload && upgradeMutation.mutate(confirmUpgradePayload)}
-        title="Change business plan"
-        message={`Switch this business to the ${planLabel(confirmUpgradePayload?.plan)} plan? This overrides their current billing immediately.`}
-        confirmText={`Switch to ${planLabel(confirmUpgradePayload?.plan)}`}
-        isDestructive={false}
-        isLoading={upgradeMutation.isPending}
-      />
+      {/* Manage Package, Duration & Agreed Rate Modal */}
+      {managingSub && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="w-full max-w-xl rounded-xl bg-white p-6 shadow-xl max-h-[92vh] overflow-y-auto">
+            <div className="flex items-start justify-between mb-5">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#0D4A3E]">
+                  Manage package &amp; billing
+                </p>
+                <h3 className="mt-1 font-serif text-2xl text-slate-900">
+                  {managingSub.tenant?.businessName}
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Current: {managingSub.status} · {planLabel(managingSub.planName)} · Expires {expiry(managingSub)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setManagingSub(null)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                const body: any = {
+                  plan: formPlan,
+                  mode: formPlan === 'TRIAL' ? 'TRIAL' : formMode,
+                  customMonthlyPrice: formRate.trim() === '' ? null : Number(formRate),
+                  billingNote: formNote.trim() || null,
+                }
+                if (formExactDate) {
+                  body.exactEndDate = formExactDate
+                } else if (formDays.trim() !== '') {
+                  body.days = Number(formDays)
+                }
+                if (formRecordPayment && Number(formPayAmount) > 0 && formPlan !== 'TRIAL') {
+                  body.recordPayment = {
+                    amount: Number(formPayAmount),
+                    method: formPayMethod,
+                    receipt: formPayReceipt.trim() || undefined,
+                  }
+                }
+                manageMutation.mutate({ tenantId: managingSub.tenantId, body })
+              }}
+              className="space-y-5"
+            >
+              {/* Tier selector */}
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-2">Package tier</label>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { id: 'PLUS', label: 'Starter (PLUS)' },
+                    { id: 'MAX', label: 'Business Pro (MAX)' },
+                    { id: 'TRIAL', label: 'Free Trial' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setFormPlan(opt.id as any)}
+                      className={`rounded-lg border px-3 py-2.5 text-xs font-semibold transition-colors ${
+                        formPlan === opt.id
+                          ? 'border-[#0D4A3E] bg-[#C8F3DC]/60 text-[#0D4A3E]'
+                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Duration selector */}
+              <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-slate-700">Duration &amp; expiry</label>
+                  <div className="flex rounded-lg border border-slate-200 bg-white p-0.5 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => setFormMode('EXTEND')}
+                      className={`rounded-md px-2.5 py-1 font-medium ${
+                        formMode === 'EXTEND' ? 'bg-[#0D4A3E] text-white' : 'text-slate-500'
+                      }`}
+                    >
+                      Stack on remaining
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFormMode('SET_FROM_TODAY')}
+                      className={`rounded-md px-2.5 py-1 font-medium ${
+                        formMode === 'SET_FROM_TODAY' ? 'bg-[#0D4A3E] text-white' : 'text-slate-500'
+                      }`}
+                    >
+                      Start from today
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {DURATION_PRESETS.map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => {
+                        setFormExactDate('')
+                        setFormDays(preset.days)
+                      }}
+                      className={`rounded-full px-3 py-1 text-xs font-medium border transition-colors ${
+                        !formExactDate && formDays === preset.days
+                          ? 'border-[#0D4A3E] bg-[#0D4A3E] text-white'
+                          : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] text-slate-500 mb-1">Custom days (+/-)</label>
+                    <input
+                      type="number"
+                      placeholder="e.g. 30"
+                      value={formDays}
+                      onChange={(e) => {
+                        setFormExactDate('')
+                        setFormDays(e.target.value)
+                      }}
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#0D4A3E]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-slate-500 mb-1">Or exact expiry date</label>
+                    <input
+                      type="date"
+                      value={formExactDate}
+                      onChange={(e) => setFormExactDate(e.target.value)}
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#0D4A3E]"
+                    />
+                  </div>
+                </div>
+
+                {previewEndDate && (
+                  <p className="text-xs font-medium text-[#0D4A3E]">
+                    Resulting expiry: <span className="font-semibold">{previewEndDate.toDateString()}</span>
+                  </p>
+                )}
+              </div>
+
+              {/* Custom / Agreed Rate */}
+              <div className="space-y-2.5 rounded-xl border border-amber-100 bg-[#FCEFD9]/50 p-4">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-amber-950 flex items-center gap-1.5">
+                    <Sparkles size={13} /> Agreed monthly rate (KES)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setFormRate('')}
+                    className="text-[11px] font-medium text-amber-900 hover:underline"
+                  >
+                    Clear (Tailored quote)
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder="Blank = Tailored (contact team)"
+                    value={formRate}
+                    onChange={(e) => setFormRate(e.target.value)}
+                    className="w-full rounded-lg border border-amber-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#0D4A3E]"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Billing note (optional)"
+                    value={formNote}
+                    onChange={(e) => setFormNote(e.target.value)}
+                    className="w-full rounded-lg border border-amber-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#0D4A3E]"
+                  />
+                </div>
+                <p className="text-[11px] text-amber-900/75">
+                  When a rate is entered (e.g. 30000), that business can renew directly via M-Pesa STK Push at their agreed rate. Leave blank to always route them to your team.
+                </p>
+              </div>
+
+              {/* Optional Payment Record */}
+              {formPlan !== 'TRIAL' && (
+                <div className="rounded-xl border border-slate-200 p-4 space-y-3">
+                  <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={formRecordPayment}
+                      onChange={(e) => setFormRecordPayment(e.target.checked)}
+                      className="rounded border-slate-300 text-[#0D4A3E]"
+                    />
+                    Also record a payment received right now (updates revenue &amp; referral payouts)
+                  </label>
+
+                  {formRecordPayment && (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                      <input
+                        type="number"
+                        min="1"
+                        placeholder="Amount (KES)"
+                        value={formPayAmount}
+                        onChange={(e) => setFormPayAmount(e.target.value)}
+                        required={formRecordPayment}
+                        className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#0D4A3E]"
+                      />
+                      <select
+                        value={formPayMethod}
+                        onChange={(e) => setFormPayMethod(e.target.value)}
+                        className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#0D4A3E]"
+                      >
+                        <option value="M-Pesa Paybill/Till">M-Pesa Paybill/Till</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="Cash">Cash</option>
+                      </select>
+                      <input
+                        type="text"
+                        placeholder="Receipt / Ref (optional)"
+                        value={formPayReceipt}
+                        onChange={(e) => setFormPayReceipt(e.target.value.toUpperCase())}
+                        className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono uppercase outline-none focus:border-[#0D4A3E]"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setManagingSub(null)}
+                  className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={manageMutation.isPending}
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#0D4A3E] px-5 py-2 text-sm font-semibold text-white hover:bg-[#0A3D33] disabled:opacity-60"
+                >
+                  {manageMutation.isPending && <ButtonLoader size={14} />}
+                  Save &amp; Activate
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Verify & Approve Pending Manual Payment Modal */}
+      {approvingPayment && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+            <div className="flex items-start justify-between mb-4">
+              <div>
+                <h3 className="font-serif text-xl text-slate-900">Verify &amp; Activate Payment</h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {approvingPayment.businessName} · Receipt{' '}
+                  <span className="font-mono font-semibold text-[#0D4A3E]">
+                    {approvingPayment.mpesaReceipt || approvingPayment.reference}
+                  </span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setApprovingPayment(null)}
+                className="text-slate-400 hover:text-slate-700"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                approveMutation.mutate({
+                  paymentId: approvingPayment.id,
+                  body: {
+                    plan: approvePlan,
+                    days: Number(approveDays) || 30,
+                    amount: approveAmount !== '' ? Number(approveAmount) : undefined,
+                    customMonthlyPrice: approveRate !== '' ? Number(approveRate) : undefined,
+                  },
+                })
+              }}
+              className="space-y-3.5"
+            >
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Package to activate</label>
+                <select
+                  value={approvePlan}
+                  onChange={(e) => setApprovePlan(e.target.value as any)}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#0D4A3E]"
+                >
+                  <option value="PLUS">Starter (PLUS)</option>
+                  <option value="MAX">Business Pro (MAX)</option>
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Days to add</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={approveDays}
+                    onChange={(e) => setApproveDays(e.target.value)}
+                    required
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#0D4A3E]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Confirmed amount (KES)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder="e.g. 30000"
+                    value={approveAmount}
+                    onChange={(e) => setApproveAmount(e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#0D4A3E]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Save agreed monthly rate (optional)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="Leave unchanged or set e.g. 30000"
+                  value={approveRate}
+                  onChange={(e) => setApproveRate(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#0D4A3E]"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setApprovingPayment(null)}
+                  className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={approveMutation.isPending}
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#0D4A3E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0A3D33] disabled:opacity-60"
+                >
+                  {approveMutation.isPending && <ButtonLoader size={14} />}
+                  Confirm &amp; Activate
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Admin Send M-Pesa STK Prompt Modal */}
+      {stkSub && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+            <div className="flex items-start justify-between mb-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#0D4A3E]">
+                  M-Pesa STK Prompt
+                </p>
+                <h3 className="mt-1 font-serif text-xl text-slate-900">
+                  {stkSub.tenant?.businessName}
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Send a payment prompt directly to the client&apos;s M-Pesa phone.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setStkWaitingPaymentId(null)
+                  setStkSub(null)
+                }}
+                className="text-slate-400 hover:text-slate-700"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {stkWaitingPaymentId ? (
+              <div className="space-y-4">
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 space-y-2">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-[#0D4A3E]">
+                    <ButtonLoader size={16} />
+                    Awaiting Client M-Pesa PIN...
+                  </div>
+                  <p className="text-xs text-slate-600">{stkStatusNote}</p>
+                </div>
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => verifyAdminStkMutation.mutate(stkWaitingPaymentId)}
+                    disabled={verifyAdminStkMutation.isPending}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#0D4A3E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0A3D33] disabled:opacity-60"
+                  >
+                    <RefreshCcw size={13} /> Check Status Now
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStkWaitingPaymentId(null)
+                      setStkSub(null)
+                    }}
+                    className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  stkMutation.mutate({
+                    tenantId: stkSub.tenantId,
+                    body: {
+                      phone: stkPhone.trim(),
+                      amount: Number(stkAmount),
+                      plan: stkPlan,
+                      days: Number(stkDays) || 30,
+                      saveAgreedRate: stkSaveRate,
+                    },
+                  })
+                }}
+                className="space-y-3.5"
+              >
+                {stkStatusNote && (
+                  <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                    {stkStatusNote}
+                  </p>
+                )}
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Associated phone number
+                  </label>
+                  <input
+                    type="tel"
+                    placeholder="07XX XXX XXX"
+                    value={stkPhone}
+                    onChange={(e) => setStkPhone(e.target.value)}
+                    required
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#0D4A3E]"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Agreed amount (KES)
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      placeholder="e.g. 30000"
+                      value={stkAmount}
+                      onChange={(e) => setStkAmount(e.target.value)}
+                      required
+                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#0D4A3E]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Package
+                    </label>
+                    <select
+                      value={stkPlan}
+                      onChange={(e) => setStkPlan(e.target.value as any)}
+                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#0D4A3E]"
+                    >
+                      <option value="PLUS">Starter (PLUS)</option>
+                      <option value="MAX">Business Pro (MAX)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Active days to grant upon payment
+                  </label>
+                  <select
+                    value={stkDays}
+                    onChange={(e) => setStkDays(e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#0D4A3E]"
+                  >
+                    <option value="30">30 days (1 month)</option>
+                    <option value="90">90 days (3 months)</option>
+                    <option value="180">180 days (6 months)</option>
+                    <option value="365">365 days (1 year)</option>
+                  </select>
+                </div>
+
+                <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer pt-1">
+                  <input
+                    type="checkbox"
+                    checked={stkSaveRate}
+                    onChange={(e) => setStkSaveRate(e.target.checked)}
+                    className="rounded border-slate-300 text-[#0D4A3E]"
+                  />
+                  Save as agreed monthly rate (enables direct pay in client portal)
+                </label>
+
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setStkSub(null)}
+                    className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={stkMutation.isPending}
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#0D4A3E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0A3D33] disabled:opacity-60"
+                  >
+                    {stkMutation.isPending && <ButtonLoader size={14} />}
+                    Send STK Prompt
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

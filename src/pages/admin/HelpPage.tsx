@@ -36,8 +36,8 @@ const GUIDES: Guide[] = [
         heading: 'Subscription assignment',
         body: (
           <p>
-            New businesses start on a 14-day <strong>Trial</strong>. For a key partner, open <strong>Subscriptions</strong>{' '}
-            and use <strong>Change plan</strong> to put them on Growth or Business Pro straight away.
+            New businesses start on a 14-day <strong>Free Trial</strong>. For a key partner, open <strong>Subscriptions</strong>{' '}
+            and use <strong>Activate / Extend</strong> to put them on Starter or Business Pro straight away.
           </p>
         ),
       },

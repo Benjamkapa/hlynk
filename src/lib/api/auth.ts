@@ -18,9 +18,11 @@ export interface AuthUser {
   phoneVerified: boolean
   subscription?: {
     planName: string
-    status: string
+    status: string | number
     trialEndDate: string
     endDate?: string
+    customMonthlyPrice?: number | null
+    billingNote?: string | null
   }
   hasGoogleAuth?: boolean
   usesPasswordAuth?: boolean

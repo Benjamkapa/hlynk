@@ -32,14 +32,13 @@ const CATEGORIES = [
   "Cleaning & Maintenance",
 ];
 
-const planLabel = (plan?: string) =>
-  plan === "MAX"
-    ? "Business Pro"
-    : plan === "PLUS"
-      ? "Growth"
-      : plan === "LITE"
-        ? "Starter"
-        : "Trial";
+const planLabel = (plan?: string) => {
+  const code = String(plan || "").toUpperCase();
+  if (code === "MAX") return "Business Pro";
+  if (code === "PLUS" || code === "LITE") return "Starter";
+  if (code === "TRIAL") return "Free Trial";
+  return "Free Trial";
+};
 
 const kes = (n: any) => Number(n || 0).toLocaleString();
 
@@ -274,9 +273,9 @@ export default function ProvidersPage() {
               className="rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-[#0D4A3E]"
             >
               <option value="">All plans</option>
-              <option value="LITE">Starter</option>
-              <option value="PLUS">Growth</option>
-              <option value="MAX">Business Pro</option>
+              <option value="PLUS">Starter (PLUS)</option>
+              <option value="MAX">Business Pro (MAX)</option>
+              <option value="LITE">Starter (Legacy)</option>
             </select>
           </div>
         </div>
@@ -793,9 +792,9 @@ function AddBusinessForm({ onClose }: { onClose: () => void }) {
             onChange={(e) => setForm({ ...form, planName: e.target.value })}
             className={inputCls}
           >
-            <option value="LITE">Starter (7-day trial)</option>
-            <option value="PLUS">Growth (subscription)</option>
-            <option value="MAX">Business Pro (subscription)</option>
+            <option value="LITE">Free Trial (14 days)</option>
+            <option value="PLUS">Starter (PLUS)</option>
+            <option value="MAX">Business Pro (MAX)</option>
           </select>
         </div>
       </div>
