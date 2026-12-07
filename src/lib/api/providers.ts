@@ -225,6 +225,8 @@ export const adminApi = {
   updateReviewStatus: (id: string, status: number) => api.patch(`/admin/reviews/${id}`, { status }).then(r => r.data),
   getPayouts: () => api.get('/admin/payouts').then(r => r.data),
   markPayoutPaid: (tenantId: string, data: { payoutId?: string, disburse?: boolean } = {}) => api.post(`/admin/payouts/${tenantId}/mark-paid`, data).then(r => r.data),
+  updatePayoutStatus: (payoutId: string, status: 'PENDING' | 'PAID' | 'FAILED', note?: string) =>
+    api.patch(`/admin/payouts/${payoutId}/status`, { status, note }).then(r => r.data),
   getVaultStats: () => api.get('/admin/finance/vault').then(r => r.data),
   getMedia: () => api.get('/admin/media').then(r => r.data),
   deleteMedia: (path: string) => api.post('/admin/media/delete', { path }).then(r => r.data),
