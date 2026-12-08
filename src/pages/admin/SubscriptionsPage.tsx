@@ -108,6 +108,9 @@ export default function SubscriptionsPage() {
     return "subscriptions";
   });
   const [refSearch, setRefSearch] = useState("");
+  const [refPayoutFilter, setRefPayoutFilter] = useState<
+    "ALL" | "PENDING" | "SETTLED"
+  >("ALL");
 
   // Manage Package & Billing Modal State
   const [managingSub, setManagingSub] = useState<any | null>(null);
@@ -195,31 +198,69 @@ export default function SubscriptionsPage() {
   const partnersList: any[] = refRegistryRes?.data?.partners || [];
   const attributionsList: any[] = refRegistryRes?.data?.attributions || [];
 
+  const updateReferralPayoutMutation = useMutation({
+    mutationFn: ({
+      tenantId,
+      status,
+      scope,
+    }: {
+      tenantId: string;
+      status: "PENDING" | "PAID";
+      scope: "referee" | "referrer";
+    }) => adminApi.updateReferralPayoutStatus(tenantId, status, scope),
+    onSuccess: (res: any) => {
+      queryClient.invalidateQueries({ queryKey: ["admin-referral-registry"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-payouts"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["financial-stats"] });
+      notify("Success", res?.message || "Payout status updated");
+    },
+    onError: (err: any) => {
+      notify(
+        "Error",
+        err?.response?.data?.message || "Failed to update payout status",
+      );
+    },
+  });
+
   const filteredPartners = useMemo(() => {
     const q = refSearch.trim().toLowerCase();
-    const withClients = partnersList.filter((p) => p.referredCount > 0);
-    if (!q) return withClients;
-    return withClients.filter((p) =>
-      [p.name, p.businessName, p.phone, p.email, p.referralCode].some(
+    return partnersList.filter((p) => {
+      if (p.referredCount <= 0) return false;
+      if (refPayoutFilter === "PENDING" && !(p.pendingPayout > 0)) return false;
+      if (
+        refPayoutFilter === "SETTLED" &&
+        !(p.pendingPayout === 0 && p.settledPayout > 0)
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      return [p.name, p.businessName, p.phone, p.email, p.referralCode].some(
         (v) => v && String(v).toLowerCase().includes(q),
-      ),
-    );
-  }, [partnersList, refSearch]);
+      );
+    });
+  }, [partnersList, refSearch, refPayoutFilter]);
 
   const filteredAttributions = useMemo(() => {
     const q = refSearch.trim().toLowerCase();
-    if (!q) return attributionsList;
-    return attributionsList.filter((a) =>
-      [
+    return attributionsList.filter((a) => {
+      if (refPayoutFilter === "PENDING" && a.payoutStatus !== "PENDING") {
+        return false;
+      }
+      if (refPayoutFilter === "SETTLED" && a.payoutStatus !== "SETTLED") {
+        return false;
+      }
+      if (!q) return true;
+      return [
         a.businessName,
         a.contactName,
         a.referrer?.name,
         a.referrer?.businessName,
         a.referrer?.code,
         a.referrer?.phone,
-      ].some((v) => v && String(v).toLowerCase().includes(q)),
-    );
-  }, [attributionsList, refSearch]);
+      ].some((v) => v && String(v).toLowerCase().includes(q));
+    });
+  }, [attributionsList, refSearch, refPayoutFilter]);
 
   const openManageModal = (sub: any) => {
     const initialPlan =
@@ -505,6 +546,17 @@ export default function SubscriptionsPage() {
                   {attributionsList.length}
                 </span>
               )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewTab("payouts")}
+              className={`rounded px-3.5 py-1 text-xs font-semibold transition-colors ${
+                viewTab === "payouts"
+                  ? "bg-[#0D4A3E] text-white"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              Payouts
             </button>
           </div>
           <Link
@@ -930,8 +982,8 @@ export default function SubscriptionsPage() {
             </button>
           </dl>
 
-          {/* Search Bar */}
-          <div className="flex flex-col gap-3 rounded-xl bg-[#FFFDF8] px-6 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+          {/* Search & Payout Status Filter Bar */}
+          <div className="flex flex-col gap-3 rounded-xl bg-[#FFFDF8] px-6 py-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
             <div>
               <h2 className="text-sm font-semibold text-slate-900">
                 Referrer Directory &amp; Client Attribution
@@ -941,19 +993,43 @@ export default function SubscriptionsPage() {
                 partner automatically.
               </p>
             </div>
-            <label className="relative block w-full sm:w-72">
-              <Search
-                size={14}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-              />
-              <input
-                type="text"
-                placeholder="Search partner, client, phone or code..."
-                value={refSearch}
-                onChange={(e) => setRefSearch(e.target.value)}
-                className="w-full rounded border border-slate-300 bg-white py-2 pl-8 pr-3 text-sm outline-none placeholder:text-slate-400 focus:border-[#0D4A3E]"
-              />
-            </label>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <div className="inline-flex rounded-lg border border-slate-200 bg-white p-1">
+                {(
+                  [
+                    { id: "ALL", label: "All" },
+                    { id: "PENDING", label: "Pending" },
+                    { id: "SETTLED", label: "Settled" },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setRefPayoutFilter(tab.id)}
+                    className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                      refPayoutFilter === tab.id
+                        ? "bg-[#0D4A3E] text-white"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+              <label className="relative block w-full sm:w-64">
+                <Search
+                  size={14}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+                <input
+                  type="text"
+                  placeholder="Search partner, client, phone or code..."
+                  value={refSearch}
+                  onChange={(e) => setRefSearch(e.target.value)}
+                  className="w-full rounded border border-slate-300 bg-white py-2 pl-8 pr-3 text-sm outline-none placeholder:text-slate-400 focus:border-[#0D4A3E]"
+                />
+              </label>
+            </div>
           </div>
 
           {/* Partner Totals Table */}
@@ -980,21 +1056,24 @@ export default function SubscriptionsPage() {
                       Referrer (25%)
                     </th>
                     <th className="px-6 py-3 text-right font-medium">
-                      Pending
+                      Payout Status
+                    </th>
+                    <th className="px-6 py-3 text-right font-medium">
+                      Action
                     </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {refLoading ? (
                     <tr>
-                      <td colSpan={7} className="py-12 text-center">
+                      <td colSpan={8} className="py-12 text-center">
                         <InlineLoader message="Loading referrers..." />
                       </td>
                     </tr>
                   ) : filteredPartners.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={7}
+                        colSpan={8}
                         className="py-12 text-center text-sm text-slate-400"
                       >
                         No partners with referred clients match your search.
@@ -1031,10 +1110,53 @@ export default function SubscriptionsPage() {
                         <td className="px-6 py-3.5 text-right text-sm font-semibold tabular-nums text-[#0D4A3E]">
                           KES {Number(p.totalReferrerCut).toLocaleString()}
                         </td>
-                        <td className="px-6 py-3.5 text-right text-sm tabular-nums text-amber-700 font-medium">
-                          {p.pendingPayout > 0
-                            ? `KES ${Number(p.pendingPayout).toLocaleString()}`
-                            : "Settled"}
+                        <td className="px-6 py-3.5 text-right text-xs tabular-nums font-medium">
+                          {p.pendingPayout > 0 ? (
+                            <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                              Pending · KES {Number(p.pendingPayout).toLocaleString()}
+                            </span>
+                          ) : p.settledPayout > 0 ? (
+                            <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                              Settled · KES {Number(p.settledPayout).toLocaleString()}
+                            </span>
+                          ) : (
+                            <span className="text-slate-400">No payouts</span>
+                          )}
+                        </td>
+                        <td className="px-6 py-3.5 text-right">
+                          {p.pendingPayout > 0 ? (
+                            <button
+                              type="button"
+                              disabled={updateReferralPayoutMutation.isPending}
+                              onClick={() =>
+                                updateReferralPayoutMutation.mutate({
+                                  tenantId: p.tenantId,
+                                  status: "PAID",
+                                  scope: "referrer",
+                                })
+                              }
+                              className="rounded-lg border border-emerald-200 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
+                            >
+                              Mark Settled
+                            </button>
+                          ) : p.settledPayout > 0 ? (
+                            <button
+                              type="button"
+                              disabled={updateReferralPayoutMutation.isPending}
+                              onClick={() =>
+                                updateReferralPayoutMutation.mutate({
+                                  tenantId: p.tenantId,
+                                  status: "PENDING",
+                                  scope: "referrer",
+                                })
+                              }
+                              className="rounded-lg border border-amber-200 bg-white px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-50 disabled:opacity-50"
+                            >
+                              Reopen Pending
+                            </button>
+                          ) : (
+                            <span className="text-xs text-slate-300">—</span>
+                          )}
                         </td>
                       </tr>
                     ))
@@ -1068,18 +1190,25 @@ export default function SubscriptionsPage() {
                     <th className="px-6 py-3 text-right font-medium">
                       25% Referrer Cut
                     </th>
-                    <th className="px-6 py-3 text-right font-medium">Status</th>
+                    <th className="px-6 py-3 text-right font-medium">
+                      Subscription
+                    </th>
+                    <th className="px-6 py-3 text-right font-medium">
+                      Payout Status
+                    </th>
+                    <th className="px-6 py-3 text-right font-medium">
+                      Action
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {filteredAttributions.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={6}
+                        colSpan={8}
                         className="py-12 text-center text-sm text-slate-400"
                       >
-                        No referred businesses recorded yet. Assign a referrer
-                        inside Activate / Extend anytime.
+                        No referred businesses match your current filter.
                       </td>
                     </tr>
                   ) : (
@@ -1131,6 +1260,56 @@ export default function SubscriptionsPage() {
                           >
                             {a.status}
                           </span>
+                        </td>
+                        <td className="px-6 py-3.5 text-right">
+                          {a.payoutStatus === "PENDING" ? (
+                            <span className="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                              Pending · KES {Number(a.pendingPayout).toLocaleString()}
+                            </span>
+                          ) : a.payoutStatus === "SETTLED" ? (
+                            <span className="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                              Settled · KES {Number(a.settledPayout).toLocaleString()}
+                            </span>
+                          ) : (
+                            <span className="inline-block rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-500">
+                              No payout
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-6 py-3.5 text-right">
+                          {a.payoutStatus === "PENDING" ? (
+                            <button
+                              type="button"
+                              disabled={updateReferralPayoutMutation.isPending}
+                              onClick={() =>
+                                updateReferralPayoutMutation.mutate({
+                                  tenantId: a.tenantId,
+                                  status: "PAID",
+                                  scope: "referee",
+                                })
+                              }
+                              className="rounded-lg border border-emerald-200 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
+                            >
+                              Mark Settled
+                            </button>
+                          ) : a.payoutStatus === "SETTLED" ? (
+                            <button
+                              type="button"
+                              disabled={updateReferralPayoutMutation.isPending}
+                              onClick={() =>
+                                updateReferralPayoutMutation.mutate({
+                                  tenantId: a.tenantId,
+                                  status: "PENDING",
+                                  scope: "referee",
+                                })
+                              }
+                              className="rounded-lg border border-amber-200 bg-white px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-50 disabled:opacity-50"
+                            >
+                              Reopen Pending
+                            </button>
+                          ) : (
+                            <span className="text-xs text-slate-300">—</span>
+                          )}
                         </td>
                       </tr>
                     ))

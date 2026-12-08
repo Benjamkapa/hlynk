@@ -227,14 +227,28 @@ export const adminApi = {
   markPayoutPaid: (tenantId: string, data: { payoutId?: string, disburse?: boolean } = {}) => api.post(`/admin/payouts/${tenantId}/mark-paid`, data).then(r => r.data),
   updatePayoutStatus: (payoutId: string, status: 'PENDING' | 'PAID' | 'FAILED', note?: string) =>
     api.patch(`/admin/payouts/${payoutId}/status`, { status, note }).then(r => r.data),
+  updateReferralPayoutStatus: (tenantId: string, status: 'PENDING' | 'PAID', scope: 'referee' | 'referrer' = 'referee') =>
+    api.patch(`/admin/referrals/${tenantId}/payout-status`, { status, scope }).then(r => r.data),
   getVaultStats: () => api.get('/admin/finance/vault').then(r => r.data),
-  getMedia: () => api.get('/admin/media').then(r => r.data),
+  getMedia: (params?: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    folder?: string;
+    owner?: string;
+    type?: string;
+    refresh?: boolean;
+  }) => api.get('/admin/media', { params }).then(r => r.data),
+  uploadMedia: (formData: FormData) => api.post('/admin/media/upload', formData).then(r => r.data),
+  updateMedia: (data: { path: string; newName?: string; newFolder?: string; tenantId?: string }) => api.put('/admin/media/update', data).then(r => r.data),
+  assignMediaProvider: (paths: string[], tenantId: string) => api.post('/admin/media/assign', { paths, tenantId }).then(r => r.data),
   deleteMedia: (path: string) => api.post('/admin/media/delete', { path }).then(r => r.data),
+  bulkDeleteMedia: (paths: string[]) => api.post('/admin/media/bulk-delete', { paths }).then(r => r.data),
   testB2C: (data: { phone: string, amount: number, remarks?: string }) => api.post('/admin/test-b2c', data).then(r => r.data),
   clearTable: (table: string, tenantId?: string) => api.post('/admin/data/clear-table', { table, tenantId }).then(r => r.data),
   deleteRecord: (table: string, id: string) => api.post('/admin/data/delete-record', { table, id }).then(r => r.data),
   downloadDatabaseBackup: (onDownloadProgress?: (progressEvent: any) => void) => api.get('/admin/backup/db', { responseType: 'blob', onDownloadProgress }).then(r => r.data),
-  getCloudBackupStatus: () => api.get('/admin/backup/cloud-status').then(r => r.data),
+  getCloudBackupStatus: (refresh = false) => api.get('/admin/backup/cloud-status', { params: refresh ? { refresh: '1' } : undefined }).then(r => r.data),
   triggerCloudBackup: () => api.post('/admin/backup/cloud-trigger').then(r => r.data),
   restoreDatabaseBackup: (file: File, passphrase: string, onUploadProgress?: (progressEvent: any) => void) => {
     const formData = new FormData()
