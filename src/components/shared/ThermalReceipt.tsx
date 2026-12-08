@@ -1,9 +1,15 @@
-import { Printer } from 'lucide-react'
-import { useEffect } from 'react'
+import { Printer, Share2, Mail, MessageCircle, Send } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { toast } from 'sonner'
+import { providersApi, salesApi } from '../../lib/api/providers'
+import { getErrorMessage } from '../../lib/utils/error'
 
 export interface ThermalReceiptProps {
   sale: any;
   autoPrint?: boolean;
+  businessName?: string;
+  logoUrl?: string;
 }
 
 export const thermalReceiptStyles = `
@@ -39,7 +45,35 @@ const getStatusLabel = (status: any) => {
   return 'Paid';
 };
 
-export default function ThermalReceipt({ sale, autoPrint = false }: ThermalReceiptProps) {
+export default function ThermalReceipt({ sale, autoPrint = false, businessName, logoUrl }: ThermalReceiptProps) {
+  const { data: profile } = useQuery({
+    queryKey: ['my-profile'],
+    queryFn: providersApi.getMyProfile,
+    staleTime: 300_000,
+    enabled: !sale?.logoUrl && !logoUrl,
+  })
+
+  const resolvedBusinessName =
+    businessName ||
+    sale?.businessName ||
+    profile?.data?.businessName ||
+    'Official Receipt'
+
+  const resolvedLogoUrl =
+    logoUrl ||
+    sale?.logoUrl ||
+    profile?.data?.operationalSettings?.logoUrl ||
+    profile?.data?.photoUrl ||
+    null
+
+  const [showEmailBox, setShowEmailBox] = useState(false)
+  const [shareEmail, setShareEmail] = useState<string>(sale?.customerEmail || '')
+  const [sendingEmail, setSendingEmail] = useState(false)
+
+  useEffect(() => {
+    setShareEmail(sale?.customerEmail || '')
+  }, [sale?.id, sale?.customerEmail])
+
   const subtotal = sale.items?.reduce((acc: number, item: any) => acc + Number(item.price) * item.quantity, 0) ?? Number(sale.totalAmount)
 
   useEffect(() => {
@@ -52,6 +86,71 @@ export default function ThermalReceipt({ sale, autoPrint = false }: ThermalRecei
   }, [autoPrint]);
 
   const handlePrint = () => window.print()
+
+  const buildShareText = () => {
+    const receiptId = sale.id?.slice(-8).toUpperCase() || 'RECEIPT'
+    const lines = (sale.items || []).map(
+      (i: any) => `• ${i.name} x${i.quantity} — KES ${(Number(i.price) * i.quantity).toLocaleString()}`
+    )
+    return [
+      `${resolvedBusinessName} — Receipt #${receiptId}`,
+      `Date: ${new Date(sale.createdAt || Date.now()).toLocaleString()}`,
+      `Customer: ${sale.customerName || 'Walk-in'}`,
+      '',
+      ...lines,
+      '',
+      `Total Paid: KES ${Number(sale.totalAmount).toLocaleString()} (${sale.paymentMethod || 'CASH'})`,
+    ].join('\n')
+  }
+
+  const handleNativeShare = async () => {
+    const text = buildShareText()
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `${resolvedBusinessName} Receipt #${sale.id?.slice(-8).toUpperCase() || ''}`,
+          text,
+        })
+        return
+      } catch (err: any) {
+        if (err?.name === 'AbortError') return
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(text)
+      toast.success('Receipt copied to clipboard')
+    } catch {
+      toast.error('Could not copy receipt')
+    }
+  }
+
+  const handleWhatsAppShare = () => {
+    const text = encodeURIComponent(buildShareText())
+    window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer')
+  }
+
+  const handleSendEmail = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!sale?.id) {
+      toast.error('Save the sale online before emailing a receipt.')
+      return
+    }
+    const trimmed = shareEmail.trim()
+    if (!trimmed || !trimmed.includes('@')) {
+      toast.error('Enter a valid email address')
+      return
+    }
+    setSendingEmail(true)
+    try {
+      const res: any = await salesApi.shareReceiptEmail(sale.id, trimmed)
+      toast.success(res?.message || `Receipt sent to ${trimmed}`)
+      setShowEmailBox(false)
+    } catch (err: any) {
+      toast.error(getErrorMessage(err) || 'Failed to email receipt')
+    } finally {
+      setSendingEmail(false)
+    }
+  }
 
   return (
     <div className="flex flex-col items-center gap-6 py-4 animate-in fade-in slide-in-from-right-4 duration-500">
@@ -76,8 +175,24 @@ export default function ThermalReceipt({ sale, autoPrint = false }: ThermalRecei
 
         {/* Store header */}
         <div style={{ textAlign: 'center', marginBottom: 14, borderBottom: '1px dashed #999', paddingBottom: 12 }}>
-          {/* <img src="/logo.png" alt="Logo" style={{ height: 36, margin: '0 auto 6px', display: 'block', filter: 'grayscale(100%)' }} /> */}
-          <div style={{ fontWeight: 'black', fontSize: 18, letterSpacing: '-0.02em', marginBottom: 2 }}>{sale.businessName}</div>
+          {resolvedLogoUrl && (
+            <img
+              src={resolvedLogoUrl}
+              alt={resolvedBusinessName}
+              onError={(e) => {
+                e.currentTarget.style.display = 'none'
+              }}
+              style={{
+                height: 44,
+                maxWidth: 140,
+                objectFit: 'contain',
+                margin: '0 auto 8px',
+                display: 'block',
+                borderRadius: 6,
+              }}
+            />
+          )}
+          <div style={{ fontWeight: 900, fontSize: 17, letterSpacing: '-0.02em', marginBottom: 2 }}>{resolvedBusinessName}</div>
           <div style={{ fontSize: 9, letterSpacing: '0.15em', color: '#555', marginTop: 4 }}>— OFFICIAL RECEIPT —</div>
         </div>
 
@@ -182,8 +297,7 @@ export default function ThermalReceipt({ sale, autoPrint = false }: ThermalRecei
           <div style={{ fontSize: 8, letterSpacing: '0.15em', marginBottom: 4 }}>* * * THANK YOU * * *</div>
           <div>Please keep this receipt for your records.</div>
           <div style={{ marginTop: 8, fontSize: 8, letterSpacing: '0.05em', color: '#bbb' }}>
-            {/* format date  in years months days hours minutes and seconds */}
-            {new Date(sale.createdAt || Date.now()).getFullYear()}-{new Date(sale.createdAt || Date.now()).getMonth() + 1}-{new Date(sale.createdAt || Date.now()).getDay()} {new Date(sale.createdAt || Date.now()).getHours()}:{new Date(sale.createdAt || Date.now()).getMinutes()}:{new Date(sale.createdAt || Date.now()).getSeconds()}
+            {new Date(sale.createdAt || Date.now()).toLocaleString()}
           </div>
         </div>
 
@@ -192,13 +306,60 @@ export default function ThermalReceipt({ sale, autoPrint = false }: ThermalRecei
       </div>
 
       {/* Action buttons */}
-      <div className="no-print flex gap-3 w-full" style={{ maxWidth: 320 }}>
-        <button
-          onClick={handlePrint}
-          className="h-12 px-5 bg-gray-100 text-gray-600 rounded-[.5rem] mx-auto font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-gray-200 transition-all"
-        >
-          <Printer size={15} /> Print Receipt
-        </button>
+      <div className="no-print w-full space-y-2.5" style={{ maxWidth: 320 }}>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={handlePrint}
+            className="h-10 rounded-xl bg-[#FCEFD9] px-3 text-xs font-bold text-amber-950 flex items-center justify-center gap-1.5 hover:brightness-95 transition"
+          >
+            <Printer size={14} /> Print
+          </button>
+          <button
+            type="button"
+            onClick={handleNativeShare}
+            className="h-10 rounded-xl bg-[#CBE6FF] px-3 text-xs font-bold text-sky-950 flex items-center justify-center gap-1.5 hover:brightness-95 transition"
+          >
+            <Share2 size={14} /> Share
+          </button>
+          <button
+            type="button"
+            onClick={handleWhatsAppShare}
+            className="h-10 rounded-xl bg-[#C8F3DC] px-3 text-xs font-bold text-emerald-950 flex items-center justify-center gap-1.5 hover:brightness-95 transition"
+          >
+            <MessageCircle size={14} /> WhatsApp
+          </button>
+          {sale?.id && (
+            <button
+              type="button"
+              onClick={() => setShowEmailBox((v) => !v)}
+              className="h-10 rounded-xl bg-[#FCE8B2] px-3 text-xs font-bold text-amber-950 flex items-center justify-center gap-1.5 hover:brightness-95 transition"
+            >
+              <Mail size={14} /> Email
+            </button>
+          )}
+        </div>
+
+        {showEmailBox && sale?.id && (
+          <form onSubmit={handleSendEmail} className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-[#FFFDF8] p-1.5 shadow-xs">
+            <input
+              type="email"
+              required
+              value={shareEmail}
+              onChange={(e) => setShareEmail(e.target.value)}
+              placeholder="customer@email.com"
+              className="min-w-0 flex-1 bg-transparent px-2.5 py-1.5 text-xs text-slate-800 outline-none placeholder:text-slate-400"
+            />
+            <button
+              type="submit"
+              disabled={sendingEmail}
+              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[#0D4A3E] px-3 text-xs font-semibold text-white hover:bg-[#09382F] disabled:opacity-50"
+            >
+              <Send size={12} />
+              {sendingEmail ? 'Sending...' : 'Send'}
+            </button>
+          </form>
+        )}
       </div>
     </div>
   )

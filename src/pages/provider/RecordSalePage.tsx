@@ -3,9 +3,9 @@ import { useState, useEffect } from 'react'
 import {
   Search, Plus, Minus, Trash2, Banknote, Wallet, CheckCircle2,
   Package, ArrowRight, ShoppingCart, LayoutGrid, List,
-  ChevronLeft, ChevronRight, Lock, Smartphone, AlertTriangle,
+  ChevronLeft, ChevronRight, Smartphone,
   RefreshCcw, Wifi, X, Share2, ShoppingBag, UserRound,
-  Receipt, CreditCard, Store, Clock3
+  Store
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query'
@@ -78,11 +78,13 @@ export default function RecordSalePage() {
   const [customerSearchInput, setCustomerSearchInput] = useState('')
   const [isSearchingCustomer, setIsSearchingCustomer] = useState(false)
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null)
+  const [customerEmail, setCustomerEmail] = useState('')
 
   const [mpesaPhone, setMpesaPhone] = useState('')
   const [isProcessingMpesa, setIsProcessingMpesa] = useState(false)
   const [waitingMpesaSaleId, setWaitingMpesaSaleId] = useState<string | null>(null)
   const [completedSale, setCompletedSale] = useState<any>(null)
+  const [showUnitCost, setShowUnitCost] = useState(false)
 
   const slug = profile?.data?.slug
   const publicStoreUrl = slug
@@ -270,6 +272,7 @@ export default function RecordSalePage() {
     setMpesaPhone('')
     setPaymentMethod('CASH')
     setSelectedCustomerId(null)
+    setCustomerEmail('')
     setCustomerSearch('')
     setCustomerSearchInput('')
   }
@@ -289,6 +292,7 @@ export default function RecordSalePage() {
         customerId: selectedCustomerId,
         customerName: selectedCustomer?.name || null,
         customerPhone: mpesaPhone || undefined,
+        customerEmail: customerEmail.trim() || selectedCustomer?.email || undefined,
         status: args?.status !== undefined ? args.status : 0,
         mpesaRequestId: args?.mpesaRequestId,
         source: saleSource
@@ -332,6 +336,10 @@ export default function RecordSalePage() {
           totalAmount: total,
           paymentMethod,
           customerName: selectedCustomer?.name || 'Walk-in',
+          customerEmail: customerEmail.trim() || selectedCustomer?.email || undefined,
+          businessName: profile?.data?.businessName,
+          logoUrl: profile?.data?.operationalSettings?.logoUrl || profile?.data?.photoUrl,
+          user: { name: profile?.data?.user?.name || profile?.data?.name || 'Operator' },
           status: 0
         })
 
@@ -367,6 +375,7 @@ export default function RecordSalePage() {
       customerId: selectedCustomerId,
       customerName: selectedCustomer?.name || null,
       customerPhone: mpesaPhone || undefined,
+      customerEmail: customerEmail.trim() || selectedCustomer?.email || undefined,
       status: 0,
       source: saleSource
     }
@@ -514,49 +523,76 @@ export default function RecordSalePage() {
     }
   }
 
+  const ops = profile?.data?.operationalSettings || {}
+  const mpesaEnv = ops?.mpesa?.env || 'production'
+  const kcbEnv = ops?.kcb?.env || 'production'
+  const directPay = ops?.directPayment || {}
+  const manualMpesa = ops?.manualMpesa || {}
+
   const paymentMethods = [
-    { id: 'CASH', label: 'Cash', icon: Banknote, feature: null, configured: true },
+    {
+      id: 'CASH',
+      label: 'Cash',
+      icon: Banknote,
+      feature: null,
+      activeCls: 'border-amber-300 bg-[#FCE8B2] text-amber-950 ring-2 ring-amber-200/70',
+      configured: true,
+    },
     {
       id: 'MPESA',
-      label: 'M-Pesa',
+      label: 'M-Pesa STK',
       icon: MpesaBankIcon,
       feature: 'mpesa_stk',
+      activeCls: 'border-emerald-400 bg-[#C8F3DC] text-emerald-950 ring-2 ring-emerald-200/70',
       configured: Boolean(
-        profile?.data?.operationalSettings?.mpesa?.shortcode ||
-        profile?.data?.operationalSettings?.mpesa?.[
-          profile?.data?.operationalSettings?.mpesa?.env || 'production'
-        ]?.shortcode ||
-        profile?.data?.operationalSettings?.mpesa?.[
-          profile?.data?.operationalSettings?.mpesa?.env || 'production'
-        ]?.consumerKey
-      )
+        ops?.mpesa?.enabled !== false &&
+        (ops?.mpesa?.shortcode ||
+          ops?.mpesa?.[mpesaEnv]?.shortcode ||
+          ops?.mpesa?.[mpesaEnv]?.consumerKey)
+      ),
     },
     {
       id: 'KCB',
       label: 'KCB STK',
       icon: KcbBankIcon,
       feature: 'kcb_settlement',
+      activeCls: 'border-sky-400 bg-[#CBE6FF] text-sky-950 ring-2 ring-sky-200/70',
       configured: Boolean(
-        profile?.data?.operationalSettings?.kcb?.shortcode ||
-        profile?.data?.operationalSettings?.kcb?.[
-          profile?.data?.operationalSettings?.kcb?.env || 'production'
-        ]?.shortcode ||
-        profile?.data?.operationalSettings?.kcb?.[
-          profile?.data?.operationalSettings?.kcb?.env || 'production'
-        ]?.clientId
-      )
+        ops?.kcb?.enabled !== false &&
+        (ops?.kcb?.shortcode ||
+          ops?.kcb?.[kcbEnv]?.shortcode ||
+          ops?.kcb?.[kcbEnv]?.clientId)
+      ),
     },
     {
       id: 'MPESA_MANUAL',
-      label: 'Till / Pochi',
+      label:
+        directPay?.methodType === 'MPESA_PAYBILL'
+          ? 'Paybill'
+          : directPay?.methodType === 'MPESA_POCHI'
+            ? 'Pochi'
+            : 'Till / Pochi',
       icon: Wallet,
       feature: null,
+      activeCls: 'border-amber-300 bg-[#FCEFD9] text-amber-950 ring-2 ring-amber-200/60',
       configured: Boolean(
-        profile?.data?.operationalSettings?.manualMpesa?.instructions ||
-        profile?.data?.operationalSettings?.manualMpesa?.enabled !== false
-      )
+        (manualMpesa?.enabled !== false && Boolean(manualMpesa?.instructions?.trim())) ||
+        (directPay?.enabled !== false &&
+          Boolean(
+            directPay?.number ||
+            directPay?.tillNumber ||
+            directPay?.paybillNumber ||
+            directPay?.accountNumber
+          ))
+      ),
+    },
+  ].filter((m) => m.configured)
+
+  useEffect(() => {
+    if (paymentMethods.length > 0 && !paymentMethods.some((m) => m.id === paymentMethod)) {
+      setPaymentMethod(paymentMethods[0].id)
     }
-  ]
+  }, [profile, paymentMethods.length])
 
   const completeSale = () => {
     if (!cart.length || handleCompleteSale.isPending || isProcessingMpesa) return
@@ -573,28 +609,27 @@ export default function RecordSalePage() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-100px)] bg-[#F7F8F4] text-slate-800 pb-28 xl:pb-8">
+    <div className="min-h-[calc(100vh-100px)] bg-[#FAFBF7] text-slate-800 pb-28 xl:pb-8">
 
       {/* Page heading */}
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <div className="h-8 w-8 rounded-xl bg-[#E5F1E9] flex items-center justify-center text-[#176B4D]">
-              <ShoppingBag size={17} />
-            </div>
-            <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#438267]">
-              Sales counter
-            </span>
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#C8F3DC] text-[#0D4A3E] shadow-sm">
+            <ShoppingBag size={20} />
           </div>
-          <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[#193B30]">
-            Let's make a sale
-          </h1>
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0D4A3E]/70">
+              Point of Sale
+            </p>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              Let&apos;s make a sale
+            </h1>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-
           {pendingCount > 0 && (
-            <div className="flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
+            <div className="flex items-center gap-1.5 rounded-full bg-[#FCE8B2] px-3.5 py-2 text-xs font-semibold text-amber-950">
               <RefreshCcw size={13} />
               {pendingCount} pending sync
             </div>
@@ -602,7 +637,7 @@ export default function RecordSalePage() {
 
           <button
             onClick={handleShareStore}
-            className="inline-flex items-center gap-2 rounded-full border border-[#DCE8DF] bg-white px-4 py-2.5 text-xs font-semibold text-[#27694D] hover:bg-[#F0F7F1] transition"
+            className="inline-flex items-center gap-2 rounded-full bg-[#CBE6FF] px-4 py-2 text-xs font-semibold text-sky-950 shadow-sm transition hover:brightness-95"
           >
             <Share2 size={14} />
             Share store
@@ -611,47 +646,47 @@ export default function RecordSalePage() {
       </div>
 
       {/* Mobile navigation */}
-      <div className="xl:hidden mb-5 grid grid-cols-2 rounded-2xl bg-[#E9EEE8] p-1">
+      <div className="xl:hidden mb-5 grid grid-cols-2 rounded-2xl bg-[#FCEFD9] p-1">
         <button
           onClick={() => setActiveTab('products')}
-          className={`flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold transition ${
+          className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition ${
             activeTab === 'products'
-              ? 'bg-white text-[#1C6045] shadow-sm'
-              : 'text-slate-500'
+              ? 'bg-white text-[#0D4A3E] shadow-sm'
+              : 'text-amber-950/70'
           }`}
         >
           <Package size={16} />
-          Products
+          Catalogue
         </button>
         <button
           onClick={() => setActiveTab('cart')}
-          className={`flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold transition ${
+          className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition ${
             activeTab === 'cart'
-              ? 'bg-white text-[#1C6045] shadow-sm'
-              : 'text-slate-500'
+              ? 'bg-white text-[#0D4A3E] shadow-sm'
+              : 'text-amber-950/70'
           }`}
         >
           <ShoppingCart size={16} />
           Order
           {itemCount > 0 && (
-            <span className="rounded-full bg-[#176B4D] px-2 py-0.5 text-[10px] text-white">
+            <span className="rounded-full bg-[#0D4A3E] px-2 py-0.5 text-[10px] text-white">
               {itemCount}
             </span>
           )}
         </button>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_390px] 2xl:grid-cols-[minmax(0,1fr)_420px] gap-5 xl:gap-6 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_380px] 2xl:grid-cols-[minmax(0,1fr)_410px] gap-5 items-start">
 
         {/* Product catalogue */}
         <section className={`min-w-0 ${activeTab === 'cart' ? 'hidden xl:block' : ''}`}>
 
           {/* Search and view controls */}
-          <div className="mb-5 flex flex-col sm:flex-row sm:items-center gap-3">
+          <div className="mb-4 flex flex-col sm:flex-row sm:items-center gap-3">
             <div className="relative flex-1">
               <Search
-                size={18}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                size={17}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
               />
               <input
                 type="text"
@@ -665,7 +700,7 @@ export default function RecordSalePage() {
                     setSearch('')
                   }
                 }}
-                className="w-full rounded-2xl border border-[#E4E9E1] bg-white py-3.5 pl-11 pr-4 text-sm outline-none transition focus:border-[#7EB395] focus:ring-4 focus:ring-[#DCEFE2] placeholder:text-slate-400"
+                className="w-full rounded-2xl border border-slate-200 bg-white py-3 pl-10 pr-10 text-sm outline-none transition focus:border-[#0D4A3E] focus:ring-4 focus:ring-[#C8F3DC]/60 placeholder:text-slate-400"
               />
               {searchInput && (
                 <button
@@ -673,25 +708,25 @@ export default function RecordSalePage() {
                     setSearchInput('')
                     setSearch('')
                   }}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-slate-400 hover:bg-slate-100"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-100"
                 >
                   <X size={15} />
                 </button>
               )}
             </div>
 
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-xs text-slate-500">
+            <div className="flex items-center justify-between gap-2">
+              <span className="rounded-full bg-[#FCEFD9] px-3 py-1.5 text-xs font-semibold text-amber-950">
                 {productsData?.total ?? filteredProducts.length} items
               </span>
 
-              <div className="flex items-center gap-1 rounded-xl border border-[#E4E9E1] bg-white p-1">
+              <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1">
                 <button
                   onClick={() => setViewMode('grid')}
                   title="Grid view"
-                  className={`rounded-lg p-2 transition ${
+                  className={`rounded-lg p-1.5 transition ${
                     viewMode === 'grid'
-                      ? 'bg-[#E7F1E9] text-[#176B4D]'
+                      ? 'bg-[#C8F3DC] text-[#0D4A3E]'
                       : 'text-slate-400 hover:text-slate-700'
                   }`}
                 >
@@ -700,9 +735,9 @@ export default function RecordSalePage() {
                 <button
                   onClick={() => setViewMode('list')}
                   title="List view"
-                  className={`rounded-lg p-2 transition ${
+                  className={`rounded-lg p-1.5 transition ${
                     viewMode === 'list'
-                      ? 'bg-[#E7F1E9] text-[#176B4D]'
+                      ? 'bg-[#C8F3DC] text-[#0D4A3E]'
                       : 'text-slate-400 hover:text-slate-700'
                   }`}
                 >
@@ -710,21 +745,6 @@ export default function RecordSalePage() {
                 </button>
               </div>
             </div>
-          </div>
-
-          {/* Catalogue heading */}
-          <div className="mb-4 flex items-center justify-between">
-            <div>
-              <h2 className="font-bold text-[#244638]">Your catalogue</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Select an item to add it to the order.
-              </p>
-            </div>
-            {search && (
-              <span className="rounded-full bg-[#E9F2EA] px-3 py-1.5 text-xs font-medium text-[#28694C]">
-                Results for "{search}"
-              </span>
-            )}
           </div>
 
           {productsLoading ? (
@@ -826,20 +846,15 @@ export default function RecordSalePage() {
                       )}
                     </div>
 
-                    <div className="flex flex-1 flex-col p-3.5 sm:p-4">
-                      <h3 className="line-clamp-2 min-h-[40px] text-sm font-semibold leading-snug text-[#263F32]">
+                    <div className="flex flex-1 flex-col p-3.5">
+                      <h3 className="line-clamp-2 min-h-[36px] text-sm font-semibold leading-snug text-slate-800">
                         {product.name}
                       </h3>
 
-                      <div className="mt-3 flex items-end justify-between gap-2">
-                        <div>
-                          <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
-                            Selling price
-                          </p>
-                          <p className="mt-1 text-base font-bold tracking-tight text-[#174C36]">
-                            KES {money(product.price)}
-                          </p>
-                        </div>
+                      <div className="mt-2.5 flex items-center justify-between gap-2">
+                        <p className="text-base font-bold tracking-tight text-[#0D4A3E]">
+                          KES {money(product.price)}
+                        </p>
 
                         <button
                           type="button"
@@ -848,10 +863,10 @@ export default function RecordSalePage() {
                             e.stopPropagation()
                             addToCart(product)
                           }}
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#176B4D] text-white shadow-sm transition hover:bg-[#10563C] active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-200"
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#C8F3DC] text-[#0D4A3E] transition hover:bg-[#0D4A3E] hover:text-white active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-300"
                           title="Add to order"
                         >
-                          <Plus size={18} />
+                          <Plus size={17} />
                         </button>
                       </div>
                     </div>
@@ -968,33 +983,24 @@ export default function RecordSalePage() {
         <aside className={`min-w-0 xl:sticky xl:top-5 ${
           activeTab === 'products' ? 'hidden xl:block' : 'block'
         }`}>
-          <div className="overflow-hidden rounded-3xl border border-[#E2E9E0] bg-white shadow-[0_8px_30px_rgba(35,70,48,0.045)]">
+          <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-[#FFFDF8] shadow-sm">
 
             {/* Order heading */}
-            <div className="bg-[#194C38] px-5 py-5 text-white sm:px-6">
+            <div className="bg-[#0D4A3E] px-5 py-4 text-white">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#B9D8C3]">
-                    Your checkout
+                  <h2 className="text-lg font-bold">Current order</h2>
+                  <p className="mt-0.5 text-xs text-emerald-100/80">
+                    {itemCount} {itemCount === 1 ? 'item' : 'items'} · KES {money(total)}
                   </p>
-                  <h2 className="mt-1 text-xl font-bold">Current order</h2>
                 </div>
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10">
-                  <ShoppingCart size={21} />
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#C8F3DC] text-[#0D4A3E]">
+                  <ShoppingCart size={19} />
                 </div>
-              </div>
-
-              <div className="mt-4 flex items-center justify-between border-t border-white/15 pt-4">
-                <span className="text-xs text-[#C7DDCE]">
-                  {itemCount} {itemCount === 1 ? 'item' : 'items'} added
-                </span>
-                <span className="text-sm font-semibold text-white">
-                  KES {money(total)}
-                </span>
               </div>
             </div>
 
-            <div className="p-4 sm:p-5">
+            <div className="space-y-4 p-4 sm:p-5">
 
               {/* Customer */}
               <div className="mb-5">
@@ -1046,6 +1052,7 @@ export default function RecordSalePage() {
                               key={customer.id}
                               onClick={() => {
                                 setSelectedCustomerId(customer.id)
+                                if (customer.email) setCustomerEmail(customer.email)
                                 setCustomerSearchInput('')
                                 setCustomerSearch('')
                                 setIsSearchingCustomer(false)
@@ -1087,7 +1094,10 @@ export default function RecordSalePage() {
                       </div>
                     </div>
                     <button
-                      onClick={() => setSelectedCustomerId(null)}
+                      onClick={() => {
+                        setSelectedCustomerId(null)
+                        setCustomerEmail('')
+                      }}
                       className="rounded-lg p-2 text-slate-400 transition hover:bg-white hover:text-red-500"
                       title="Remove customer"
                     >
@@ -1095,47 +1105,69 @@ export default function RecordSalePage() {
                     </button>
                   </div>
                 )}
+
+                <input
+                  type="email"
+                  value={customerEmail}
+                  onChange={e => setCustomerEmail(e.target.value)}
+                  placeholder="Receipt email (optional — auto-sends copy)"
+                  className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#0D4A3E]"
+                />
               </div>
 
-              {/* Sales source */}
-              <div className="mb-5">
-                <label className="mb-2 block text-xs font-bold text-[#345342]">
-                  Sales channel
-                </label>
-                <div className="relative">
-                  <Store
-                    size={15}
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-                  />
-                  <select
-                    value={saleSource}
-                    onChange={e => setSaleSource(e.target.value)}
-                    className="w-full appearance-none rounded-xl border border-[#E4EAE2] bg-[#FAFBF9] py-3 pl-10 pr-4 text-sm font-medium text-slate-700 outline-none transition focus:border-[#84B798]"
-                  >
-                    {configuredSources.map((s: string) => (
-                      <option key={s} value={s}>{s}</option>
-                    ))}
-                  </select>
+              {/* Sales source (shown only when multiple channels exist) */}
+              {configuredSources.length > 1 && (
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-600">
+                    Sales channel
+                  </label>
+                  <div className="relative">
+                    <Store
+                      size={15}
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+                    <select
+                      value={saleSource}
+                      onChange={e => setSaleSource(e.target.value)}
+                      className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm font-medium text-slate-700 outline-none transition focus:border-[#0D4A3E]"
+                    >
+                      {configuredSources.map((s: string) => (
+                        <option key={s} value={s}>{s}</option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Cart items */}
-              <div className="mb-5">
-                <div className="mb-3 flex items-center justify-between">
-                  <h3 className="text-xs font-bold text-[#345342]">
-                    Items in this order
+              <div>
+                <div className="mb-2.5 flex items-center justify-between">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Items
                   </h3>
-                  {cart.length > 0 && (
-                    <button
-                      onClick={() => {
-                        setCart([])
-                        localStorage.removeItem('hlynk_pos_cart')
-                      }}
-                      className="text-[10px] font-semibold text-slate-400 transition hover:text-red-500"
-                    >
-                      Clear order
-                    </button>
-                  )}
+                  <div className="flex items-center gap-3">
+                    {cart.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setShowUnitCost(v => !v)}
+                        className="text-[11px] font-semibold text-[#0D4A3E]/80 hover:text-[#0D4A3E]"
+                      >
+                        {showUnitCost ? 'Hide costs' : 'Edit costs'}
+                      </button>
+                    )}
+                    {cart.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCart([])
+                          localStorage.removeItem('hlynk_pos_cart')
+                        }}
+                        className="text-[11px] font-semibold text-slate-400 transition hover:text-red-500"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 {cart.length === 0 ? (
@@ -1224,33 +1256,35 @@ export default function RecordSalePage() {
                           </div>
                         </div>
 
-                        <div className="mt-2 flex items-center gap-2">
-                          <span className="text-[10px] text-slate-400">
-                            Unit cost
-                          </span>
-                          <input
-                            type="number"
-                            value={
-                              item.buyingPrice !== undefined
-                                ? item.buyingPrice
-                                : (item.type === 'SERVICE' ? 0 : '')
-                            }
-                            placeholder="Optional"
-                            onChange={e => {
-                              setCart(cart.map(i =>
-                                i.id === item.id
-                                  ? {
-                                      ...i,
-                                      buyingPrice: e.target.value === ''
-                                        ? undefined
-                                        : parseFloat(e.target.value)
-                                    }
-                                  : i
-                              ))
-                            }}
-                            className="w-20 border-b border-dashed border-[#DCE3D9] bg-transparent py-1 text-xs text-amber-700 outline-none focus:border-amber-500"
-                          />
-                        </div>
+                        {showUnitCost && (
+                          <div className="mt-2 flex items-center gap-2">
+                            <span className="text-[10px] text-slate-400">
+                              Unit cost
+                            </span>
+                            <input
+                              type="number"
+                              value={
+                                item.buyingPrice !== undefined
+                                  ? item.buyingPrice
+                                  : (item.type === 'SERVICE' ? 0 : '')
+                              }
+                              placeholder="Optional"
+                              onChange={e => {
+                                setCart(cart.map(i =>
+                                  i.id === item.id
+                                    ? {
+                                        ...i,
+                                        buyingPrice: e.target.value === ''
+                                          ? undefined
+                                          : parseFloat(e.target.value)
+                                      }
+                                    : i
+                                ))
+                              }}
+                              className="w-20 border-b border-dashed border-slate-300 bg-transparent py-1 text-xs text-amber-700 outline-none focus:border-amber-500"
+                            />
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -1258,75 +1292,48 @@ export default function RecordSalePage() {
               </div>
 
               {/* Order total */}
-              <div className="mb-5 rounded-2xl bg-[#F4F7F2] p-4">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-500">Subtotal</span>
-                  <span className="font-semibold text-slate-700">
-                    KES {money(subtotal)}
-                  </span>
-                </div>
-
-                <div className="mt-3 flex items-center justify-between border-t border-[#E0E8DE] pt-3">
-                  <span className="text-sm font-bold text-[#294638]">
+              <div className="rounded-2xl bg-[#C8F3DC]/65 px-4 py-3.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-bold text-emerald-950">
                     Total payable
                   </span>
-                  <span className="text-xl font-bold tracking-tight text-[#175D40]">
+                  <span className="text-xl font-bold tracking-tight text-[#0D4A3E]">
                     KES {money(total)}
                   </span>
                 </div>
               </div>
 
-              {/* Payment method */}
-              <div className="mb-5">
-                <div className="mb-3 flex items-center justify-between">
-                  <h3 className="text-xs font-bold text-[#345342]">
-                    How will they pay?
-                  </h3>
-                  <span className="text-[10px] text-slate-400">
-                    Payment method
-                  </span>
-                </div>
+              {/* Payment method (only configured & unlocked methods) */}
+              <div>
+                <h3 className="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Payment method
+                </h3>
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className={`grid gap-2 ${paymentMethods.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
                   {paymentMethods.map(method => {
                     const Icon = method.icon
+                    const isSelected = paymentMethod === method.id
                     return (
                       <FeatureGate
                         key={method.id}
                         feature={method.feature as any}
-                        fallback={
-                          method.feature ? (
-                            <button
-                              type="button"
-                              onClick={() => toast.info(
-                                `${method.label} requires the Starter Plan. Please upgrade to unlock.`
-                              )}
-                              className="flex items-center gap-2 rounded-xl border border-[#E8EBE6] bg-[#F7F8F6] p-3 text-left text-slate-400"
-                            >
-                              <Icon size={19} />
-                              <span className="min-w-0 flex-1 truncate text-xs font-semibold">
-                                {method.label}
-                              </span>
-                              <Lock size={12} />
-                            </button>
-                          ) : null
-                        }
+                        fallback={null}
                       >
                         <button
                           type="button"
                           onClick={() => setPaymentMethod(method.id)}
                           className={`flex min-w-0 items-center gap-2 rounded-xl border p-3 text-left transition ${
-                            paymentMethod === method.id
-                              ? 'border-[#6EA987] bg-[#EAF4EC] text-[#175D40] ring-2 ring-[#D9EBDD]'
-                              : 'border-[#E6EAE4] bg-white text-slate-600 hover:border-[#B9D3BF] hover:bg-[#FAFCF9]'
+                            isSelected
+                              ? method.activeCls
+                              : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
                           }`}
                         >
-                          <Icon size={19} />
+                          <Icon size={18} />
                           <span className="min-w-0 truncate text-xs font-semibold">
                             {method.label}
                           </span>
-                          {paymentMethod === method.id && (
-                            <CheckCircle2 size={14} className="ml-auto shrink-0 text-[#268052]" />
+                          {isSelected && (
+                            <CheckCircle2 size={14} className="ml-auto shrink-0" />
                           )}
                         </button>
                       </FeatureGate>
@@ -1428,14 +1435,14 @@ export default function RecordSalePage() {
                   isProcessingMpesa
                 }
                 onClick={completeSale}
-                className={`flex w-full items-center justify-center gap-2.5 rounded-2xl py-4 text-sm font-bold transition active:scale-[0.99] ${
+                className={`flex w-full items-center justify-center gap-2.5 rounded-2xl py-3.5 text-sm font-bold transition active:scale-[0.99] ${
                   cart.length === 0 ||
                   handleCompleteSale.isPending ||
                   isProcessingMpesa
                     ? 'cursor-not-allowed bg-slate-100 text-slate-400'
                     : !isOnline
-                      ? 'bg-amber-600 text-white shadow-lg shadow-amber-900/10 hover:bg-amber-700'
-                      : 'bg-[#176B4D] text-white shadow-lg shadow-[#176B4D]/15 hover:bg-[#10563C]'
+                      ? 'bg-amber-600 text-white shadow-sm hover:bg-amber-700'
+                      : 'bg-[#0D4A3E] text-white shadow-sm hover:bg-[#09382F]'
                 }`}
               >
                 {handleCompleteSale.isPending || isProcessingMpesa ? (
@@ -1460,11 +1467,6 @@ export default function RecordSalePage() {
                   </>
                 )}
               </button>
-
-              <div className="mt-3 flex items-center justify-center gap-1.5 text-[10px] text-slate-400">
-                <Lock size={11} />
-                Your sales are securely recorded
-              </div>
             </div>
           </div>
         </aside>
