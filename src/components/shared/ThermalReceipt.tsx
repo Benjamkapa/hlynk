@@ -445,8 +445,8 @@ export default function ThermalReceipt({
                 fgColor="#000000"
                 style={{
                   display: "block",
-                  width: "280px",
-                  height: "280px",
+                  width: "150px",
+                  height: "150px",
                   shapeRendering: "crispEdges",
                   imageRendering: "pixelated",
                 }}
