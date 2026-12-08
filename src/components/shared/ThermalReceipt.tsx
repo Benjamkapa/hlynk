@@ -457,11 +457,7 @@ export default function ThermalReceipt({
               Scan for receipt details
             </p>
           </div>
-          <p className="mt-2 text-[9px] font-bold uppercase tracking-widest text-slate-500">
-            Scan for receipt details
-          </p>
-          <p className="mt-4 text-xs font-bold">Thank you for your business.</p>
-          <p className="mt-1 max-w-[260px] text-[10px] leading-relaxed text-slate-500">
+          <p className="mt-1 max-w-[260px] text-[10px] leading-relaxed text-slate-800">
             Please retain this receipt for your records.
           </p>
           <p className="mt-3 text-[9px] text-slate-400">
