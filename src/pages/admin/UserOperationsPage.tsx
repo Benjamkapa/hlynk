@@ -228,7 +228,7 @@ export default function UserOperationsPage() {
                             src={avatarOf(u)}
                             alt=""
                             referrerPolicy="no-referrer"
-                            className="h-8 w-8 shrink-0 rounded-full border border-slate-200 object-cover"
+                            className="h-8 w-8 shrink-0 rounded-full object-cover"
                           />
                           <div className="min-w-0">
                             <p className="truncate text-sm font-medium text-slate-900">{u.name}</p>

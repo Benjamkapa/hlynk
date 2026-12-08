@@ -372,7 +372,7 @@ export default function AuditSecurityPage() {
                       </td>
                       <td className="px-6 py-3.5 text-sm text-slate-700">{log.tenant?.businessName || 'Platform'}</td>
                       <td className="px-6 py-3.5">
-                        <span className={`inline-flex items-center gap-2 rounded-full px-2.5 py-0.5 text-xs font-semibold ${EVENT_PILL[tone]}`}>
+                        <span className={`inline-flex items-center gap-2 rounded px-2.5 py-0.5 text-xs font-semibold ${EVENT_PILL[tone]}`}>
                           <span className={`h-2 w-2 shrink-0 rounded-full ${DOT[tone]}`} />
                           {log.logName || log.action}
                         </span>
