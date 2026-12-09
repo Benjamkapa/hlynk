@@ -14,7 +14,7 @@ import { useLocation } from 'react-router-dom'
 
 const getStatusLabel = (status: any) => {
   const s = Number(status);
-  if (s === 0) return 'Paid (M-Pesa)';
+  if (s === 0) return 'Paid';
   if (s === 1) return 'Pay on Delivery';
   if (s === 2) return 'Awaiting STK PIN';
   if (s === 3) return 'Cancelled';
