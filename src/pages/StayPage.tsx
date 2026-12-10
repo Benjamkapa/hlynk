@@ -1,5 +1,6 @@
-import {
+﻿import {
   useEffect,
+  useId,
   useMemo,
   useState,
   useRef,
@@ -68,6 +69,354 @@ function useStoreFonts() {
 }
 
 const serif = { fontFamily: "'Playfair Display', Georgia, serif" };
+
+/* ═══════════════════════════════════════════════════════════════
+   FESTIVE LAYER
+   Set FESTIVE to false to switch every decoration and every festive
+   line of copy off at once. Edit FESTIVE_COPY to change the wording.
+   ═══════════════════════════════════════════════════════════════ */
+
+const FESTIVE = true;
+
+const FESTIVE_COPY = {
+  banner:
+    "🎄 Order early for the festive season! Free holiday delivery on orders over KES 5,000 - Holiday hours active 🎁",
+  hero: " Celebrate the festive season with fresh ingredients and holiday treats!",
+  collection: " • Holiday Specials",
+  ordering: " • Christmas & New Year delivery open",
+  location: " • Holiday pickup ready",
+  contact: " • 24/7 Holiday support",
+  footer: " Fast festive delivery! 🎄",
+};
+
+type Cls = { className?: string };
+
+function Sparkle({ size = 14, delay = 0 }: { size?: number; delay?: number }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      className="animate-pulse"
+      style={{
+        animationDelay: `${delay}s`,
+        animationDuration: "2.8s",
+        filter: "drop-shadow(0 0 4px rgba(255,226,150,.95))",
+      }}
+      aria-hidden
+    >
+      <path
+        d="M12 0C12.8 8 16 11.2 24 12C16 12.8 12.8 16 12 24C11.2 16 8 12.8 0 12C8 11.2 11.2 8 12 0Z"
+        fill="#FFEFC2"
+      />
+    </svg>
+  );
+}
+
+function Snowflake({ size = 20 }: { size?: number }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+      aria-hidden
+    >
+      <path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7" />
+      <path d="M12 5l-2.2-1.6M12 5l2.2-1.6M12 19l-2.2 1.6M12 19l2.2 1.6M5.5 8.6l.4 2.7M5.5 8.6l2.6-.9M18.5 15.4l-.4-2.7M18.5 15.4l-2.6.9M5.5 15.4l.4-2.7M5.5 15.4l2.6.9M18.5 8.6l-.4 2.7M18.5 8.6l-2.6-.9" />
+    </svg>
+  );
+}
+
+function Holly({ className = "h-full w-full" }: Cls) {
+  return (
+    <svg viewBox="0 0 64 64" className={className} aria-hidden>
+      <path d="M30 40C18 40 6 32 4 18c14-2 26 6 26 22z" fill="#1E6B3B" />
+      <path d="M34 40c12 0 24-8 26-22-14-2-26 6-26 22z" fill="#25803F" />
+      <path d="M32 36C24 28 24 14 32 4c8 10 8 24 0 32z" fill="#2E9150" />
+      <circle cx="26" cy="45" r="6" fill="#D7263D" />
+      <circle cx="38" cy="47" r="6" fill="#C21F36" />
+      <circle cx="32" cy="53" r="6" fill="#E23049" />
+      <circle cx="24.5" cy="43" r="1.6" fill="#fff" opacity=".7" />
+      <circle cx="36.5" cy="45" r="1.6" fill="#fff" opacity=".7" />
+      <circle cx="30.5" cy="51" r="1.6" fill="#fff" opacity=".7" />
+    </svg>
+  );
+}
+
+function Bow({ className = "h-full w-full" }: Cls) {
+  return (
+    <svg viewBox="0 0 48 44" className={className} aria-hidden>
+      <path d="M24 22C14 5 1 9 4 21c2 9 14 7 20 1z" fill="#D7263D" />
+      <path d="M24 22C34 5 47 9 44 21c-2 9-14 7-20 1z" fill="#E8344B" />
+      <path d="M22 24 11 42l9-4 5-10zM26 24l11 18-9-4-5-10z" fill="#B71C30" />
+      <path
+        d="M9 16c4-4 9-3 13 3"
+        stroke="#FF8FA0"
+        strokeWidth="1.5"
+        fill="none"
+        strokeLinecap="round"
+      />
+      <circle cx="24" cy="22" r="4.5" fill="#C2203A" />
+    </svg>
+  );
+}
+
+function GiftBox({ className = "h-full w-full" }: Cls) {
+  return (
+    <svg viewBox="0 0 48 48" className={className} aria-hidden>
+      <g transform="rotate(8 24 28)">
+        <rect x="7" y="21" width="34" height="23" rx="3" fill="#D7263D" />
+        <rect x="5" y="15" width="38" height="9" rx="2.5" fill="#E8344B" />
+        <rect x="21" y="15" width="6" height="29" fill="#F5C451" />
+        <path
+          d="M24 15c-7-9-14-6-11-2s9 3 11 2zM24 15c7-9 14-6 11-2s-9 3-11 2z"
+          fill="#F5C451"
+        />
+        <circle cx="24" cy="15" r="3" fill="#E5A421" />
+      </g>
+    </svg>
+  );
+}
+
+function Bells({ className = "h-full w-full" }: Cls) {
+  return (
+    <svg viewBox="0 0 48 48" className={className} aria-hidden>
+      <g transform="rotate(-14 16 22)">
+        <path d="M8 30c0-9 3-15 8-15s8 6 8 15l3 4H5z" fill="#F2B632" />
+        <circle cx="16" cy="37" r="2.6" fill="#B9801A" />
+        <path
+          d="M10 24c1-4 3-6 5-6"
+          stroke="#FFE08A"
+          strokeWidth="1.6"
+          fill="none"
+          strokeLinecap="round"
+        />
+      </g>
+      <g transform="rotate(14 32 24)">
+        <path d="M24 32c0-9 3-15 8-15s8 6 8 15l3 4H21z" fill="#E5A421" />
+        <circle cx="32" cy="39" r="2.6" fill="#B9801A" />
+      </g>
+      <path
+        d="M24 12c-6-6-12-4-10 0s8 2 10 0zM24 12c6-6 12-4 10 0s-8 2-10 0z"
+        fill="#E23049"
+      />
+      <circle cx="24" cy="12" r="3.2" fill="#C2203A" />
+    </svg>
+  );
+}
+
+function HollyBell({ className = "h-full w-full" }: Cls) {
+  return (
+    <div className={`relative ${className}`}>
+      <Holly className="absolute inset-0 h-full w-full" />
+      <span className="absolute bottom-0 right-0 h-4 w-4 rounded-full bg-gradient-to-br from-amber-100 via-amber-300 to-amber-500 shadow" />
+    </div>
+  );
+}
+
+function Lights({
+  width = 180,
+  y0 = 4,
+  y1 = 26,
+  className = "",
+}: {
+  width?: number;
+  y0?: number;
+  y1?: number;
+  className?: string;
+}) {
+  const uid = useId().replace(/:/g, "");
+  const segs = 4;
+  const sag = 12;
+  const segW = width / segs;
+  const colors = ["#FFE9A8", "#FFD36B", "#FFF6DD", "#FFC857"];
+  const bulbs: { x: number; y: number; c: string }[] = [];
+  let d = `M0,${y0}`;
+
+  for (let i = 0; i < segs; i++) {
+    const x0 = i * segW;
+    const x1 = x0 + segW;
+    const ya = y0 + ((y1 - y0) * i) / segs;
+    const yb = y0 + ((y1 - y0) * (i + 1)) / segs;
+    const cx = (x0 + x1) / 2;
+    const cy = (ya + yb) / 2 + sag * 2;
+    d += ` Q${cx},${cy} ${x1},${yb}`;
+    [0.18, 0.5, 0.82].forEach((t, k) => {
+      bulbs.push({
+        x: (1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1,
+        y: (1 - t) ** 2 * ya + 2 * (1 - t) * t * cy + t * t * yb,
+        c: colors[(i * 3 + k) % colors.length],
+      });
+    });
+  }
+
+  const h = Math.max(y0, y1) + sag + 18;
+
+  return (
+    <svg
+      viewBox={`0 0 ${width} ${h}`}
+      width={width}
+      height={h}
+      className={className}
+      aria-hidden
+    >
+      <defs>
+        <radialGradient id={`glow${uid}`}>
+          <stop offset="0" stopColor="#FFE9A8" stopOpacity=".9" />
+          <stop offset="1" stopColor="#FFE9A8" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <path d={d} fill="none" stroke="#2b2b2b" strokeWidth="1.2" opacity=".85" />
+      {bulbs.map((b, i) => (
+        <g key={i}>
+          <circle
+            cx={b.x}
+            cy={b.y + 6}
+            r="7"
+            fill={`url(#glow${uid})`}
+            className="animate-pulse"
+            style={{
+              animationDelay: `${(i % 5) * 0.35}s`,
+              animationDuration: "2.4s",
+            }}
+          />
+          <rect x={b.x - 1} y={b.y} width="2" height="2" fill="#3a3a3a" />
+          <ellipse cx={b.x} cy={b.y + 5.5} rx="2.2" ry="3.2" fill={b.c} />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function FestiveBadge() {
+  return (
+    <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-amber-300/60 bg-amber-300/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-amber-200 backdrop-blur">
+      <Sparkles size={11} /> Festive Edition
+    </span>
+  );
+}
+
+function FestiveBanner({ onClose }: { onClose: () => void }) {
+  const flakes: [string, string, number][] = [
+    ["1%", "45%", 14],
+    ["6%", "5%", 20],
+    ["13%", "40%", 26],
+    ["88%", "5%", 24],
+    ["92%", "45%", 22],
+    ["96%", "10%", 16],
+  ];
+  return (
+    <div
+      role="region"
+      aria-label="Festive announcement"
+      className="relative overflow-hidden bg-gradient-to-r from-[#8F1D33] via-[#A3223A] to-[#8F1D33] text-white"
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 text-white/25"
+      >
+        {flakes.map(([left, top, size], i) => (
+          <span key={i} className="absolute" style={{ left, top }}>
+            <Snowflake size={size} />
+          </span>
+        ))}
+      </div>
+      <p className="relative mx-auto flex max-w-[1440px] items-center justify-center px-12 py-2 text-center text-xs font-medium sm:text-[13px]">
+        {FESTIVE_COPY.banner}
+      </p>
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Dismiss announcement"
+        className="absolute right-3 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-white/80 transition hover:bg-white/15 hover:text-white"
+      >
+        <X size={14} />
+      </button>
+    </div>
+  );
+}
+
+// Lights, sparkles, bokeh, snow and holly laid over the hero banner image.
+function HeroFestive() {
+  const sparkles: [string, string, number][] = [
+    ["21%", "44%", 18],
+    ["33%", "35%", 10],
+    ["49%", "19%", 8],
+    ["54%", "47%", 10],
+    ["93%", "36%", 11],
+    ["30%", "80%", 9],
+  ];
+  const bokeh: [string, string, number, string][] = [
+    ["50%", "55%", 28, "bg-rose-200/25"],
+    ["66%", "52%", 22, "bg-white/20"],
+    ["33%", "48%", 14, "bg-rose-100/20"],
+    ["12%", "30%", 12, "bg-white/15"],
+  ];
+  const snow: [string, string, number][] = [
+    ["1%", "75%", 18],
+    ["2%", "90%", 34],
+    ["97%", "60%", 22],
+    ["95%", "74%", 16],
+    ["90%", "93%", 14],
+  ];
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+    >
+      <Lights className="absolute left-0 top-0" y0={26} y1={4} />
+      <Lights className="absolute right-0 top-0" y0={4} y1={26} />
+      {bokeh.map(([left, top, size, tone], i) => (
+        <span
+          key={i}
+          className={`absolute rounded-full blur-[3px] ${tone}`}
+          style={{ left, top, width: size, height: size }}
+        />
+      ))}
+      {sparkles.map(([left, top, size], i) => (
+        <span key={i} className="absolute" style={{ left, top }}>
+          <Sparkle size={size} delay={i * 0.4} />
+        </span>
+      ))}
+      {snow.map(([left, top, size], i) => (
+        <span key={i} className="absolute text-white/55" style={{ left, top }}>
+          <Snowflake size={size} />
+        </span>
+      ))}
+      <Holly className="absolute bottom-0 right-1 h-16 w-16" />
+    </div>
+  );
+}
+
+// Lights and sparkles for the dark "Directly connected" footer panel.
+function FooterFestive() {
+  const sparkles: [string, string, number][] = [
+    ["2%", "12%", 18],
+    ["58%", "80%", 22],
+    ["68%", "20%", 9],
+    ["97%", "45%", 14],
+    ["60%", "88%", 7],
+  ];
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+    >
+      <Lights width={200} y0={2} y1={40} className="absolute right-0 top-0" />
+      {sparkles.map(([left, top, size], i) => (
+        <span key={i} className="absolute" style={{ left, top }}>
+          <Sparkle size={size} delay={i * 0.5} />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/* ═══════════════════════════ Types ═══════════════════════════ */
 
 interface Room {
   id: string;
@@ -403,7 +752,7 @@ function CatalogCard({
               onClick={onAdd}
               title={
                 isOutOfStock
-                  ? "This item may be out of stock ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â you can still place an order"
+                  ? "This item may be out of stock — you can still place an order"
                   : undefined
               }
               className={`inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[10px] font-semibold text-white transition active:scale-95 sm:px-3 ${
@@ -422,133 +771,146 @@ function CatalogCard({
   }
 
   return (
-    <article className="group/card flex min-w-0 flex-col overflow-hidden rounded-[16px] border border-slate-200 bg-white transition duration-300 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_14px_32px_rgba(15,23,42,0.07)]">
-      <div
-        className="relative aspect-[1.12/1] w-full overflow-hidden bg-[#f3f1ec] text-left group/slider cursor-pointer"
-        onClick={onImageClick}
-      >
-        {activeImg ? (
-          <img
-            src={activeImg}
-            alt={title}
-            className="h-full w-full object-cover transition duration-500 group-hover/card:scale-[1.035]"
-          />
-        ) : (
-          <div className="grid h-full place-items-center text-slate-400">
-            {fallback}
-          </div>
-        )}
-
-        <span className="absolute left-2 top-2 max-w-[calc(100%-16px)] truncate rounded-full bg-white/95 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.08em] text-slate-600 shadow-sm backdrop-blur z-10">
-          {category}
-        </span>
-
-        {allImgs.length > 1 && (
-          <>
-            {/* Arrows */}
-            <button
-              type="button"
-              onClick={prevImg}
-              className="absolute left-1.5 top-1/2 -translate-y-1/2 h-7 w-7 rounded-full bg-slate-950/70 hover:bg-slate-950 text-white flex items-center justify-center backdrop-blur opacity-0 group-hover/slider:opacity-100 transition-opacity z-20 shadow"
-              title="Previous photo"
-            >
-              <ChevronLeft size={14} />
-            </button>
-            <button
-              type="button"
-              onClick={nextImg}
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 h-7 w-7 rounded-full bg-slate-950/70 hover:bg-slate-950 text-white flex items-center justify-center backdrop-blur opacity-0 group-hover/slider:opacity-100 transition-opacity z-20 shadow"
-              title="Next photo"
-            >
-              <ChevronRight size={14} />
-            </button>
-
-            {/* Slide Dots */}
-            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1 z-20 bg-slate-950/50 px-1.5 py-0.5 rounded-full backdrop-blur">
-              {allImgs.map((_, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    e.preventDefault();
-                    setCurrentIndex(idx);
-                  }}
-                  className={`h-1.5 rounded-full transition-all ${
-                    idx === currentIndex
-                      ? "w-3 bg-white"
-                      : "w-1.5 bg-white/50 hover:bg-white/80"
-                  }`}
-                  title={`Photo ${idx + 1}`}
-                />
-              ))}
+    <div className="relative h-full min-w-0">
+      {FESTIVE && (
+        <Bow className="pointer-events-none absolute -right-2.5 -top-3 z-20 h-9 w-9" />
+      )}
+      <article className="group/card flex h-full min-w-0 flex-col overflow-hidden rounded-[16px] border border-slate-200 bg-white transition duration-300 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_14px_32px_rgba(15,23,42,0.07)]">
+        <div
+          className="relative aspect-[1.12/1] w-full overflow-hidden bg-[#f3f1ec] text-left group/slider cursor-pointer"
+          onClick={onImageClick}
+        >
+          {activeImg ? (
+            <img
+              src={activeImg}
+              alt={title}
+              className="h-full w-full object-cover transition duration-500 group-hover/card:scale-[1.035]"
+            />
+          ) : (
+            <div className="grid h-full place-items-center text-slate-400">
+              {fallback}
             </div>
-          </>
-        )}
+          )}
 
-        {allImgs.length > 0 && (
-          <span className="absolute bottom-2 right-2 rounded-full bg-slate-950/65 px-2 py-0.5 text-[8px] font-medium text-white backdrop-blur z-10">
-            {allImgs.length > 1
-              ? `${currentIndex + 1}/${allImgs.length}`
-              : "1 photo"}
+          {FESTIVE && (
+            <span className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-emerald-800 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.08em] text-amber-200 shadow-sm">
+              <Star size={8} fill="currentColor" /> Festive favorite{" "}
+              <Star size={8} fill="currentColor" />
+            </span>
+          )}
+          <span
+            className={`absolute left-2 ${FESTIVE ? "top-[30px]" : "top-2"} max-w-[calc(100%-16px)] truncate rounded-full bg-white/95 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.08em] text-slate-600 shadow-sm backdrop-blur z-10`}
+          >
+            {category}
           </span>
-        )}
 
-        {/* Out-of-stock / low-stock overlay badge */}
-        {isOutOfStock && (
-          <span className="absolute top-2 right-2 z-10 rounded-full bg-red-600 px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.08em] text-white shadow">
-            Out of stock
-          </span>
-        )}
-        {isLowStock && !isOutOfStock && (
-          <span className="absolute top-2 right-2 z-10 rounded-full bg-amber-500 px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.08em] text-white shadow">
-            Only {stockLevel} left
-          </span>
-        )}
-      </div>
+          {allImgs.length > 1 && (
+            <>
+              {/* Arrows */}
+              <button
+                type="button"
+                onClick={prevImg}
+                className="absolute left-1.5 top-1/2 -translate-y-1/2 h-7 w-7 rounded-full bg-slate-950/70 hover:bg-slate-950 text-white flex items-center justify-center backdrop-blur opacity-0 group-hover/slider:opacity-100 transition-opacity z-20 shadow"
+                title="Previous photo"
+              >
+                <ChevronLeft size={14} />
+              </button>
+              <button
+                type="button"
+                onClick={nextImg}
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 h-7 w-7 rounded-full bg-slate-950/70 hover:bg-slate-950 text-white flex items-center justify-center backdrop-blur opacity-0 group-hover/slider:opacity-100 transition-opacity z-20 shadow"
+                title="Next photo"
+              >
+                <ChevronRight size={14} />
+              </button>
 
-      <div className="flex min-h-[108px] flex-1 flex-col p-2.5 sm:p-3">
-        <div className="min-w-0">
-          <h3 className="truncate text-[13px] font-semibold tracking-tight text-slate-950">
-            {title}
-          </h3>
-          {description && (
-            <p className="mt-0.5 line-clamp-1 text-[10px] leading-4 text-slate-500">
-              {description}
-            </p>
+              {/* Slide Dots */}
+              <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1 z-20 bg-slate-950/50 px-1.5 py-0.5 rounded-full backdrop-blur">
+                {allImgs.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      e.preventDefault();
+                      setCurrentIndex(idx);
+                    }}
+                    className={`h-1.5 rounded-full transition-all ${
+                      idx === currentIndex
+                        ? "w-3 bg-white"
+                        : "w-1.5 bg-white/50 hover:bg-white/80"
+                    }`}
+                    title={`Photo ${idx + 1}`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+
+          {allImgs.length > 0 && (
+            <span className="absolute bottom-2 right-2 rounded-full bg-slate-950/65 px-2 py-0.5 text-[8px] font-medium text-white backdrop-blur z-10">
+              {allImgs.length > 1
+                ? `${currentIndex + 1}/${allImgs.length}`
+                : "1 photo"}
+            </span>
+          )}
+
+          {/* Out-of-stock / low-stock overlay badge */}
+          {isOutOfStock && (
+            <span className="absolute top-2 right-2 z-10 rounded-full bg-red-600 px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.08em] text-white shadow">
+              Out of stock
+            </span>
+          )}
+          {isLowStock && !isOutOfStock && (
+            <span className="absolute top-2 right-2 z-10 rounded-full bg-amber-500 px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.08em] text-white shadow">
+              Only {stockLevel} left
+            </span>
           )}
         </div>
 
-        <div className="mt-auto flex items-end justify-between gap-2 pt-2.5">
+        <div className="flex min-h-[108px] flex-1 flex-col p-2.5 sm:p-3">
           <div className="min-w-0">
-            <p className="text-[8px] font-bold uppercase tracking-[0.12em] text-slate-400">
-              {ctaLabel === "Book" ? "From" : "Price"}
-            </p>
-            <p className="mt-0.5 truncate text-xs font-bold tracking-tight text-slate-950 sm:text-[13px]">
-              {formatPrice(price)}
-            </p>
+            <h3 className="truncate text-[13px] font-semibold tracking-tight text-slate-950">
+              {title}
+            </h3>
+            {description && (
+              <p className="mt-0.5 line-clamp-1 text-[10px] leading-4 text-slate-500">
+                {description}
+              </p>
+            )}
           </div>
 
-          <button
-            type="button"
-            onClick={onAdd}
-            title={
-              isOutOfStock
-                ? "This item may be out of stock ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â you can still place an order"
-                : undefined
-            }
-            className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-2.5 text-[10px] font-semibold text-white transition active:scale-95 ${
-              isOutOfStock
-                ? "bg-slate-400 hover:bg-slate-500"
-                : "bg-slate-950 hover:bg-slate-800"
-            }`}
-          >
-            <Plus size={12} />
-            {isOutOfStock ? "Order anyway" : ctaLabel}
-          </button>
+          <div className="mt-auto flex items-end justify-between gap-2 pt-2.5">
+            <div className="min-w-0">
+              <p className="text-[8px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                {ctaLabel === "Book" ? "From" : "Price"}
+              </p>
+              <p className="mt-0.5 truncate text-xs font-bold tracking-tight text-slate-950 sm:text-[13px]">
+                {formatPrice(price)}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={onAdd}
+              title={
+                isOutOfStock
+                  ? "This item may be out of stock — you can still place an order"
+                  : undefined
+              }
+              className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-2.5 text-[10px] font-semibold text-white transition active:scale-95 ${
+                isOutOfStock
+                  ? "bg-slate-400 hover:bg-slate-500"
+                  : "bg-slate-950 hover:bg-slate-800"
+              }`}
+            >
+              <Plus size={12} />
+              {isOutOfStock ? "Order anyway" : ctaLabel}
+            </button>
+          </div>
         </div>
-      </div>
-    </article>
+      </article>
+    </div>
   );
 }
 
@@ -573,6 +935,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [bannerOpen, setBannerOpen] = useState(true);
 
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -1230,6 +1593,9 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
           >
             <ShoppingBag size={15} />
             <span className="hidden sm:inline">Cart</span>
+            {FESTIVE && (
+              <Holly className="pointer-events-none absolute -right-2 -top-3 h-7 w-7" />
+            )}
             {cartItemCount > 0 && (
               <span className="grid h-5 min-w-5 place-items-center rounded-full bg-white px-1 text-[10px] font-bold text-slate-950">
                 {cartItemCount}
@@ -1238,6 +1604,10 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
           </button>
         </div>
       </motion.header>
+
+      {FESTIVE && bannerOpen && (
+        <FestiveBanner onClose={() => setBannerOpen(false)} />
+      )}
 
       <main className="mx-auto max-w-[1440px] px-4 pb-5 sm:px-6 lg:px-8 lg:pb-7">
         <section className="relative mt-1 overflow-hidden rounded-[26px] bg-slate-950">
@@ -1250,9 +1620,11 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
             }}
           />
           <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/65 to-slate-950/15" />
+          {FESTIVE && <HeroFestive />}
 
           <div className="relative flex min-h-[300px] items-end p-6 sm:min-h-[350px] sm:p-9 lg:min-h-[390px]">
             <div className="max-w-2xl">
+              {FESTIVE && <FestiveBadge />}
               <h1
                 className="text-4xl leading-[1.02] text-white sm:text-5xl lg:text-6xl"
                 style={serif}
@@ -1263,6 +1635,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
               <p className="mt-4 max-w-xl text-sm leading-6 text-white/70 sm:text-base">
                 Browse what is available, choose what you need and order
                 directly from the business.
+                {FESTIVE && FESTIVE_COPY.hero}
               </p>
 
               <div className="mt-6 flex flex-wrap gap-2.5">
@@ -1288,35 +1661,52 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
           </div>
         </section>
 
-        {/* COMPACT STORE INFO ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â no repeated product/service display */}
         {/* COMPACT STORE INFO — pastel stat cards */}
-        <section className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-4">
+        <section
+          className={
+            "mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-4" +
+            (FESTIVE ? " items-start" : "")
+          }
+        >
           <InfoCell
             icon={<ShoppingBag size={16} />}
             label="Collection"
-            value={`${activeItems.length} item${activeItems.length === 1 ? "" : "s"} available`}
+            value={`${activeItems.length} item${activeItems.length === 1 ? "" : "s"} available${FESTIVE ? FESTIVE_COPY.collection : ""}`}
             bgClass="bg-[#C8F3DC]"
+            ornament={FESTIVE ? <GiftBox /> : undefined}
             tone="text-emerald-950"
           />
           <InfoCell
             icon={<CheckCircle2 size={16} />}
             label="Ordering"
-            value="Direct ordering available"
+            value={
+              "Direct ordering available" +
+              (FESTIVE ? FESTIVE_COPY.ordering : "")
+            }
             bgClass="bg-[#CBE6FF]"
+            ornament={FESTIVE ? <Bells /> : undefined}
             tone="text-sky-950"
           />
           <InfoCell
             icon={<MapPin size={16} />}
             label="Location"
-            value={listing.location || "Contact business"}
+            value={
+              (listing.location || "Contact business") +
+              (FESTIVE ? FESTIVE_COPY.location : "")
+            }
             bgClass="bg-[#DFD7FF]"
+            ornament={FESTIVE ? <Bow /> : undefined}
             tone="text-violet-950"
           />
           <InfoCell
             icon={<Phone size={16} />}
             label="Contact"
-            value={listing.phone || "Available through the business"}
+            value={
+              (listing.phone || "Available through the business") +
+              (FESTIVE ? FESTIVE_COPY.contact : "")
+            }
             bgClass="bg-[#FCE8B2]"
+            ornament={FESTIVE ? <HollyBell /> : undefined}
             tone="text-amber-950"
           />
         </section>
@@ -1359,12 +1749,14 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
                 {activeTab === "rooms" ? "Availability" : "Shop the collection"}
+                {FESTIVE && " · Festive favorites"}
               </p>
               <h2
                 className="mt-1 text-3xl text-slate-950 sm:text-4xl"
                 style={serif}
               >
                 {sectionTitle}
+                {FESTIVE && " 🎄"}
               </h2>
               <p className="mt-2 text-sm text-slate-500">{sectionSubtitle}</p>
             </div>
@@ -1382,7 +1774,9 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                   placeholder={
                     activeTab === "rooms"
                       ? "Search spaces..."
-                      : "Search products..."
+                      : FESTIVE
+                        ? "Search products... (Festive bundles & more)"
+                        : "Search products..."
                   }
                   className="h-11 w-full rounded-full border border-slate-200 bg-white pl-10 pr-10 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-400"
                 />
@@ -1576,9 +1970,10 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
         {/* BRAND / CONTACT FOOTER */}
         <section
           id="contact"
-          className="mt-14 grid overflow-hidden rounded-[30px] bg-slate-950 text-white lg:grid-cols-[1.25fr_0.75fr]"
+          className="relative mt-14 grid overflow-hidden rounded-[30px] bg-slate-950 text-white lg:grid-cols-[1.25fr_0.75fr]"
         >
-          <div className="p-7 sm:p-10">
+          {FESTIVE && <FooterFestive />}
+          <div className="relative z-10 p-7 sm:p-10">
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">
               Directly connected
             </p>
@@ -1586,7 +1981,9 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
               className="mt-3 max-w-2xl text-3xl leading-tight sm:text-5xl"
               style={serif}
             >
-              Questions before you order?
+              {FESTIVE
+                ? "Holiday questions before you order?"
+                : "Questions before you order?"}
               <span className="block italic text-white/65">
                 Talk to {listing.businessName}.
               </span>
@@ -1617,7 +2014,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
             </div>
           </div>
 
-          <div className="flex items-end border-t border-white/10 bg-white/[0.035] p-7 sm:p-10 lg:border-l lg:border-t-0">
+          <div className="relative z-10 flex items-end border-t border-white/10 bg-white/[0.035] p-7 sm:p-10 lg:border-l lg:border-t-0">
             <div>
               <div className="flex items-center gap-1 text-amber-300">
                 <Star size={15} fill="currentColor" />
@@ -1629,6 +2026,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
               <p className="mt-4 text-sm leading-7 text-white/70">
                 Browse, select and send your order directly. The business will
                 follow up using the contact details you provide.
+                {FESTIVE && FESTIVE_COPY.footer}
               </p>
               <p className="mt-5 text-xs font-semibold text-white">
                 Powered by{" "}
@@ -2002,7 +2400,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                               })()}
                             </div>
 
-                            {/* DIRECT PAYMENT GUIDANCE CARD (MATCHING USER SCREENSHOT) */}
+                            {/* DIRECT PAYMENT GUIDANCE CARD */}
                             {paymentOption === "DIRECT_PAYMENT" &&
                               effectiveDirectPayment && (
                                 <div className="pt-1">
@@ -2358,26 +2756,40 @@ function InfoCell({
   value,
   bgClass = "bg-white",
   tone = "text-slate-700",
+  ornament,
 }: {
   icon: ReactNode;
   label: string;
   value: string;
   bgClass?: string;
   tone?: string;
+  ornament?: ReactNode;
 }) {
   return (
     <div
-      className={`${bgClass} flex min-w-0 items-start gap-3 rounded-2xl p-4 shadow-sm`}
+      className={`${bgClass} relative flex min-w-0 items-start gap-3 rounded-2xl p-4 shadow-sm`}
     >
       <div className={`mt-0.5 ${tone} opacity-80`}>{icon}</div>
-      <div className="min-w-0">
+      <div className={`min-w-0 ${ornament ? "pr-6" : ""}`}>
         <p
           className={`text-[10px] font-bold uppercase tracking-[0.13em] ${tone} opacity-70`}
         >
           {label}
         </p>
-        <p className={`mt-1 truncate text-xs font-semibold ${tone}`}>{value}</p>
+        <p
+          className={`mt-1 text-xs font-semibold ${ornament ? "break-words" : "truncate"} ${tone}`}
+        >
+          {value}
+        </p>
       </div>
+      {ornament && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -right-2 -top-3 h-11 w-11"
+        >
+          {ornament}
+        </span>
+      )}
     </div>
   );
 }
@@ -2409,7 +2821,6 @@ function Field({
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-slate-400"
-        // className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 caret-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10"
       />
     </div>
   );
