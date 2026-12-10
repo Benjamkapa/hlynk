@@ -100,7 +100,7 @@ function Sparkle({ size = 14, delay = 0 }: { size?: number; delay?: number }) {
       className="animate-pulse"
       style={{
         animationDelay: `${delay}s`,
-        animationDuration: "2.8s",
+        animationDuration: "1s",
         filter: "drop-shadow(0 0 4px rgba(255,226,150,.95))",
       }}
       aria-hidden
@@ -266,7 +266,7 @@ function Lights({
     >
       <defs>
         <radialGradient id={`glow${uid}`}>
-          <stop offset="0" stopColor="#FFE9A8" stopOpacity=".9" />
+          <stop offset="0" stopColor="#FFE9A8" stopOpacity="1" />
           <stop offset="1" stopColor="#FFE9A8" stopOpacity="0" />
         </radialGradient>
       </defs>
@@ -281,7 +281,7 @@ function Lights({
             className="animate-pulse"
             style={{
               animationDelay: `${(i % 5) * 0.35}s`,
-              animationDuration: "2.4s",
+              animationDuration: ".5s",
             }}
           />
           <rect x={b.x - 1} y={b.y} width="2" height="2" fill="#3a3a3a" />
@@ -294,7 +294,7 @@ function Lights({
 
 function FestiveBadge() {
   return (
-    <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-amber-300/60 bg-amber-300/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-amber-200 backdrop-blur">
+    <span className="mb-3 inline-flex items-center gap-1.5 rounded bg-amber-300/20 px-3 py-1 text-[10px] font-thin uppercase tracking-[0.14em] text-amber-200 backdrop-blur">
       <Sparkles size={11} /> Festive Edition
     </span>
   );
@@ -793,13 +793,13 @@ function CatalogCard({
           )}
 
           {FESTIVE && (
-            <span className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-emerald-800 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.08em] text-amber-200 shadow-sm">
+            <span className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.08em] text-amber-200 shadow-sm">
               <Star size={8} fill="currentColor" /> Festive favorite{" "}
               <Star size={8} fill="currentColor" />
             </span>
           )}
           <span
-            className={`absolute left-2 ${FESTIVE ? "top-[30px]" : "top-2"} max-w-[calc(100%-16px)] truncate rounded-full bg-white/95 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.08em] text-slate-600 shadow-sm backdrop-blur z-10`}
+            className={`absolute left-2 ${FESTIVE ? "top-[30px]" : "top-2"} max-w-[calc(100%-16px)] truncate rounded bg-white/95 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.08em] text-slate-600 shadow-sm backdrop-blur z-10`}
           >
             {category}
           </span>
@@ -857,12 +857,12 @@ function CatalogCard({
 
           {/* Out-of-stock / low-stock overlay badge */}
           {isOutOfStock && (
-            <span className="absolute top-2 right-2 z-10 rounded-full bg-red-600 px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.08em] text-white shadow">
+            <span className="absolute top-2 right-2 z-10 rounded bg-red-600 px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.08em] text-white shadow">
               Out of stock
             </span>
           )}
           {isLowStock && !isOutOfStock && (
-            <span className="absolute top-2 right-2 z-10 rounded-full bg-amber-500 px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.08em] text-white shadow">
+            <span className="absolute top-2 right-2 z-10 rounded px-2 py-0.5 text-[8px] font-bold tracking-[0.08em] text-black bg-green-100 shadow-lg">
               Only {stockLevel} left
             </span>
           )}
@@ -1641,7 +1641,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
               <div className="mt-6 flex flex-wrap gap-2.5">
                 <a
                   href="#catalog"
-                  className="inline-flex items-center gap-2 rounded-full bg-emerald-400 px-5 py-3 text-xs font-bold text-emerald-950 shadow-lg shadow-emerald-950/25 transition hover:bg-emerald-300"
+                  className="inline-flex items-center gap-2 rounded bg-emerald-400 px-5 py-3 text-xs font-bold text-emerald-950 shadow-lg shadow-emerald-950/25 transition hover:bg-emerald-300"
                 >
                   Browse collection
                   <ChevronRight size={15} />
@@ -1650,7 +1650,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                 {listing.phone && (
                   <a
                     href={`tel:${listing.phone}`}
-                    className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-3 text-xs font-semibold text-white backdrop-blur transition hover:bg-white/15"
+                    className="inline-flex items-center gap-2 rounded border border-white/20 bg-white/10 px-5 py-3 text-xs font-semibold text-white backdrop-blur transition hover:bg-white/15"
                   >
                     <Phone size={14} />
                     Contact
@@ -1793,7 +1793,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
               </div>
 
               {/* Glass view-mode toggle */}
-              <div className="flex h-11 items-center rounded-full border border-emerald-200/70 bg-emerald-50/70 p-1 backdrop-blur-xl shadow-sm">
+              <div className="flex h-11 items-center rounded-full bg-emerald-50/70 p-1 backdrop-blur-xl shadow-xl">
                 <button
                   type="button"
                   onClick={() => setViewMode("grid")}
@@ -1994,7 +1994,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                 <>
                   <a
                     href={`tel:${listing.phone.replace(/[^0-9+\-()\s]/g, "")}`}
-                    className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-bold text-slate-950 transition hover:bg-slate-100"
+                    className="inline-flex items-center gap-2 rounded bg-white px-5 py-3 text-xs font-bold text-slate-950 transition hover:bg-slate-100"
                   >
                     <Phone size={15} />
                     Call business
@@ -2004,7 +2004,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                     href={`https://wa.me/${formatWhatsAppNumber(listing.phone)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-5 py-3 text-xs font-bold text-white transition hover:bg-white/15"
+                    className="inline-flex items-center gap-2 rounded border border-white/15 bg-white/10 px-5 py-3 text-xs font-bold text-white transition hover:bg-white/15"
                   >
                     <MessageCircle size={15} />
                     WhatsApp
