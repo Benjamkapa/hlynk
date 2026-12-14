@@ -868,7 +868,7 @@ export default function CloudStoragePage() {
               <p className="mt-1 max-w-xs text-xs leading-5 text-gray-500">
                 {hasActiveFilters
                   ? 'Try changing your search or filters to find what you need.'
-                  : 'Files uploaded to your Hlynk storage will appear here.'}
+                  : 'Files uploaded to your hlynk storage will appear here.'}
               </p>
               {hasActiveFilters && (
                 <button

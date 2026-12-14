@@ -12,8 +12,8 @@ const pricingPlans = [
     cardColor: '#D99A83',
     features: [
       'Up to 60 inventory items',
-      'M-Pesa STK Push checkout',
-      'Profit & sales reports',
+      'POS checkout & branded receipts',
+      'Profit, expense & sales reports',
       '1 staff account'
     ]
   },

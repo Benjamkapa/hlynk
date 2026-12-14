@@ -1694,10 +1694,10 @@ function NotificationsPanel({ settings = {}, onUpdate }: any) {
           )}
         </div>
 
-        {/* Universal Hlynk Notification Tone */}
+        {/* Universal hlynk Notification Tone */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 lg:p-6 bg-gray-50 rounded-[.5rem] border border-gray-100">
           <div>
-            <p className="font-black text-gray-900 text-sm">Hlynk Alert Tone</p>
+            <p className="font-black text-gray-900 text-sm">hlynk Alert Tone</p>
             <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest mt-1">
               Universal sound on website & PWA
             </p>

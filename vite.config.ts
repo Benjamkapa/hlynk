@@ -15,9 +15,9 @@ export default defineConfig({
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg', 'logo.png', 'fav.png', 'hlynk.png', 'hlynkful.png', 'img.png', 'assets/tone/loud.wav'],
       manifest: {
         id: '/',
-        name: 'hlynk',
+        name: 'hlynk by Qorami',
         short_name: 'hlynk',
-        description: 'Connect with local service providers in Kenya',
+        description: 'Smart Business Control & POS by QORAMI CORPORATION LIMITED',
         theme_color: '#0B5ED7',
         background_color: '#F8F9FA',
         display: 'standalone',

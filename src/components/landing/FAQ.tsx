@@ -62,7 +62,7 @@ const faqs = [
   {
     question: 'Does hlynk have a mobile app?',
     answer:
-      "Yes. hlynk is a Progressive Web App (PWA) that can be installed on your iPhone or Android device. Simply tap the 'Add to Home Screen' option in your browser to install Hlynk as an app on your device.",
+      "Yes. hlynk is a Progressive Web App (PWA) that can be installed on your iPhone or Android device. Simply tap the 'Add to Home Screen' option in your browser to install hlynk as an app on your device.",
   },
 ]
 

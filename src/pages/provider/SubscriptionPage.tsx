@@ -47,7 +47,11 @@ const getCycleMeta = (billingCycle: string, monthlyRate?: number | null) => {
       ? Math.round(Number(monthlyRate) * months * discountMultiplier)
       : null;
   const label =
-    months === 1 ? "Monthly (30 days)" : months === 6 ? "Half year (180 days)" : "Full year (365 days)";
+    months === 1
+      ? "Monthly (30 days)"
+      : months === 6
+        ? "Half year (180 days)"
+        : "Full year (365 days)";
   return { months, days, totalAmount, label };
 };
 
@@ -192,8 +196,11 @@ function ReferralsTab() {
           </h2>
           <p className="text-gray-300 text-sm leading-relaxed max-w-xl mb-5">
             Negotiate tailored deals directly with businesses and earn{" "}
-            <span className="font-semibold text-white">25% of every subscription payment</span>{" "}
-            they make (while hlynk retains 75%)—paid every cycle they stay active.
+            <span className="font-semibold text-white">
+              25% of every subscription payment
+            </span>{" "}
+            they make (while hlynk retains 75%)—paid every cycle they stay
+            active.
           </p>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-white/5 p-2 rounded-[.5rem] sm:rounded-full border border-white/10 max-w-2xl">
             <div className="flex-1 px-3 py-2 font-medium text-gray-100 hl-mono text-xs sm:text-sm truncate">
@@ -223,8 +230,11 @@ function ReferralsTab() {
               25% on Every Payment
             </p>
             <p className="leading-relaxed">
-              Whenever a business you referred settles a subscription—first activation or any renewal—you earn{" "}
-              <span className="font-semibold text-[#0D4A3E]">25% of the amount paid</span>{" "}
+              Whenever a business you referred settles a subscription—first
+              activation or any renewal—you earn{" "}
+              <span className="font-semibold text-[#0D4A3E]">
+                25% of the amount paid
+              </span>{" "}
               while hlynk receives 75%.
             </p>
           </div>
@@ -233,10 +243,15 @@ function ReferralsTab() {
               Flexible Deal Pricing
             </p>
             <p className="leading-relaxed">
-              Bring a client on <span className="font-semibold text-gray-900">KES 12,000/mo</span> and earn{" "}
-              <span className="font-semibold text-[#0D4A3E]">KES 3,000/mo</span>; close a{" "}
-              <span className="font-semibold text-gray-900">KES 30,000/mo</span> account and earn{" "}
-              <span className="font-semibold text-[#0D4A3E]">KES 7,500/mo</span> automatically.
+              Bring a client on{" "}
+              <span className="font-semibold text-gray-900">KES 12,000/mo</span>{" "}
+              and earn{" "}
+              <span className="font-semibold text-[#0D4A3E]">KES 3,000/mo</span>
+              ; close a{" "}
+              <span className="font-semibold text-gray-900">KES 30,000/mo</span>{" "}
+              account and earn{" "}
+              <span className="font-semibold text-[#0D4A3E]">KES 7,500/mo</span>{" "}
+              automatically.
             </p>
           </div>
         </div>
@@ -266,9 +281,12 @@ function ReferralsTab() {
           {/* Deal rate presets */}
           <div className="space-y-2">
             <div className="flex justify-between items-center">
-              <span className="text-xs font-medium text-gray-600">Average client monthly rate</span>
+              <span className="text-xs font-medium text-gray-600">
+                Average client monthly rate
+              </span>
               <span className="text-xs font-semibold text-[#0D4A3E] hl-mono">
-                KES {avgDealMonthly.toLocaleString()} / mo (Your 25%: KES {perClientCut.toLocaleString()})
+                KES {avgDealMonthly.toLocaleString()} / mo (Your 25%: KES{" "}
+                {perClientCut.toLocaleString()})
               </span>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -325,7 +343,9 @@ function ReferralsTab() {
           {/* Projected totals banner */}
           <div className="bg-gray-900 p-5 rounded-[.5rem] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <p className="text-xs text-gray-400 mb-0.5">Your 25% monthly recurring cut</p>
+              <p className="text-xs text-gray-400 mb-0.5">
+                Your 25% monthly recurring cut
+              </p>
               <p className="text-xl sm:text-2xl font-semibold text-white hl-mono">
                 KES {monthlyProjected.toLocaleString()}
                 <span className="text-xs font-normal text-gray-400 ml-2">
@@ -333,7 +353,8 @@ function ReferralsTab() {
                 </span>
               </p>
               <p className="text-xs text-gray-400 mt-0.5">
-                {providerCount} business{providerCount !== 1 ? "es" : ""} paying KES {avgDealMonthly.toLocaleString()}/mo · hlynk receives 75%
+                {providerCount} business{providerCount !== 1 ? "es" : ""} paying
+                KES {avgDealMonthly.toLocaleString()}/mo · hlynk receives 75%
               </p>
             </div>
             <div className="flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-[.5rem] w-fit">
@@ -945,7 +966,9 @@ export default function SubscriptionPage() {
         toast.error(data?.data?.message || `Transaction ${statusStr}`);
         queryClient.invalidateQueries({ queryKey: ["billing-history"] });
       } else {
-        toast.info(data?.data?.message || "Still awaiting M-Pesa confirmation…");
+        toast.info(
+          data?.data?.message || "Still awaiting M-Pesa confirmation…",
+        );
         queryClient.invalidateQueries({ queryKey: ["billing-history"] });
       }
     },
@@ -979,7 +1002,8 @@ export default function SubscriptionPage() {
   });
 
   const agreedMonthlyRate =
-    subscription?.customMonthlyPrice != null && Number(subscription.customMonthlyPrice) > 0
+    subscription?.customMonthlyPrice != null &&
+    Number(subscription.customMonthlyPrice) > 0
       ? Number(subscription.customMonthlyPrice)
       : null;
   const cycleMeta = getCycleMeta(billingCycle, agreedMonthlyRate);
@@ -1085,7 +1109,7 @@ export default function SubscriptionPage() {
                 {paymentResultMessage ||
                   (historyResponse?.data?.payments?.[0]?.status === 2
                     ? "We've sent the prompt. Please enter your M-Pesa PIN on your phone to complete the activation."
-                    : "Requesting an STK prompt from Safaricom… Please keep your phone unlocked.")}
+                    : "Requesting an STK prompt from Safaricom via Qorami Paybill. Please keep your phone unlocked.")}
               </p>
             </div>
           </div>
@@ -1095,7 +1119,8 @@ export default function SubscriptionPage() {
               <button
                 onClick={() =>
                   verifyMutation.mutate(
-                    (waitingPaymentId || historyResponse?.data?.payments?.[0]?.id) as string
+                    (waitingPaymentId ||
+                      historyResponse?.data?.payments?.[0]?.id) as string,
                   )
                 }
                 disabled={verifyMutation.isPending}
@@ -1237,7 +1262,8 @@ export default function SubscriptionPage() {
                 </span>
               </div>
               <p className="text-xs text-gray-500">
-                {billingCycle === "1" && "30-day active cycle — renewals stack onto any remaining days."}
+                {billingCycle === "1" &&
+                  "30-day active cycle — renewals stack onto any remaining days."}
                 {billingCycle === "6" &&
                   "Secure your business for 180 days today."}
                 {billingCycle === "12" &&
@@ -1288,8 +1314,8 @@ export default function SubscriptionPage() {
                 </div>
                 <div className="space-y-1 bg-[#FCEFD9]/60 p-4 rounded-xl border border-amber-100">
                   <p className="text-xs text-gray-500 flex items-center gap-1.5">
-                    <CreditCard size={13} className="text-amber-700" />{" "}
-                    Plan &amp; billing
+                    <CreditCard size={13} className="text-amber-700" /> Plan
+                    &amp; billing
                   </p>
                   <p className="text-sm font-semibold text-[#0D4A3E]">
                     {isTrial
@@ -1318,13 +1344,23 @@ export default function SubscriptionPage() {
                   }}
                   className="w-full sm:w-auto px-5 py-3 rounded-full text-sm font-medium transition-colors bg-[#0D4A3E] text-white hover:bg-[#0A3D33]"
                 >
-                  Renew / Extend ({billingCycle === "1" ? "1 month" : billingCycle === "6" ? "6 months" : "1 year"})
+                  Renew / Extend (
+                  {billingCycle === "1"
+                    ? "1 month"
+                    : billingCycle === "6"
+                      ? "6 months"
+                      : "1 year"}
+                  )
                 </button>
                 <button
                   onClick={() => {
                     setMpesaPhone(user?.phone || "");
                     setSelectedPlan(
-                      PLANS.find((p) => p.id === (subscription?.planName === "PLUS" ? "MAX" : "PLUS")) || PLANS[0],
+                      PLANS.find(
+                        (p) =>
+                          p.id ===
+                          (subscription?.planName === "PLUS" ? "MAX" : "PLUS"),
+                      ) || PLANS[0],
                     );
                     setShowManualForm(false);
                     setShowChangeModal(true);
@@ -1619,13 +1655,20 @@ export default function SubscriptionPage() {
             </div>
 
             <h3 className="text-lg font-semibold text-gray-900 mb-1">
-              {cycleMeta.totalAmount ? "Complete M-Pesa payment" : "Renew or extend your plan"}
+              {cycleMeta.totalAmount
+                ? "Complete M-Pesa payment"
+                : "Renew or extend your plan"}
             </h3>
             <p className="text-gray-500 text-sm mb-5 leading-relaxed">
               {cycleMeta.totalAmount
                 ? "Send an instant M-Pesa STK prompt to your registered number for the agreed amount — any active days carry over seamlessly."
                 : "We tailor every renewal around your business needs. Reach out or submit your M-Pesa code to activate right away!"}
             </p>
+            {cycleMeta.totalAmount ? (
+              <div className="mb-4 rounded-xl bg-sky-50 border border-sky-200/80 px-3.5 py-2.5 text-xs text-sky-950 leading-relaxed">
+                <strong>Heads up:</strong> hlynk is operated by <strong>QORAMI CORPORATION LIMITED</strong> and uses <strong>Qorami Paybill</strong>. Your M-Pesa STK pop-up will show <strong>Qorami</strong> / <strong>QORAMI CORPORATION LIMITED</strong>.
+              </div>
+            ) : null}
 
             <div className="space-y-3">
               <div className="bg-[#FCEFD9]/70 p-4 rounded-xl border border-amber-100 text-xs text-amber-950 space-y-1">
@@ -1634,7 +1677,9 @@ export default function SubscriptionPage() {
                 </p>
                 <p className="text-amber-900/75">
                   Cycle: {cycleMeta.label}
-                  {cycleMeta.totalAmount ? ` · Agreed amount: KES ${cycleMeta.totalAmount.toLocaleString()}` : ""}
+                  {cycleMeta.totalAmount
+                    ? ` · Agreed amount: KES ${cycleMeta.totalAmount.toLocaleString()}`
+                    : ""}
                 </p>
               </div>
 
@@ -1643,12 +1688,16 @@ export default function SubscriptionPage() {
                   onSubmit={(e) => {
                     e.preventDefault();
                     if (!mpesaPhone.trim()) {
-                      toast.error("Enter the M-Pesa phone number to receive the STK prompt");
+                      toast.error(
+                        "Enter the M-Pesa phone number to receive the STK prompt",
+                      );
                       return;
                     }
                     renewMutation.mutate({
                       phone: mpesaPhone.trim(),
-                      plan: ["PLUS", "MAX"].includes(String(subscription?.planName || "").toUpperCase())
+                      plan: ["PLUS", "MAX"].includes(
+                        String(subscription?.planName || "").toUpperCase(),
+                      )
                         ? String(subscription?.planName).toUpperCase()
                         : "MAX",
                     });
@@ -1674,16 +1723,17 @@ export default function SubscriptionPage() {
                     className="w-full bg-[#0D4A3E] text-white py-3 rounded-xl text-sm font-semibold hover:bg-[#0A3D33] transition-colors flex items-center justify-center gap-2 shadow-sm disabled:opacity-60"
                   >
                     {renewMutation.isPending && <ButtonLoader size={14} />}
-                    Send STK Prompt · Pay KES {cycleMeta.totalAmount.toLocaleString()}
+                    Send STK Prompt · Pay KES{" "}
+                    {cycleMeta.totalAmount.toLocaleString()}
                   </button>
                 </form>
               ) : (
                 <>
                   <a
                     href={`https://wa.me/254750954980?text=${encodeURIComponent(
-                      `Hi hlynk team! I'd like to renew my ${
-                        formatPlanLabel(subscription?.planName)
-                      } plan for ${user?.businessName || "my business"} (${cycleMeta.label}).`,
+                      `Hi hlynk team! I'd like to renew my ${formatPlanLabel(
+                        subscription?.planName,
+                      )} plan for ${user?.businessName || "my business"} (${cycleMeta.label}).`,
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -1711,7 +1761,9 @@ export default function SubscriptionPage() {
                   </div>
 
                   {renderManualSubmissionBox(
-                    ["PLUS", "MAX"].includes(String(subscription?.planName || "").toUpperCase())
+                    ["PLUS", "MAX"].includes(
+                      String(subscription?.planName || "").toUpperCase(),
+                    )
                       ? String(subscription?.planName).toUpperCase()
                       : "MAX",
                   )}
@@ -1732,7 +1784,8 @@ export default function SubscriptionPage() {
                   Explore hlynk packages
                 </h3>
                 <p className="text-gray-500 text-sm">
-                  Pick the tier that fits your workflow and chat with us for a tailored rate.
+                  Pick the tier that fits your workflow and chat with us for a
+                  tailored rate.
                 </p>
               </div>
               <button
@@ -1771,15 +1824,19 @@ export default function SubscriptionPage() {
               ))}
             </div>
 
-            {selectedPlan && (
-              cycleMeta.totalAmount && selectedPlan.id === subscription?.planName ? (
+            {selectedPlan &&
+              (cycleMeta.totalAmount &&
+              selectedPlan.id === subscription?.planName ? (
                 <div className="bg-[#FFFDF8] p-5 rounded-xl border border-emerald-100 space-y-3">
                   <div>
                     <p className="text-sm font-semibold text-gray-900">
                       Pay for {selectedPlan.name} ({cycleMeta.label})
                     </p>
                     <p className="text-xs text-gray-500 mt-0.5">
-                      Agreed amount: <span className="font-semibold text-[#0D4A3E]">KES {cycleMeta.totalAmount.toLocaleString()}</span>
+                      Agreed amount:{" "}
+                      <span className="font-semibold text-[#0D4A3E]">
+                        KES {cycleMeta.totalAmount.toLocaleString()}
+                      </span>
                     </p>
                   </div>
 
@@ -1787,7 +1844,9 @@ export default function SubscriptionPage() {
                     onSubmit={(e) => {
                       e.preventDefault();
                       if (!mpesaPhone.trim()) {
-                        toast.error("Enter the M-Pesa phone number to receive the STK prompt");
+                        toast.error(
+                          "Enter the M-Pesa phone number to receive the STK prompt",
+                        );
                         return;
                       }
                       setShowChangeModal(false);
@@ -1812,7 +1871,8 @@ export default function SubscriptionPage() {
                       className="w-full bg-[#0D4A3E] text-white px-5 py-3 rounded-xl text-sm font-semibold hover:bg-[#0A3D33] transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
                     >
                       {renewMutation.isPending && <ButtonLoader size={14} />}
-                      Send STK Prompt · Pay KES {cycleMeta.totalAmount.toLocaleString()}
+                      Send STK Prompt · Pay KES{" "}
+                      {cycleMeta.totalAmount.toLocaleString()}
                     </button>
                   </form>
                 </div>
@@ -1823,7 +1883,9 @@ export default function SubscriptionPage() {
                       Ready to activate {selectedPlan.name}?
                     </p>
                     <p className="text-xs text-gray-500 mt-0.5">
-                      Our team will set up a package tailored to {user?.businessName || "your business"} — no rigid pricing, just what fits your team.
+                      Our team will set up a package tailored to{" "}
+                      {user?.businessName || "your business"} — no rigid
+                      pricing, just what fits your team.
                     </p>
                   </div>
 
@@ -1857,8 +1919,7 @@ export default function SubscriptionPage() {
 
                   {renderManualSubmissionBox(selectedPlan.id)}
                 </div>
-              )
-            )}
+              ))}
           </div>
         </div>
       )}

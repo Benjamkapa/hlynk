@@ -126,14 +126,14 @@ export default function NeumorphicOtpModal({
 
   return createPortal(
     <div
-      className="pointer-events-auto fixed inset-0 z-[320] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm"
+      className="pointer-events-auto fixed inset-0 z-[320] flex items-center justify-center bg-slate-900/40 px-6 py-4 backdrop-blur-sm sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label="Verify Your Identity"
     >
       {/* Outer 3D Neumorphic Card */}
       <div
-        className="relative grid w-full max-w-[740px] overflow-hidden rounded-[30px] bg-[#edf1f7] text-slate-800 md:grid-cols-[210px_1fr]"
+        className="relative grid w-full max-w-[450px] overflow-hidden rounded-[28px] bg-[#edf1f7] text-slate-800 md:max-w-[660px] md:grid-cols-[200px_1fr]"
         style={{
           boxShadow:
             '18px 22px 44px rgba(15, 23, 42, 0.24), -10px -10px 26px rgba(255, 255, 255, 0.85)',
@@ -153,8 +153,8 @@ export default function NeumorphicOtpModal({
           <X size={16} />
         </button>
 
-        {/* Left 3D Visual Stage (Compact / Minified Lock) */}
-        <div className="relative flex flex-col justify-between p-4 pb-2 md:p-5">
+        {/* Left 3D Visual Stage (Desktop only — hidden on small screens) */}
+        <div className="relative hidden flex-col justify-between p-4 pb-2 md:flex md:p-5">
           <div
             className="relative flex min-h-[120px] flex-1 flex-col items-center justify-center overflow-hidden rounded-2xl bg-[#eef2f8] p-4 md:min-h-[260px]"
             style={{
@@ -243,7 +243,7 @@ export default function NeumorphicOtpModal({
         {/* Right Panel: Magnified 6-Digit 3D Inputs + Pill CTA */}
         <form
           onSubmit={handleSubmit}
-          className="flex flex-col justify-center px-5 pb-6 pt-3 sm:px-7 md:py-8 md:pl-3 md:pr-8"
+          className="flex flex-col justify-center px-6 pb-7 pt-7 sm:px-7 md:py-8 md:pl-3 md:pr-8"
         >
           <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-600/80">
             Authentication
@@ -267,8 +267,8 @@ export default function NeumorphicOtpModal({
             </p>
           )}
 
-          {/* Magnified 6 3D Neumorphic Digit Inputs */}
-          <div className="mt-6 grid grid-cols-6 gap-2 sm:gap-3">
+          {/* Square 6 3D Neumorphic Digit Inputs */}
+          <div className="mt-5 flex items-center justify-center gap-2 sm:gap-2.5">
             {digits.map((digit, idx) => (
               <input
                 key={idx}
@@ -287,11 +287,11 @@ export default function NeumorphicOtpModal({
                 onKeyDown={(e) => handleKeyDown(idx, e)}
                 onPaste={handlePaste}
                 aria-label={`Digit ${idx + 1}`}
-                className="h-14 w-full touch-manipulation rounded-2xl bg-[#eef2f8] text-center text-xl font-bold text-slate-800 outline-none transition focus:ring-2 focus:ring-blue-400/60 disabled:opacity-75 sm:h-16 sm:text-2xl"
+                className="aspect-square w-11 shrink-0 touch-manipulation rounded-xl bg-[#f3f6fb] text-center text-lg font-extrabold text-slate-900 outline-none transition focus:ring-2 focus:ring-blue-500/70 disabled:opacity-75 sm:w-12 sm:text-xl"
                 style={{
                   boxShadow: digit
-                    ? 'inset 4px 4px 8px #cfd7e3, inset -4px -4px 8px #ffffff'
-                    : '6px 6px 12px #cfd7e3, -5px -5px 11px #ffffff',
+                    ? 'inset 3px 3px 7px #c8d2e0, inset -3px -3px 7px #ffffff'
+                    : '5px 5px 11px #c8d2e0, -4px -4px 10px #ffffff',
                 }}
               />
             ))}
@@ -340,7 +340,7 @@ export default function NeumorphicOtpModal({
                   type="button"
                   disabled={sending}
                   onClick={handleResendClick}
-                  className="font-bold uppercase tracking-wider text-blue-600 hover:text-blue-700 disabled:opacity-50"
+                  className="font-bold text-sm tracking-wider text-blue-600 hover:text-blue-700 disabled:opacity-50"
                 >
                   {sending ? 'Sending...' : 'Resend Code'}
                 </button>

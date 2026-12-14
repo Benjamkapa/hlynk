@@ -30,7 +30,7 @@ const categories = [
       "Record your first guest booking",
     ],
     integration:
-      "Hlynk immediately updates room availability and calculates guest balances.",
+      "hlynk immediately updates room availability and calculates guest balances.",
   },
   {
     label: "Car Rentals & Fleet",
@@ -194,7 +194,7 @@ export default function WhoUses({
           </h2>
 
           <p className="mt-5 max-w-xl text-sm leading-7 text-slate-600 sm:text-base">
-            Whatever you run, Hlynk helps you keep track of the important things
+            Whatever you run, hlynk helps you keep track of the important things
             and stay in control of your day-to-day operations.
           </p>
         </ScrollFade>

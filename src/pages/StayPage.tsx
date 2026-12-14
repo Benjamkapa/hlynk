@@ -2836,7 +2836,6 @@
 //   );
 // }
 
-
 import {
   useEffect,
   useId,
@@ -3160,7 +3159,13 @@ function Lights({
           <stop offset="1" stopColor="#FFE9A8" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <path d={d} fill="none" stroke="#2b2b2b" strokeWidth="1.2" opacity=".85" />
+      <path
+        d={d}
+        fill="none"
+        stroke="#2b2b2b"
+        strokeWidth="1.2"
+        opacity=".85"
+      />
       {bulbs.map((b, i) => (
         <g key={i}>
           <circle
@@ -4924,9 +4929,18 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                 Powered by{" "}
                 <a
                   href="https://hlynk.co.ke"
-                  className="hover:underline text-emerald-600 "
+                  className="hover:underline text-emerald-400"
                 >
                   hlynk
+                </a>{" "}
+                by{" "}
+                <a
+                  href="https://qorami.io"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:underline text-emerald-400"
+                >
+                  Qorami
                 </a>
               </p>
             </div>

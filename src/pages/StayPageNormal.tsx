@@ -1634,9 +1634,18 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                 Powered by{" "}
                 <a
                   href="https://hlynk.co.ke"
-                  className="hover:underline text-emerald-600 "
+                  className="hover:underline text-emerald-400"
                 >
                   hlynk
+                </a>{" "}
+                by{" "}
+                <a
+                  href="https://qorami.io"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:underline text-emerald-400"
+                >
+                  Qorami
                 </a>
               </p>
             </div>

@@ -135,7 +135,7 @@ export default function Hero() {
               >
                 <img
                   src="/assets/hero/hlynk-laptop.png"
-                  alt="Hlynk business management dashboard displayed on a laptop"
+                  alt="hlynk business management dashboard displayed on a laptop"
                   className="h-auto w-full object-contain drop-shadow-2xl"
                   fetchPriority="high"
                 />
@@ -153,7 +153,7 @@ export default function Hero() {
 
                 <img
                   src="/assets/hero/hlynk-iphone13.png"
-                  alt="Hlynk mobile business dashboard displayed on an iPhone 13"
+                  alt="hlynk mobile business dashboard displayed on an iPhone 13"
                   className="relative z-10 h-auto max-h-[490px] w-[235px] object-contain drop-shadow-2xl"
                   fetchPriority="high"
                 />

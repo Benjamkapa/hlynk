@@ -73,7 +73,7 @@ export default class ErrorBoundary extends Component<Props, State> {
               </h2>
 
               <p className="mt-2 text-xs leading-relaxed text-slate-500">
-                A brief hiccup occurred while loading this screen — usually from a new app update or a momentary network blink.
+                A brief hiccup occurred while loading thcreen — usually from a new app update or a momentary network blink.
               </p>
 
               {/* Action buttons */}

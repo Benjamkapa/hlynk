@@ -1,5 +1,5 @@
 /**
- * Universal Hlynk Notification Sound Utility
+ * Universal hlynk Notification Sound Utility
  *
  * Plays '/assets/tone/loud.wav' across all platforms and devices:
  * - Desktop browsers (Chrome, Edge, Firefox, Safari)
@@ -166,7 +166,7 @@ async function loadAudioBuffer(): Promise<AudioBuffer | null> {
 }
 
 /**
- * Play the Hlynk notification sound ('loud.wav') across devices.
+ * Play the hlynk notification sound ('loud.wav') across devices.
  *
  * @param options.force - If true, bypasses user mute preference (e.g. for user testing)
  * @param options.volume - Playback volume (0.0 to 1.0, defaults to 1.0)
