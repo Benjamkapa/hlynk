@@ -678,6 +678,13 @@ export default function ProviderLayout() {
                         <button
                           onClick={() => {
                             setShowProfileModal(false);
+                            if (
+                              user?.role === "PROVIDER" &&
+                              !isSettingsOtpUnlocked(user?.id)
+                            ) {
+                              setShowDesktopOtpModal(true);
+                              return;
+                            }
                             navigate(
                               user?.role === "SUPER_ADMIN"
                                 ? "/admin/settings"
@@ -738,17 +745,7 @@ export default function ProviderLayout() {
             </AnimatePresence>
 
             <button
-              onClick={() => {
-                if (
-                  !showProfileModal &&
-                  user?.role === "PROVIDER" &&
-                  !isSettingsOtpUnlocked(user?.id)
-                ) {
-                  setShowDesktopOtpModal(true);
-                  return;
-                }
-                setShowProfileModal((v) => !v);
-              }}
+              onClick={() => setShowProfileModal((v) => !v)}
               className={`flex items-center gap-3 transition-colors ${sidebarExpanded ? "w-full hover:bg-slate-100 p-2 rounded-md border border-slate-100/50" : "hover:scale-110 p-1 bg-slate-50 rounded-md border border-slate-100"}`}
               title="Profile & Options"
             >
@@ -913,7 +910,7 @@ export default function ProviderLayout() {
           onVerified={() => {
             grantOneTimeSettingsPass(user?.id);
             setShowDesktopOtpModal(false);
-            setShowProfileModal(true);
+            navigate("/dashboard/settings");
           }}
         />
 
@@ -952,6 +949,13 @@ export default function ProviderLayout() {
               <button
                 onClick={() => {
                   setShowProfileModal(false);
+                  if (
+                    user?.role === "PROVIDER" &&
+                    !isSettingsOtpUnlocked(user?.id)
+                  ) {
+                    setShowDesktopOtpModal(true);
+                    return;
+                  }
                   navigate(
                     user?.role === "SUPER_ADMIN"
                       ? "/admin/settings"
