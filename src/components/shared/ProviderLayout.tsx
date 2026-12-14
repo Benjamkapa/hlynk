@@ -44,6 +44,10 @@ import {
   Link,
   useNavigate,
 } from "react-router-dom";
+import SettingsOtpModal, {
+  grantOneTimeSettingsPass,
+  isSettingsOtpUnlocked,
+} from "./SettingsOtpModal";
 import TopNav from "./TopNav";
 import { toast } from "sonner";
 import {
@@ -143,6 +147,7 @@ export default function ProviderLayout() {
   const [isHovered, setIsHovered] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
+  const [showDesktopOtpModal, setShowDesktopOtpModal] = useState(false);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -630,7 +635,7 @@ export default function ProviderLayout() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
                     transition={{ duration: 0.18, ease: "easeOut" }}
-                    className="absolute bottom-full mb-3 left-0 w-72 bg-white rounded-2xl p-4 shadow-2xl border border-slate-200 z-[190] text-left"
+                    className="absolute bottom-full mb-3 left-0 w-72 bg-white rounded p-4 shadow-2xl border border-slate-200 z-[190] text-left"
                   >
                     <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-3">
                       <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
@@ -733,7 +738,17 @@ export default function ProviderLayout() {
             </AnimatePresence>
 
             <button
-              onClick={() => setShowProfileModal((v) => !v)}
+              onClick={() => {
+                if (
+                  !showProfileModal &&
+                  user?.role === "PROVIDER" &&
+                  !isSettingsOtpUnlocked(user?.id)
+                ) {
+                  setShowDesktopOtpModal(true);
+                  return;
+                }
+                setShowProfileModal((v) => !v);
+              }}
               className={`flex items-center gap-3 transition-colors ${sidebarExpanded ? "w-full hover:bg-slate-100 p-2 rounded-md border border-slate-100/50" : "hover:scale-110 p-1 bg-slate-50 rounded-md border border-slate-100"}`}
               title="Profile & Options"
             >
@@ -889,6 +904,19 @@ export default function ProviderLayout() {
           isCritical={isCritical}
         />
 
+        <SettingsOtpModal
+          isOpen={showDesktopOtpModal}
+          userId={user?.id}
+          email={user?.email}
+          sectionLabel="Account & Profile Options"
+          onClose={() => setShowDesktopOtpModal(false)}
+          onVerified={() => {
+            grantOneTimeSettingsPass(user?.id);
+            setShowDesktopOtpModal(false);
+            setShowProfileModal(true);
+          }}
+        />
+
         <Modal
           isOpen={showProfileModal}
           onClose={() => setShowProfileModal(false)}
@@ -986,6 +1014,7 @@ function MobileBottomNav({
 }) {
   const [showMoreSheet, setShowMoreSheet] = useState(false);
   const [showProfileSheet, setShowProfileSheet] = useState(false);
+  const [showMobileSettingsOtp, setShowMobileSettingsOtp] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { logout, lock } = useAuth();
@@ -1143,13 +1172,23 @@ function MobileBottomNav({
           {/* Icon grid */}
           <div className="grid grid-cols-4 gap-y-5 gap-x-1 px-3 pt-5 pb-[max(1.5rem,calc(env(safe-area-inset-bottom,0px)+1rem))]">
             {/* Profile & Settings */}
-            <Link
-              to={
-                user?.role === "SUPER_ADMIN"
-                  ? "/admin/settings"
-                  : "/dashboard/settings"
-              }
-              onClick={() => setShowProfileSheet(false)}
+            <button
+              type="button"
+              onClick={() => {
+                setShowProfileSheet(false);
+                if (
+                  user?.role === "PROVIDER" &&
+                  !isSettingsOtpUnlocked(user?.id)
+                ) {
+                  setShowMobileSettingsOtp(true);
+                  return;
+                }
+                navigate(
+                  user?.role === "SUPER_ADMIN"
+                    ? "/admin/settings"
+                    : "/dashboard/settings",
+                );
+              }}
               className="flex flex-col items-center gap-2 no-tap-highlight group active:scale-95 transition-transform"
             >
               <div className="w-[60px] h-[60px] rounded-full border-2 border-sky-200 flex items-center justify-center bg-[#CBE6FF] transition-colors group-active:brightness-95 shadow-sm">
@@ -1158,7 +1197,7 @@ function MobileBottomNav({
               <span className="text-[12px] leading-tight text-center px-0.5 text-slate-800 font-medium">
                 Settings
               </span>
-            </Link>
+            </button>
 
             {/* Lock Screen — offline only */}
             {!navigator.onLine && hasOfflinePin() && (
@@ -1276,6 +1315,19 @@ function MobileBottomNav({
           </button>
         </div>
       </div>
+
+      <SettingsOtpModal
+        isOpen={showMobileSettingsOtp}
+        userId={user?.id}
+        email={user?.email}
+        sectionLabel="Settings & Payment Gateway"
+        onClose={() => setShowMobileSettingsOtp(false)}
+        onVerified={() => {
+          grantOneTimeSettingsPass(user?.id);
+          setShowMobileSettingsOtp(false);
+          navigate("/dashboard/settings");
+        }}
+      />
     </div>
   );
 }

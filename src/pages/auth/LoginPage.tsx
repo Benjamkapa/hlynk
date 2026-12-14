@@ -240,6 +240,13 @@ export default function LoginPage() {
   const [formLoading, setFormLoading] = useState(false);
   const [requiresRegistration, setRequiresRegistration] = useState(false);
   const [googleCredential, setGoogleCredential] = useState("");
+  const [adminOtpChallenge, setAdminOtpChallenge] = useState<{
+    otpToken: string;
+    maskedEmail: string;
+  } | null>(null);
+  const [adminOtpCode, setAdminOtpCode] = useState("");
+  const [adminOtpVerifying, setAdminOtpVerifying] = useState(false);
+  const [adminOtpResending, setAdminOtpResending] = useState(false);
   const [acceptedEula, setAcceptedEula] = useState(
     () => localStorage.getItem("hlynk_eula_accepted") === "true",
   );
@@ -344,6 +351,13 @@ export default function LoginPage() {
         } else {
           toast.info("Google account verified. Setup your business profile.");
         }
+      } else if (res.data.action === "REQUIRES_ADMIN_OTP") {
+        setAdminOtpChallenge({
+          otpToken: res.data.otpToken,
+          maskedEmail: res.data.maskedEmail || "your admin email",
+        });
+        setAdminOtpCode("");
+        toast.info(res.data.message || "Enter the 6-digit code sent to your admin email.");
       } else {
         login(
           {
@@ -361,6 +375,50 @@ export default function LoginPage() {
       toast.error(getErrorMessage(err));
     } finally {
       setGoogleLoading(false);
+    }
+  };
+
+  const handleAdminOtpSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!adminOtpChallenge?.otpToken || adminOtpCode.trim().length < 6) {
+      toast.error("Please enter the 6-digit verification code.");
+      return;
+    }
+    setAdminOtpVerifying(true);
+    try {
+      const res = await authApi.verifyAdminOtp({
+        otpToken: adminOtpChallenge.otpToken,
+        otp: adminOtpCode.trim(),
+      });
+      setAdminOtpChallenge(null);
+      setAdminOtpCode("");
+      login(
+        {
+          accessToken: res.data.accessToken,
+          refreshToken: res.data.refreshToken,
+        },
+        res.data.user,
+      );
+      navigate("/admin", { replace: true });
+    } catch (err: any) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setAdminOtpVerifying(false);
+    }
+  };
+
+  const handleResendAdminOtp = async () => {
+    if (!adminOtpChallenge?.otpToken) return;
+    setAdminOtpResending(true);
+    try {
+      const res = await authApi.resendAdminOtp({
+        otpToken: adminOtpChallenge.otpToken,
+      });
+      toast.success(res?.data?.message || "A new verification code was sent.");
+    } catch (err: any) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setAdminOtpResending(false);
     }
   };
 
@@ -1393,6 +1451,78 @@ export default function LoginPage() {
           </div>
         </motion.div>
       </motion.div>
+
+      {adminOtpChallenge && (
+        <div className="fixed inset-0 z-[300] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-[#FFFDF8] shadow-2xl">
+            <div className="grid h-2 grid-cols-4">
+              <div className="bg-[#C8F3DC]" />
+              <div className="bg-[#CBE6FF]" />
+              <div className="bg-[#FCE8B2]" />
+              <div className="bg-[#FCEFD9]" />
+            </div>
+            <form onSubmit={handleAdminOtpSubmit} className="space-y-4 p-6 sm:p-7">
+              <div>
+                <span className="inline-block rounded-full bg-[#C8F3DC] px-3 py-0.5 text-[11px] font-semibold text-emerald-950">
+                  Admin Security Check
+                </span>
+                <h3 className="mt-2 text-lg font-bold text-slate-900">
+                  Enter your email OTP
+                </h3>
+                <p className="mt-1 text-xs text-slate-500">
+                  We sent a 6-digit verification code to{" "}
+                  <strong className="text-slate-800">{adminOtpChallenge.maskedEmail}</strong>.
+                </p>
+              </div>
+
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                autoFocus
+                value={adminOtpCode}
+                onChange={(e) =>
+                  setAdminOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                }
+                placeholder="000000"
+                className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-center font-mono text-2xl font-bold tracking-[0.35em] text-[#0D4A3E] outline-none focus:border-[#0D4A3E] focus:ring-4 focus:ring-[#C8F3DC]/60"
+              />
+
+              <div className="flex items-center justify-between pt-1">
+                <button
+                  type="button"
+                  disabled={adminOtpResending}
+                  onClick={() => void handleResendAdminOtp()}
+                  className="text-xs font-semibold text-[#0D4A3E] hover:underline disabled:opacity-50"
+                >
+                  {adminOtpResending ? "Resending..." : "Resend code"}
+                </button>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAdminOtpChallenge(null);
+                      setAdminOtpCode("");
+                    }}
+                    className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={adminOtpVerifying || adminOtpCode.length < 6}
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#0D4A3E] px-5 py-2 text-xs font-bold text-white hover:bg-[#09382F] disabled:opacity-50"
+                  >
+                    {adminOtpVerifying && <ButtonLoader />}
+                    Verify &amp; Sign In
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </>
   );
 }

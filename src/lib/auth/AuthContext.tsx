@@ -3,6 +3,7 @@ import { authApi, type AuthUser } from '../api/auth'
 import { queryClient } from '../query/queryClient'
 import { storage } from '../utils/storage'
 import { verifyOfflinePin, clearOfflinePin, hasOfflinePin, hasPinBeenPrompted } from '../offline/offlinePin'
+import { clearSettingsOtpUnlock } from '../../components/shared/SettingsOtpModal'
 
 interface AuthContextValue {
   user: AuthUser | null
@@ -215,6 +216,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     storage.removeItem('refreshToken')
     storage.removeItem('user_profile')
     storage.removeItem('session_locked')
+    clearSettingsOtpUnlock(user?.id)
     queryClient.clear()
     setIsLocked(false)
     setUser(null)

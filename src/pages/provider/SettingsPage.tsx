@@ -1,4 +1,7 @@
 import { useState, useRef, useEffect } from "react";
+import SettingsOtpModal, {
+  consumeOneTimeSettingsPass,
+} from "../../components/shared/SettingsOtpModal";
 import {
   User,
   Storefront as Store,
@@ -119,6 +122,16 @@ export default function SettingsPage() {
   const logoInputRef = useRef<HTMLInputElement>(null);
   const [pinHasPin, setPinHasPin] = useState(() => hasOfflinePin());
   const [showPinSetup, setShowPinSetup] = useState(false);
+  const [otpUnlocked, setOtpUnlocked] = useState(
+    () => user?.role !== "PROVIDER" || consumeOneTimeSettingsPass(user?.id),
+  );
+  const [showSettingsOtpModal, setShowSettingsOtpModal] = useState(false);
+
+  useEffect(() => {
+    if (user?.role !== "PROVIDER") {
+      setOtpUnlocked(true);
+    }
+  }, [user?.id, user?.role]);
 
   const isTrial =
     Number(user?.subscription?.status) === 2 ||
@@ -436,6 +449,58 @@ export default function SettingsPage() {
           </div>
           <div className="lg:col-span-3 h-96 bg-slate-200 rounded-xl" />
         </div>
+      </div>
+    );
+  }
+
+  if (!otpUnlocked && user?.role === "PROVIDER") {
+    return (
+      <div className="mx-auto max-w-lg py-12 px-4">
+        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-[#FFFDF8] shadow-sm text-center">
+          <div className="grid h-2 grid-cols-4">
+            <div className="bg-[#C8F3DC]" />
+            <div className="bg-[#CBE6FF]" />
+            <div className="bg-[#FCE8B2]" />
+            <div className="bg-[#FCEFD9]" />
+          </div>
+          <div className="p-8 space-y-4">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#C8F3DC] text-[#0D4A3E]">
+              <ShieldCheck size={26} />
+            </div>
+            <h2 className="text-xl font-bold text-slate-900">
+              Email verification required
+            </h2>
+            <p className="text-xs leading-relaxed text-slate-500">
+              To protect your <strong>Account &amp; Profile</strong> and{" "}
+              <strong>Payment Gateway</strong> settings, please verify the 6-digit
+              code sent to{" "}
+              <strong className="text-slate-700">
+                {user?.email || "your account email"}
+              </strong>
+              .
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowSettingsOtpModal(true)}
+              className="inline-flex items-center gap-2 rounded-2xl bg-[#0D4A3E] px-6 py-3 text-xs font-bold text-white hover:bg-[#09382F] transition"
+            >
+              <Mail size={15} />
+              Send Verification Code
+            </button>
+          </div>
+        </div>
+
+        <SettingsOtpModal
+          isOpen={showSettingsOtpModal}
+          userId={user?.id}
+          email={user?.email}
+          sectionLabel="Account & Payment Gateway Settings"
+          onClose={() => setShowSettingsOtpModal(false)}
+          onVerified={() => {
+            setShowSettingsOtpModal(false);
+            setOtpUnlocked(true);
+          }}
+        />
       </div>
     );
   }

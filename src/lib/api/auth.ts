@@ -61,6 +61,14 @@ export const authApi = {
     api.post('/auth/login', { ...data, userAgent: navigator.userAgent }).then(r => r.data),
   googleAuth: (data: { credential: string; registration?: GoogleRegistrationPayload }) =>
     api.post('/auth/google', { ...data, userAgent: navigator.userAgent }).then(r => r.data),
+  verifyAdminOtp: (data: { otpToken: string; otp: string }) =>
+    api.post('/auth/admin-otp/verify', data).then(r => r.data),
+  resendAdminOtp: (data: { otpToken: string }) =>
+    api.post('/auth/admin-otp/resend', data).then(r => r.data),
+  sendSettingsOtp: () =>
+    api.post('/auth/settings-otp/send').then(r => r.data),
+  verifySettingsOtp: (data: { otpToken: string; otp: string }) =>
+    api.post('/auth/settings-otp/verify', data).then(r => r.data),
   forgotPassword: (data: { phone: string }) => api.post('/auth/forgot-password', data).then(r => r.data),
   resetPassword: (data: { phone: string; otp: string; newPassword: string }) => api.post('/auth/reset-password', data).then(r => r.data),
   logout: () => api.post('/auth/logout').then(r => r.data),
