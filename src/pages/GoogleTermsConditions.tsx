@@ -86,7 +86,7 @@ export default function GoogleTermsConditions() {
           <section>
             <h2 className="text-xl font-black text-slate-900">4. Contact</h2>
             <p>
-              Operator: <span className="font-semibold">QORAMI CORPORATION LIMITED (qorami.io)</span><br />
+              Operator: <span className="font-semibold">QORAMI CORPORATION LIMITED</span><br />
               Email: <span className="font-semibold">info@hlynk.co.ke</span>
             </p>
           </section>

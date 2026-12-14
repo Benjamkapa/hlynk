@@ -41,7 +41,7 @@ export default function TermsConditions() {
                 1. About hlynk
               </h2>
               <p className="mb-3">
-                hlynk (<strong>hlynk by Qorami</strong>) is a business management platform providing point-of-sale, inventory tracking, expense management, hospitality booking, and financial reporting tools for small and medium businesses in Kenya. The platform is accessible at <strong>www.hlynk.co.ke</strong> and is operated by <strong>QORAMI CORPORATION LIMITED</strong> (<strong>qorami.io</strong>) in Kenya.
+                hlynk is a business management platform providing point-of-sale, inventory tracking, expense management, hospitality booking, and financial reporting tools for small and medium businesses in Kenya. The platform is accessible at <strong>www.hlynk.co.ke</strong> and is operated by <strong>QORAMI CORPORATION LIMITED</strong> in Kenya.
               </p>
               <p>
                 These Terms of Service ("Terms") govern your use of the hlynk
@@ -184,7 +184,7 @@ export default function TermsConditions() {
                   payment.
                 </li>
                 <li>
-                  <strong>Payment method:</strong> Payments are processed via M-Pesa STK Push or manual M-Pesa code submission. hlynk uses <strong>Qorami Paybill</strong>, so when initiating an M-Pesa STK Push to upgrade or renew your package, the M-Pesa prompt will display <strong>Qorami / QORAMI CORPORATION LIMITED</strong>. By initiating a payment, you authorise QORAMI CORPORATION LIMITED to request the relevant amount from your M-Pesa account or to manually verify your submitted M-Pesa transaction code.
+                  <strong>Payment method:</strong> Payments are processed via M-Pesa STK Push or manual M-Pesa code submission. hlynk uses <strong>Qorami Paybill</strong>, so when initiating an M-Pesa STK Push to upgrade or renew your package, the M-Pesa prompt will display <strong>Qorami</strong>. By initiating a payment, you authorise QORAMI CORPORATION LIMITED to request the relevant amount from your M-Pesa account or to manually verify your submitted M-Pesa transaction code.
                 </li>
                 <li>
                   <strong>Non-refundable payments:</strong> All subscription
@@ -575,7 +575,7 @@ export default function TermsConditions() {
                 please contact us:
               </p>
               <p>
-                <strong>Company:</strong> QORAMI CORPORATION LIMITED (qorami.io)<br />
+                <strong>Company:</strong> QORAMI CORPORATION LIMITED <br />
                 <strong>General enquiries:</strong>{" "}
                 <a
                   href="mailto:info@hlynk.co.ke"
@@ -592,7 +592,7 @@ export default function TermsConditions() {
                   benjamin@hlynk.co.ke
                 </a>
                 <br />
-                <strong>Platform:</strong> www.hlynk.co.ke (hlynk by Qorami)
+                <strong>Platform:</strong> www.hlynk.co.ke
               </p>
             </section>
           </div>

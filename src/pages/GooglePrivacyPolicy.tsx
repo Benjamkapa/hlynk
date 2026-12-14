@@ -35,7 +35,9 @@ export default function GooglePrivacyPolicy() {
               1. What this notice covers
             </h2>
             <p>
-              This notice explains what we do with the information you provide through Google sign-in on the Hlynk by Qorami portal (operated by QORAMI CORPORATION LIMITED).
+              This notice explains what we do with the information you provide
+              through Google sign-in on the hlynk by Qorami portal (operated by
+              QORAMI CORPORATION LIMITED).
             </p>
           </section>
 
@@ -105,7 +107,9 @@ export default function GooglePrivacyPolicy() {
           <section>
             <h2 className="text-xl font-black text-slate-900">5. Contact</h2>
             <p>
-              Operator: <span className="font-semibold">QORAMI CORPORATION LIMITED (qorami.io)</span><br />
+              Operator:{" "}
+              <span className="font-semibold">QORAMI CORPORATION LIMITED</span>
+              <br />
               Email: <span className="font-semibold">info@hlynk.co.ke</span>
             </p>
           </section>

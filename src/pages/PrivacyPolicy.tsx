@@ -33,7 +33,7 @@ export default function PrivacyPolicy() {
                 1. Who We Are
               </h2>
               <p className="mb-3">
-                hlynk (<strong>hlynk by Qorami</strong>) is a business management and point-of-sale platform operated in Kenya by <strong>QORAMI CORPORATION LIMITED</strong> (<strong>qorami.io</strong>). References to "hlynk", "Qorami", "we", "us", or "our" in this policy refer to <strong>QORAMI CORPORATION LIMITED</strong>, the operator of the platform accessible at <strong>www.hlynk.co.ke</strong>. Subscription and M-Pesa STK Push payments on hlynk are processed via Qorami's Paybill under <strong>QORAMI CORPORATION LIMITED</strong>.
+                hlynk is a business management and point-of-sale platform operated in Kenya by <strong>QORAMI CORPORATION LIMITED</strong> (<strong>qorami.io</strong>). References to "hlynk", "Qorami", "we", "us", or "our" in this policy refer to <strong>QORAMI CORPORATION LIMITED</strong>, the operator of the platform accessible at <strong>www.hlynk.co.ke</strong>. Subscription and M-Pesa STK Push payments on hlynk are processed via Qorami's Paybill under <strong>QORAMI CORPORATION LIMITED</strong>.
               </p>
               <p>
                 We take data privacy seriously. This policy is written to comply
@@ -435,7 +435,7 @@ export default function PrivacyPolicy() {
                 us:
               </p>
               <p>
-                <strong>Operator:</strong> QORAMI CORPORATION LIMITED (qorami.io)<br />
+                <strong>Operator:</strong> QORAMI CORPORATION LIMITED<br />
                 <strong>Email:</strong>{" "}
                 <a
                   href="mailto:info@hlynk.co.ke"
@@ -444,7 +444,7 @@ export default function PrivacyPolicy() {
                   info@hlynk.co.ke
                 </a>
                 <br />
-                <strong>Platform:</strong> www.hlynk.co.ke (hlynk by Qorami)
+                <strong>Platform:</strong> www.hlynk.co.ke
               </p>
               <p className="mt-4 text-sm text-slate-500">
                 If you believe your data rights have been violated and we have

@@ -301,7 +301,7 @@ export default function NeumorphicOtpModal({
           <button
             type="submit"
             disabled={code.length < 6 || verifying || sending || verified}
-            className={`mt-6 h-12 w-full rounded-full text-xs font-bold uppercase tracking-[0.16em] transition active:scale-[0.99] disabled:cursor-not-allowed sm:h-[52px] ${
+            className={`mt-6 h-12 w-full rounded-full text-xs font-bold tracking-[0.16em] transition active:scale-[0.99] disabled:cursor-not-allowed sm:h-[52px] ${
               verified
                 ? 'bg-[#edf1f7] text-emerald-600'
                 : 'bg-[#edf1f7] text-blue-600 hover:text-blue-700 disabled:text-slate-400'

@@ -1666,7 +1666,7 @@ export default function SubscriptionPage() {
             </p>
             {cycleMeta.totalAmount ? (
               <div className="mb-4 rounded-xl bg-sky-50 border border-sky-200/80 px-3.5 py-2.5 text-xs text-sky-950 leading-relaxed">
-                <strong>Heads up:</strong> hlynk is operated by <strong>QORAMI CORPORATION LIMITED</strong> and uses <strong>Qorami Paybill</strong>. Your M-Pesa STK pop-up will show <strong>Qorami</strong> / <strong>QORAMI CORPORATION LIMITED</strong>.
+                <strong>Heads up:</strong> hlynk is operated by <strong>QORAMI CORPORATION LIMITED</strong>. Your M-Pesa STK pop-up will show <strong>Qorami</strong>.
               </div>
             ) : null}
 
