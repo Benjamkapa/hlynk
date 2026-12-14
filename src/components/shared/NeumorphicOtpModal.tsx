@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Check, X } from 'lucide-react'
 
 interface NeumorphicOtpModalProps {
@@ -123,19 +124,19 @@ export default function NeumorphicOtpModal({
     window.setTimeout(() => inputRefs.current[0]?.focus(), 80)
   }
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[320] flex items-center justify-center bg-slate-900/35 p-4 backdrop-blur-sm"
+      className="pointer-events-auto fixed inset-0 z-[320] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="Verify Your Identity"
     >
       {/* Outer 3D Neumorphic Card */}
       <div
-        className="relative grid w-full max-w-[700px] overflow-hidden rounded-[28px] bg-[#edf1f7] text-slate-800 md:grid-cols-[260px_1fr]"
+        className="relative grid w-full max-w-[740px] overflow-hidden rounded-[30px] bg-[#edf1f7] text-slate-800 md:grid-cols-[210px_1fr]"
         style={{
           boxShadow:
-            '18px 22px 44px rgba(15, 23, 42, 0.22), -10px -10px 26px rgba(255, 255, 255, 0.85)',
+            '18px 22px 44px rgba(15, 23, 42, 0.24), -10px -10px 26px rgba(255, 255, 255, 0.85)',
         }}
       >
         {/* Close button */}
@@ -143,107 +144,116 @@ export default function NeumorphicOtpModal({
           type="button"
           onClick={onClose}
           aria-label="Close verification"
-          className="absolute right-4 top-4 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-[#edf1f7] text-slate-400 transition hover:text-slate-700"
+          className="absolute right-4 top-4 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-[#edf1f7] text-slate-500 transition hover:text-slate-800 active:scale-95"
           style={{
             boxShadow:
-              '3px 3px 6px #cfd7e3, -3px -3px 6px #ffffff',
+              '4px 4px 8px #cfd7e3, -4px -4px 8px #ffffff',
           }}
         >
-          <X size={15} />
+          <X size={16} />
         </button>
 
-        {/* Left 3D Visual Stage */}
-        <div className="relative flex flex-col justify-between p-5">
+        {/* Left 3D Visual Stage (Compact / Minified Lock) */}
+        <div className="relative flex flex-col justify-between p-4 pb-2 md:p-5">
           <div
-            className="relative flex min-h-[220px] flex-1 flex-col items-center justify-center overflow-hidden rounded-2xl bg-[#eef2f8] p-5 md:min-h-[290px]"
+            className="relative flex min-h-[120px] flex-1 flex-col items-center justify-center overflow-hidden rounded-2xl bg-[#eef2f8] p-4 md:min-h-[260px]"
             style={{
               boxShadow:
                 'inset 5px 5px 12px #d6deea, inset -5px -5px 12px #ffffff',
             }}
           >
-            {/* Concentric subtle rings */}
-            <div className="pointer-events-none absolute h-56 w-56 rounded-full border border-slate-300/35" />
-            <div className="pointer-events-none absolute h-40 w-40 rounded-full border border-slate-300/40" />
-            <div className="pointer-events-none absolute h-24 w-24 rounded-full border border-slate-300/45" />
+            {/* Subtle soft concentric halos */}
+            <div
+              className="pointer-events-none absolute h-36 w-36 rounded-full opacity-55"
+              style={{
+                boxShadow: 'inset 2px 2px 6px #d5dde9, inset -2px -2px 6px #ffffff',
+              }}
+            />
+            <div
+              className="pointer-events-none absolute h-24 w-24 rounded-full opacity-65"
+              style={{
+                boxShadow: 'inset 2px 2px 5px #d5dde9, inset -2px -2px 5px #ffffff',
+              }}
+            />
 
             {verified ? (
               /* Verified 3D Recessed Well + Emerald Check */
               <div
-                className="relative flex h-24 w-24 items-center justify-center rounded-full bg-[#eef2f8] transition-all duration-300"
+                className="relative flex h-16 w-16 items-center justify-center rounded-full bg-[#eef2f8] transition-all duration-300"
                 style={{
                   boxShadow:
-                    'inset 6px 6px 14px #cfd7e3, inset -6px -6px 14px #ffffff',
+                    'inset 5px 5px 12px #cfd7e3, inset -5px -5px 12px #ffffff',
                 }}
               >
                 <div
-                  className="flex h-16 w-16 items-center justify-center rounded-full bg-[#f4f7fb] text-emerald-500"
+                  className="flex h-11 w-11 items-center justify-center rounded-full bg-[#f4f7fb] text-emerald-500"
                   style={{
                     boxShadow:
                       '4px 4px 10px #d2dae6, -4px -4px 10px #ffffff',
                   }}
                 >
-                  <Check size={30} strokeWidth={3} />
+                  <Check size={22} strokeWidth={3} />
                 </div>
               </div>
             ) : (
-              /* 3D Neumorphic Padlock */
+              /* Minified 3D Neumorphic Padlock */
               <div className="relative flex flex-col items-center">
                 {/* Shackle */}
                 <div
-                  className="-mb-3 h-12 w-14 rounded-t-full border-[7px] border-[#d3dbe6]"
+                  className="-mb-2 h-6 w-8 rounded-t-full border-[4px] border-[#d3dbe6]"
                   style={{
                     boxShadow:
-                      'inset 2px 2px 4px rgba(255,255,255,0.9), 3px 3px 8px rgba(163, 177, 198, 0.45)',
+                      'inset 1px 1px 3px rgba(255,255,255,0.9), 2px 2px 6px rgba(163, 177, 198, 0.45)',
                   }}
                 />
                 {/* Lock Body */}
                 <div
-                  className="relative flex h-20 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-[#f8faff] to-[#e4eaf3]"
+                  className="relative flex h-11 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-[#f8faff] to-[#e4eaf3]"
                   style={{
                     boxShadow:
-                      '10px 12px 22px #c8d1df, -6px -6px 16px #ffffff',
+                      '7px 8px 16px #c8d1df, -5px -5px 12px #ffffff',
                   }}
                 >
                   {/* Tiny blue status LED */}
                   <span
-                    className={`absolute right-3 top-2.5 h-1.5 w-1.5 rounded-full ${
+                    className={`absolute right-2 top-1.5 h-1.5 w-1.5 rounded-full ${
                       sending ? 'animate-ping bg-blue-500' : 'bg-blue-500'
                     }`}
                   />
                   {/* Keyhole */}
                   <div className="flex flex-col items-center">
-                    <span className="h-3.5 w-3.5 rounded-full bg-slate-700 shadow-inner" />
-                    <span className="-mt-1 h-3 w-2 rounded-b-sm bg-slate-700" />
+                    <span className="h-2 w-2 rounded-full bg-slate-700 shadow-inner" />
+                    <span className="-mt-0.5 h-2 w-1 rounded-b-sm bg-slate-700" />
                   </div>
                 </div>
               </div>
             )}
 
             {/* Left bottom status bar */}
-            <div className="mt-auto flex w-full items-center justify-between pt-5 text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+            <div className="mt-auto flex w-full items-center justify-between pt-4 text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-400">
               <span>Secure Access</span>
-              <span className="flex items-center gap-1.5 normal-case tracking-normal text-slate-500">
+              <span className="flex items-center gap-1 normal-case tracking-normal text-slate-500">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                System Protected
+                Protected
               </span>
             </div>
           </div>
         </div>
 
-        {/* Right Panel: Minimal Text + 6 3D Digit Boxes + Pill CTA */}
+        {/* Right Panel: Magnified 6-Digit 3D Inputs + Pill CTA */}
         <form
           onSubmit={handleSubmit}
-          className="flex flex-col justify-center px-6 pb-7 pt-4 md:py-8 md:pl-2 md:pr-8"
+          className="flex flex-col justify-center px-5 pb-6 pt-3 sm:px-7 md:py-8 md:pl-3 md:pr-8"
         >
           <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-600/80">
             Authentication
           </span>
 
-          <h2 className="mt-1.5 text-2xl font-bold leading-tight tracking-tight text-slate-800">
+          <h2 className="mt-1 text-2xl font-bold leading-tight tracking-tight text-slate-800 sm:text-[26px]">
             Verify Your Identity
           </h2>
 
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-500 sm:text-[13px]">
             {sending
               ? 'Sending 6-digit code to your email...'
               : maskedEmail
@@ -252,34 +262,36 @@ export default function NeumorphicOtpModal({
           </p>
 
           {errorMessage && (
-            <p className="mt-2 text-xs font-medium text-red-600">
+            <p className="mt-2.5 text-xs font-medium text-red-600">
               {errorMessage}
             </p>
           )}
 
-          {/* 6 3D Neumorphic Digit Inputs */}
-          <div className="mt-5 flex items-center justify-between gap-2">
+          {/* Magnified 6 3D Neumorphic Digit Inputs */}
+          <div className="mt-6 grid grid-cols-6 gap-2 sm:gap-3">
             {digits.map((digit, idx) => (
               <input
                 key={idx}
                 ref={(el) => {
                   inputRefs.current[idx] = el
                 }}
-                type="text"
+                type="tel"
                 inputMode="numeric"
-                autoComplete="one-time-code"
+                pattern="[0-9]*"
+                autoComplete={idx === 0 ? 'one-time-code' : 'off'}
                 maxLength={6}
                 value={digit}
                 disabled={verified}
+                onFocus={(e) => e.currentTarget.select()}
                 onChange={(e) => handleDigitChange(idx, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(idx, e)}
                 onPaste={handlePaste}
                 aria-label={`Digit ${idx + 1}`}
-                className="h-12 w-10 sm:h-13 sm:w-11 rounded-xl bg-[#eef2f8] text-center text-base font-bold text-slate-800 outline-none transition focus:ring-2 focus:ring-blue-400/50 disabled:opacity-75"
+                className="h-14 w-full touch-manipulation rounded-2xl bg-[#eef2f8] text-center text-xl font-bold text-slate-800 outline-none transition focus:ring-2 focus:ring-blue-400/60 disabled:opacity-75 sm:h-16 sm:text-2xl"
                 style={{
                   boxShadow: digit
-                    ? 'inset 3px 3px 6px #cfd7e3, inset -3px -3px 6px #ffffff'
-                    : '5px 5px 10px #cfd7e3, -4px -4px 9px #ffffff',
+                    ? 'inset 4px 4px 8px #cfd7e3, inset -4px -4px 8px #ffffff'
+                    : '6px 6px 12px #cfd7e3, -5px -5px 11px #ffffff',
                 }}
               />
             ))}
@@ -289,7 +301,7 @@ export default function NeumorphicOtpModal({
           <button
             type="submit"
             disabled={code.length < 6 || verifying || sending || verified}
-            className={`mt-5 h-11 w-full rounded-full text-[11px] font-bold uppercase tracking-[0.16em] transition active:scale-[0.99] disabled:cursor-not-allowed ${
+            className={`mt-6 h-12 w-full rounded-full text-xs font-bold uppercase tracking-[0.16em] transition active:scale-[0.99] disabled:cursor-not-allowed sm:h-[52px] ${
               verified
                 ? 'bg-[#edf1f7] text-emerald-600'
                 : 'bg-[#edf1f7] text-blue-600 hover:text-blue-700 disabled:text-slate-400'
@@ -298,7 +310,7 @@ export default function NeumorphicOtpModal({
               boxShadow:
                 verified
                   ? 'inset 3px 3px 7px #cfd7e3, inset -3px -3px 7px #ffffff'
-                  : '6px 6px 14px #cfd7e3, -6px -6px 14px #ffffff',
+                  : '7px 7px 15px #cfd7e3, -6px -6px 14px #ffffff',
             }}
           >
             {verified
@@ -309,7 +321,7 @@ export default function NeumorphicOtpModal({
           </button>
 
           {/* Minimal footer row */}
-          <div className="mt-4 space-y-1">
+          <div className="mt-4 space-y-1.5">
             <p
               className={`text-[11px] font-medium ${
                 verified ? 'text-emerald-600' : 'text-slate-400'
@@ -319,7 +331,7 @@ export default function NeumorphicOtpModal({
                 ? '✓ Access verified successfully'
                 : 'Protected by secure verification'}
             </p>
-            <div className="flex items-center justify-between text-[11px]">
+            <div className="flex items-center justify-between text-xs">
               <span className="text-slate-400">
                 {verified ? 'Unlocked' : `Code expires in ${mm}:${ss}`}
               </span>
@@ -337,6 +349,7 @@ export default function NeumorphicOtpModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }
