@@ -204,7 +204,7 @@ export default function PayoutsManager() {
   return (
     <div className="space-y-6">
       {/* Summary */}
-      <dl className="grid grid-cols-1 sm:grid-cols-3 overflow-hidden rounded-xl bg-[#FFFDF8] shadow-sm">
+      <dl className="grid grid-cols-3 sm:grid-cols-3 overflow-hidden rounded-xl bg-[#FFFDF8] shadow-sm">
         <button
           type="button"
           onClick={() => setStatusFilter("PENDING")}
