@@ -397,76 +397,42 @@ function FestiveBanner({ onClose }: { onClose: () => void }) {
   );
 }
 
-// Lights, sparkles, bokeh, snow and holly laid over the hero banner image.
+// Subtle snow accents laid over the hero banner image.
 function HeroFestive() {
-  const sparkles: [string, string, number][] = [
-    ["21%", "44%", 18],
-    ["33%", "35%", 10],
-    ["49%", "19%", 8],
-    ["54%", "47%", 10],
-    ["93%", "36%", 11],
-    ["30%", "80%", 9],
-  ];
-  const bokeh: [string, string, number, string][] = [
-    ["50%", "55%", 28, "bg-rose-200/25"],
-    ["66%", "52%", 22, "bg-white/20"],
-    ["33%", "48%", 14, "bg-rose-100/20"],
-    ["12%", "30%", 12, "bg-white/15"],
-  ];
   const snow: [string, string, number][] = [
-    ["1%", "75%", 18],
-    ["2%", "90%", 34],
-    ["97%", "60%", 22],
-    ["95%", "74%", 16],
-    ["90%", "93%", 14],
+    ["4%", "20%", 16],
+    ["92%", "22%", 20],
+    ["88%", "76%", 16],
+    ["8%", "78%", 22],
   ];
   return (
     <div
       aria-hidden
       className="pointer-events-none absolute inset-0 overflow-hidden"
     >
-      <Lights className="absolute left-0 top-0" y0={26} y1={4} />
-      <Lights className="absolute right-0 top-0" y0={4} y1={26} />
-      {bokeh.map(([left, top, size, tone], i) => (
-        <span
-          key={i}
-          className={`absolute rounded-full blur-[3px] ${tone}`}
-          style={{ left, top, width: size, height: size }}
-        />
-      ))}
-      {sparkles.map(([left, top, size], i) => (
-        <span key={i} className="absolute" style={{ left, top }}>
-          <Sparkle size={size} delay={i * 0.4} />
-        </span>
-      ))}
       {snow.map(([left, top, size], i) => (
-        <span key={i} className="absolute text-white/55" style={{ left, top }}>
+        <span key={i} className="absolute text-white/25" style={{ left, top }}>
           <Snowflake size={size} />
         </span>
       ))}
-      <Holly className="absolute bottom-0 right-1 h-16 w-16" />
     </div>
   );
 }
 
-// Lights and sparkles for the dark "Directly connected" footer panel.
+// Subtle snow accents for the dark "Directly connected" footer panel.
 function FooterFestive() {
-  const sparkles: [string, string, number][] = [
-    ["2%", "12%", 18],
-    ["58%", "80%", 22],
-    ["68%", "20%", 9],
-    ["97%", "45%", 14],
-    ["60%", "88%", 7],
+  const snow: [string, string, number][] = [
+    ["90%", "18%", 18],
+    ["62%", "78%", 14],
   ];
   return (
     <div
       aria-hidden
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
-      <Lights width={200} y0={2} y1={40} className="absolute right-0 top-0" />
-      {sparkles.map(([left, top, size], i) => (
-        <span key={i} className="absolute" style={{ left, top }}>
-          <Sparkle size={size} delay={i * 0.5} />
+      {snow.map(([left, top, size], i) => (
+        <span key={i} className="absolute text-white/20" style={{ left, top }}>
+          <Snowflake size={size} />
         </span>
       ))}
     </div>
@@ -829,9 +795,6 @@ function CatalogCard({
 
   return (
     <div className="relative h-full min-w-0">
-      {FESTIVE && (
-        <Bow className="pointer-events-none absolute -right-2.5 -top-3 z-20 h-9 w-9" />
-      )}
       <article className="stay-neu-card group/card flex h-full min-w-0 flex-col overflow-hidden rounded-[22px]">
         <div
           className="relative aspect-[1.12/1] w-full overflow-hidden bg-[#e7efec] text-left group/slider cursor-pointer"
@@ -849,14 +812,8 @@ function CatalogCard({
             </div>
           )}
 
-          {FESTIVE && (
-            <span className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.08em] text-amber-200 shadow-sm">
-              <Star size={8} fill="currentColor" /> Festive favorite{" "}
-              <Star size={8} fill="currentColor" />
-            </span>
-          )}
           <span
-            className={`absolute left-2 ${FESTIVE ? "top-[30px]" : "top-2"} max-w-[calc(100%-16px)] truncate rounded bg-white/95 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.08em] text-slate-600 shadow-sm backdrop-blur z-10`}
+            className="absolute left-2 top-2 max-w-[calc(100%-16px)] truncate rounded bg-white/95 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.08em] text-slate-600 shadow-sm backdrop-blur z-10"
           >
             {category}
           </span>
@@ -1652,9 +1609,6 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
           >
             <ShoppingBag size={15} />
             <span className="hidden sm:inline">Cart</span>
-            {FESTIVE && (
-              <Holly className="pointer-events-none absolute -right-2 -top-3 h-7 w-7" />
-            )}
             {cartItemCount > 0 && (
               <span className="grid h-5 min-w-5 place-items-center rounded-full bg-white px-1 text-[10px] font-bold text-slate-950">
                 {cartItemCount}
@@ -1721,51 +1675,33 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
         </section>
 
         {/* COMPACT STORE INFO — pastel stat cards */}
-        <section
-          className={
-            "mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-4" +
-            (FESTIVE ? " items-start" : "")
-          }
-        >
+        <section className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-4">
           <InfoCell
             icon={<ShoppingBag size={16} />}
             label="Collection"
-            value={`${activeItems.length} item${activeItems.length === 1 ? "" : "s"} available${FESTIVE ? FESTIVE_COPY.collection : ""}`}
+            value={`${activeItems.length} item${activeItems.length === 1 ? "" : "s"} available`}
             bgClass="bg-[#C8F3DC]"
-            ornament={FESTIVE ? <GiftBox /> : undefined}
             tone="text-emerald-950"
           />
           <InfoCell
             icon={<CheckCircle2 size={16} />}
             label="Ordering"
-            value={
-              "Direct ordering available" +
-              (FESTIVE ? FESTIVE_COPY.ordering : "")
-            }
+            value="Direct ordering available"
             bgClass="bg-[#CBE6FF]"
-            ornament={FESTIVE ? <Bells /> : undefined}
             tone="text-sky-950"
           />
           <InfoCell
             icon={<MapPin size={16} />}
             label="Location"
-            value={
-              (listing.location || "Contact business") +
-              (FESTIVE ? FESTIVE_COPY.location : "")
-            }
+            value={listing.location || "Contact business"}
             bgClass="bg-[#DFD7FF]"
-            ornament={FESTIVE ? <Bow /> : undefined}
             tone="text-violet-950"
           />
           <InfoCell
             icon={<Phone size={16} />}
             label="Contact"
-            value={
-              (listing.phone || "Available through the business") +
-              (FESTIVE ? FESTIVE_COPY.contact : "")
-            }
+            value={listing.phone || "Available through the business"}
             bgClass="bg-[#FCE8B2]"
-            ornament={FESTIVE ? <HollyBell /> : undefined}
             tone="text-amber-950"
           />
         </section>
@@ -1808,14 +1744,12 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
                 {activeTab === "rooms" ? "Availability" : "Shop the collection"}
-                {FESTIVE && " · Festive favorites"}
               </p>
               <h2
                 className="mt-1 text-3xl text-slate-950 sm:text-4xl"
                 style={serif}
               >
                 {sectionTitle}
-                {FESTIVE && " 🎄"}
               </h2>
               <p className="mt-2 text-sm text-slate-500">{sectionSubtitle}</p>
             </div>
@@ -1833,9 +1767,7 @@ export default function StoreFront({ isShopMode }: { isShopMode?: boolean }) {
                   placeholder={
                     activeTab === "rooms"
                       ? "Search spaces..."
-                      : FESTIVE
-                        ? "Search products... (Festive bundles & more)"
-                        : "Search products..."
+                      : "Search products..."
                   }
                   className="stay-neu-well h-11 w-full rounded-full pl-10 pr-10 text-sm text-slate-900 outline-none transition placeholder:text-slate-400"
                 />
