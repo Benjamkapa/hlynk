@@ -14,6 +14,7 @@ const pricingPlans = [
       'Up to 60 inventory items',
       'POS checkout & branded receipts',
       'Profit, expense & sales reports',
+      // 'KRA eTIMS integration',
       '1 staff account'
     ]
   },

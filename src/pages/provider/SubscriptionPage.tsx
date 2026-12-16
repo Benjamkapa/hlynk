@@ -68,6 +68,7 @@ const PLANS = [
       "M-Pesa STK Push Automation",
       "Profit Analytics & Reports",
       "Customer Tracking",
+      // "KRA eTIMS Integration",
       "1 Staff Account",
       "Priority Support",
     ],
@@ -113,6 +114,7 @@ const FEATURE_COMPARISON = [
   { name: "POS Sales & Expense Recording", starter: true, pro: true },
   { name: "M-Pesa STK Push Automation", starter: true, pro: true },
   { name: "Profit Analytics & Reports", starter: true, pro: true },
+  // { name: "KRA eTIMS Integration", starter: true, pro: true },
   { name: "Custom Brand Logo & Sidebar Icon", starter: false, pro: true },
   {
     name: "Public Store / Shop Page (/store, /shop)",

@@ -12,7 +12,7 @@ let oneTimePass: { userId: string; expiresAt: number } | null = null
 
 export function grantOneTimeSettingsPass(userId?: string) {
   if (!userId) return
-  oneTimePass = { userId, expiresAt: Date.now() + 60_000 }
+  oneTimePass = { userId, expiresAt: Date.now() + 8_000 }
 }
 
 export function consumeOneTimeSettingsPass(userId?: string): boolean {
@@ -20,7 +20,9 @@ export function consumeOneTimeSettingsPass(userId?: string): boolean {
   const valid =
     String(oneTimePass.userId) === String(userId) &&
     Date.now() <= oneTimePass.expiresAt
-  oneTimePass = null
+  if (!valid) {
+    oneTimePass = null
+  }
   return valid
 }
 

@@ -1,17 +1,30 @@
 import { useState, useEffect } from 'react'
 import { Save, Wallet, CheckCircle2, AlertTriangle, Info, X, HelpCircle, Smartphone } from 'lucide-react'
 import InlineLoader, { ButtonLoader } from '../../components/shared/InlineLoader'
+import SettingsOtpModal, { consumeOneTimeSettingsPass } from '../../components/shared/SettingsOtpModal'
+import EtimsPage from './EtimsPage'
 import { useAuth } from '../../lib/auth/AuthContext'
 import { providersApi } from '../../lib/api/providers'
 import { getErrorMessage } from '../../lib/utils/error'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import FeatureGate from '../../components/shared/FeatureGate'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 
 export default function DeveloperPage() {
-  const { refreshUser } = useAuth()
+  const { user, refreshUser } = useAuth()
+  const navigate = useNavigate()
   const queryClient = useQueryClient()
+
+  const [otpUnlocked, setOtpUnlocked] = useState(
+    () => user?.role !== 'PROVIDER' || consumeOneTimeSettingsPass(user?.id)
+  )
+
+  useEffect(() => {
+    if (user?.role !== 'PROVIDER') {
+      setOtpUnlocked(true)
+    }
+  }, [user?.id, user?.role])
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ['my-profile'],
@@ -39,22 +52,39 @@ export default function DeveloperPage() {
   })
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState<'mpesa' | 'kcb'>(searchParams.get('tab') === 'kcb' ? 'kcb' : 'mpesa');
+  const initialTab = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState<'mpesa' | 'kcb' | 'etims'>(
+    initialTab === 'kcb' ? 'kcb' : initialTab === 'etims' ? 'etims' : 'mpesa'
+  );
   const [showHelpModal, setShowHelpModal] = useState(false);
 
   useEffect(() => {
     const tab = searchParams.get('tab');
     if (tab === 'kcb') setActiveTab('kcb');
+    else if (tab === 'etims') setActiveTab('etims');
     else setActiveTab('mpesa');
   }, [searchParams]);
 
-  const handleTabChange = (tab: 'mpesa' | 'kcb') => {
+  const handleTabChange = (tab: 'mpesa' | 'kcb' | 'etims') => {
     setActiveTab(tab);
     setSearchParams({ tab });
   };
 
   const handleSave = () => {
     updateMutation.mutate(formData)
+  }
+
+  if (!otpUnlocked && user?.role === 'PROVIDER') {
+    return (
+      <SettingsOtpModal
+        isOpen={true}
+        userId={user?.id}
+        email={user?.email}
+        sectionLabel="Developer & Integrations"
+        onClose={() => navigate('/dashboard')}
+        onVerified={() => setOtpUnlocked(true)}
+      />
+    );
   }
 
   if (isLoading) return (
@@ -76,10 +106,13 @@ export default function DeveloperPage() {
               <FeatureGate feature="kcb_settlement" variant="inline" badge="Coming soon" badgeColor="bg-amber-50 text-amber-600">
                 <img src="https://buni.kcbgroup.com/_nuxt/logo.71b8fc4b.svg" alt="KCB" className={`w-9 h-9 object-contain transition-opacity duration-300 ${activeTab === 'kcb' ? 'opacity-100' : 'opacity-30'}`} />
               </FeatureGate>
+              <div className="h-6 w-px bg-gray-200" />
+              <img src="https://etims.kra.go.ke/assets/images/logo.jpg" alt="KRA eTIMS" className={`w-9 h-9 object-contain mix-blend-darken transition-opacity duration-300 ${activeTab === 'etims' ? 'opacity-100' : 'opacity-30'}`} />
             </div>
-            <h1 className="text-xl font-semibold text-gray-900">Payment gateway</h1>
-            <p className="text-gray-400 text-sm mt-0.5">Configure direct-to-merchant settlements</p>
+            <h1 className="text-xl font-semibold text-gray-900">Developer</h1>
+            <p className="text-gray-400 text-sm mt-0.5">Configure payment gateways &amp; KRA eTIMS</p>
           </div>
+          {activeTab !== 'etims' && (
           <div className='flex justify-end'>
           <button
             onClick={handleSave}
@@ -90,10 +123,11 @@ export default function DeveloperPage() {
             Save
           </button>
           </div>
+          )}
         </div>
 
         {/* Tabs */}
-        <div className="flex bg-[#FCEFD9]/70 border border-amber-100 p-1 rounded-xl w-fit">
+        <div className="flex flex-wrap bg-[#FCEFD9]/70 border border-amber-100 p-1 rounded-xl w-fit gap-1">
           <button
             onClick={() => handleTabChange('mpesa')}
             className={`px-5 py-2 rounded-lg text-xs font-semibold transition-colors ${activeTab === 'mpesa' ? 'bg-[#C8F3DC] text-[#0A4D38] shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
@@ -108,8 +142,20 @@ export default function DeveloperPage() {
               KCB Bank Buni
             </button>
           </FeatureGate>
+          <button
+            onClick={() => handleTabChange('etims')}
+            className={`px-5 py-2 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-2 ${activeTab === 'etims' ? 'bg-[#DFD7FF] text-violet-950 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
+          >
+            <span>KRA eTIMS</span>
+            <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">
+              Soon
+            </span>
+          </button>
         </div>
 
+        {activeTab === 'etims' ? (
+          <EtimsPage />
+        ) : (
         <div className="bg-[#FFFDF8] rounded-xl border border-amber-100/80 shadow-sm overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* Sidebar info */}
@@ -348,6 +394,7 @@ export default function DeveloperPage() {
             </div>
           </div>
         </div>
+        )}
       </div>
 
       {/* Help modal */}

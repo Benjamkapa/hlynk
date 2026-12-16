@@ -148,6 +148,7 @@ export default function ProviderLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [showDesktopOtpModal, setShowDesktopOtpModal] = useState(false);
+  const [desktopOtpTarget, setDesktopOtpTarget] = useState<string>("/dashboard/settings");
 
   useEffect(() => {
     setMobileOpen(false);
@@ -324,8 +325,8 @@ export default function ProviderLayout() {
         },
         {
           to: "/dashboard/developer",
-          label: "Payment Gateway",
-          icon: Wallet,
+          label: "Developer",
+          icon: Terminal,
           role: "PROVIDER",
           plan: "PLUS",
         },
@@ -565,6 +566,17 @@ export default function ProviderLayout() {
                       key={item.label}
                       to={item.to}
                       end={item.end}
+                      onClick={(e) => {
+                        if (
+                          item.to === "/dashboard/developer" &&
+                          user?.role === "PROVIDER" &&
+                          !isSettingsOtpUnlocked(user?.id)
+                        ) {
+                          e.preventDefault();
+                          setDesktopOtpTarget("/dashboard/developer");
+                          setShowDesktopOtpModal(true);
+                        }
+                      }}
                       className={({ isActive }) =>
                         `${baseClass} ${
                           isActive
@@ -682,6 +694,7 @@ export default function ProviderLayout() {
                               user?.role === "PROVIDER" &&
                               !isSettingsOtpUnlocked(user?.id)
                             ) {
+                              setDesktopOtpTarget("/dashboard/settings");
                               setShowDesktopOtpModal(true);
                               return;
                             }
@@ -905,12 +918,16 @@ export default function ProviderLayout() {
           isOpen={showDesktopOtpModal}
           userId={user?.id}
           email={user?.email}
-          sectionLabel="Account & Profile Options"
+          sectionLabel={
+            desktopOtpTarget === "/dashboard/developer"
+              ? "Developer & Integrations"
+              : "Account & Profile Options"
+          }
           onClose={() => setShowDesktopOtpModal(false)}
           onVerified={() => {
             grantOneTimeSettingsPass(user?.id);
             setShowDesktopOtpModal(false);
-            navigate("/dashboard/settings");
+            navigate(desktopOtpTarget);
           }}
         />
 
@@ -953,6 +970,7 @@ export default function ProviderLayout() {
                     user?.role === "PROVIDER" &&
                     !isSettingsOtpUnlocked(user?.id)
                   ) {
+                    setDesktopOtpTarget("/dashboard/settings");
                     setShowDesktopOtpModal(true);
                     return;
                   }
@@ -1019,6 +1037,7 @@ function MobileBottomNav({
   const [showMoreSheet, setShowMoreSheet] = useState(false);
   const [showProfileSheet, setShowProfileSheet] = useState(false);
   const [showMobileSettingsOtp, setShowMobileSettingsOtp] = useState(false);
+  const [mobileOtpTarget, setMobileOtpTarget] = useState<string>("/dashboard/settings");
   const location = useLocation();
   const navigate = useNavigate();
   const { logout, lock } = useAuth();
@@ -1141,6 +1160,18 @@ function MobileBottomNav({
         open={showMoreSheet}
         onClose={() => setShowMoreSheet(false)}
         items={overflowItems}
+        onProtectedItem={(to) => {
+          if (
+            to === "/dashboard/developer" &&
+            user?.role === "PROVIDER" &&
+            !isSettingsOtpUnlocked(user?.id)
+          ) {
+            setMobileOtpTarget("/dashboard/developer");
+            setShowMobileSettingsOtp(true);
+            return true;
+          }
+          return false;
+        }}
       />
 
       {/* Draggable "My Account" sheet */}
@@ -1184,6 +1215,7 @@ function MobileBottomNav({
                   user?.role === "PROVIDER" &&
                   !isSettingsOtpUnlocked(user?.id)
                 ) {
+                  setMobileOtpTarget("/dashboard/settings");
                   setShowMobileSettingsOtp(true);
                   return;
                 }
@@ -1324,12 +1356,16 @@ function MobileBottomNav({
         isOpen={showMobileSettingsOtp}
         userId={user?.id}
         email={user?.email}
-        sectionLabel="Settings & Payment Gateway"
+        sectionLabel={
+          mobileOtpTarget === "/dashboard/developer"
+            ? "Developer & Integrations"
+            : "Settings & Developer"
+        }
         onClose={() => setShowMobileSettingsOtp(false)}
         onVerified={() => {
           grantOneTimeSettingsPass(user?.id);
           setShowMobileSettingsOtp(false);
-          navigate("/dashboard/settings");
+          navigate(mobileOtpTarget);
         }}
       />
     </div>
@@ -1344,10 +1380,12 @@ function MoreSheet({
   open,
   onClose,
   items,
+  onProtectedItem,
 }: {
   open: boolean;
   onClose: () => void;
   items: any[];
+  onProtectedItem?: (to: string) => boolean;
 }) {
   const dragControls = useDragControls();
   const [vh, setVh] = useState(() => window.innerHeight);
@@ -1540,6 +1578,11 @@ function MoreSheet({
                     onClick={(e) => {
                       if (didDrag.current) {
                         e.preventDefault();
+                        return;
+                      }
+                      if (onProtectedItem?.(item.to)) {
+                        e.preventDefault();
+                        onClose();
                         return;
                       }
                       onClose();
